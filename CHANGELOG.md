@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Supported Python versions are 3.10 to 3.13 (`requires-python = ">=3.10,<3.14"`); 0.1.0 also allowed 3.14,
+  where it does not install.
+
 ## 0.1.0
 
 First release on PyPI. The analysis interface was redesigned; code written for 0.0.x needs porting (see the
