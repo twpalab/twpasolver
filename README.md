@@ -1,5 +1,9 @@
 # twpasolver
 
+[![PyPI](https://img.shields.io/pypi/v/twpasolver)](https://pypi.org/project/twpasolver/)
+[![Python versions](https://img.shields.io/pypi/pyversions/twpasolver)](https://pypi.org/project/twpasolver/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24680845.svg)](https://doi.org/10.5281/zenodo.24680845)
+
 Simulation of traveling-wave parametric amplifiers (TWPAs) with coupled mode equations (CMEs).
 
 > **Scope:** this release simulates **kinetic-inductance TWPAs (KI-TWPAs)**. The cells of the line can be any linear

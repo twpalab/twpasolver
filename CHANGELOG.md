@@ -2,8 +2,10 @@
 
 ## 0.1.1
 
-- Supported Python versions are 3.10 to 3.13 (`requires-python = ">=3.10,<3.14"`); 0.1.0 also allowed 3.14,
+- Supported Python versions are 3.10 to 3.13 (`requires-python = ">=3.10,<3.14"`), 0.1.0 also allowed 3.14,
   where it does not install.
+- Citation: `CITATION.cff` with the Zenodo concept DOI (10.5281/zenodo.24680845), cited in the README and the docs.
+- `twpasolver-warmup` reports each gain model with its compile time.
 
 ## 0.1.0
 
