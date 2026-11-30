@@ -1,5 +1,9 @@
 # twpasolver
 
+[![PyPI](https://img.shields.io/pypi/v/twpasolver)](https://pypi.org/project/twpasolver/)
+[![Python versions](https://img.shields.io/pypi/pyversions/twpasolver)](https://pypi.org/project/twpasolver/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24680845.svg)](https://doi.org/10.5281/zenodo.24680845)
+
 Simulation of traveling-wave parametric amplifiers (TWPAs) with coupled mode equations (CMEs).
 
 > **Scope:** this release simulates **kinetic-inductance TWPAs (KI-TWPAs)**. The cells of the line can be any linear
@@ -61,7 +65,13 @@ result.plot()
 
 ## Citing
 
-If you use twpasolver in published work, please cite the repository: <https://github.com/twpalab/twpasolver>.
+If you use twpasolver in published work, please cite it through its DOI, [10.5281/zenodo.24680845](https://doi.org/10.5281/zenodo.24680845) (all versions; the GitHub "Cite this repository" button gives BibTeX and APA from `CITATION.cff`).
+
+## Acknowledgements
+
+twpasolver was developed within the [DARTWARS](https://cordis.europa.eu/project/id/101027746) project (Detector Array
+Readout with Traveling Wave AmplifieRS), which has received funding from the European Union's Horizon 2020 research
+and innovation programme under the Marie Skłodowska-Curie grant agreement No. 101027746.
 
 ## License
 

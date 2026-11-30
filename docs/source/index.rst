@@ -9,6 +9,13 @@ Welcome to twpasolver's documentation!
 
 .. caution:: ``twpasolver`` is in beta: the API may still change between minor versions (see the changelog in the repository).
 
+Citing
+------
+
+If you use ``twpasolver`` in published work, please cite it through its DOI,
+`10.5281/zenodo.24680845 <https://doi.org/10.5281/zenodo.24680845>`_ (all versions). The citation metadata are in
+``CITATION.cff`` in the repository.
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:

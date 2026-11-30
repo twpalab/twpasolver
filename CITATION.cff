@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use twpasolver in published work, please cite it as below."
+title: twpasolver
+abstract: "Simulation of kinetic-inductance traveling-wave parametric amplifiers with coupled mode equations."
+type: software
+authors:
+  - family-names: Campana
+    given-names: Pietro
+    affiliation: University of Milano-Bicocca
+  - family-names: Giachero
+    given-names: Andrea
+    affiliation: University of Milano-Bicocca
+# Concept DOI: always resolves to the latest release on Zenodo.
+doi: 10.5281/zenodo.24680845
+repository-code: https://github.com/twpalab/twpasolver
+url: https://twpalab.github.io/twpasolver/
+license: Apache-2.0
+keywords:
+  - TWPA
+  - KI-TWPA
+  - kinetic inductance
+  - parametric amplifier
+  - coupled mode equations
