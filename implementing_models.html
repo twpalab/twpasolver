@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="twpasolver" href="api-reference/modules.html" /><link rel="prev" title="Advanced Coupled Mode Equations models" href="notebooks/04_generalized_cmes.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="twpasolver" href="api-reference/modules.html" /><link rel="prev" title="Models and Physics Notes" href="physics.html" />
 
     <link rel="shortcut icon" href="_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>Implementing New Models - twpasolver · 0.0.1</title>
+        <title>Implementing New Models - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
@@ -129,7 +130,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -156,7 +157,7 @@
     <img class="sidebar-logo only-dark" src="_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -168,19 +169,42 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1 current current-page"><a class="current reference internal" href="#">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api-reference/modules.html">twpasolver</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api-reference/twpasolver.html">twpasolver package</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -190,12 +214,9 @@
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -250,36 +271,28 @@
         <article role="main">
           <section id="implementing-new-models">
 <h1>Implementing New Models<a class="headerlink" href="#implementing-new-models" title="Permalink to this heading">#</a></h1>
-<p>This guide explains how users can define their own network models by extending the provided <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code> and <code class="docutils literal notranslate"><span class="pre">OnePortModel</span></code> base classes. For detailed information about the functionalities of these classes, refer to the API documentation and the examples.</p>
+<p>User models extend the <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code> and <code class="docutils literal notranslate"><span class="pre">OnePortModel</span></code> base classes. The API reference documents these classes, and notebook 05 of the <a class="reference internal" href="tutorials.html"><span class="doc">Tutorials</span></a> builds a complete custom cell.</p>
 <section id="adding-a-new-twoportmodel">
 <h2>Adding a New TwoPortModel<a class="headerlink" href="#adding-a-new-twoportmodel" title="Permalink to this heading">#</a></h2>
-<p>To define a new two-port model by subclassing <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code>, you must implement the <strong>get_single_abcd(freqs: numpy.ndarray) -&gt; ABCDArray</strong> method. This method requires a 1-D array of frequencies as input and returns the ABCD matrix of a single iteration of the model as a function of frequency using an <code class="docutils literal notranslate"><span class="pre">ABCDArray</span></code> object.</p>
-<p>Additionally, to make the model available for integration with <code class="docutils literal notranslate"><span class="pre">TwoPortArray</span></code>, it is necessary to add a <strong>name: Literal[new_model_class_name]</strong> attribute. This attribute is used by Pydantic to discriminate between different models when constructing the array. Since all models in the library must have a unique name, it is recommended to set this attribute to the name of the implemented class.</p>
+<p>To define a new two-port model by subclassing <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code>, implement the <strong>single_abcd(freqs: numpy.ndarray) -&gt; ABCDArray</strong> method. It takes a 1-D array of frequencies in Hz and returns the ABCD matrix of a single iteration of the model (<code class="docutils literal notranslate"><span class="pre">N</span></code> repetitions are applied by the base class).</p>
+<p>Give the model a <strong>name: Literal[“ClassName”] = “ClassName”</strong> field. Every subclass that declares its own <code class="docutils literal notranslate"><span class="pre">name</span></code> is registered when it is defined, so arrays (<code class="docutils literal notranslate"><span class="pre">TwoPortArray</span></code>, <code class="docutils literal notranslate"><span class="pre">TWPA</span></code>) accept it as an instance or as a dict with that <code class="docutils literal notranslate"><span class="pre">name</span></code>, for example when a model is loaded from JSON. This works for models defined after importing <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> too. Names must be unique; a later class with the same name replaces the earlier one. A subclass that does not declare its own <code class="docutils literal notranslate"><span class="pre">name</span></code> can still be used as an instance, but is saved and loaded as its parent, so it may not add fields (defining one that does raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>).</p>
 <p>Example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyTwoPortModel</span><span class="p">(</span><span class="n">TwoPortModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Custom two-port model.&quot;&quot;&quot;</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;MyTwoPortModel&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;MyTwoPortModel&quot;</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_single_abcd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCDArray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Get ABCD matrix for the custom model.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            freqs (np.ndarray): Array of frequencies.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            ABCDArray: ABCD matrix of the custom model.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">single_abcd</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ABCDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;ABCD matrix of the custom model; freqs in Hz.&quot;&quot;&quot;</span>
         <span class="c1"># Implement the ABCD calculation logic here</span>
-        <span class="k">pass</span>
+        <span class="o">...</span>
 </pre></div>
 </div>
 </section>
 <section id="adding-a-new-oneportmodel">
 <h2>Adding a New OnePortModel<a class="headerlink" href="#adding-a-new-oneportmodel" title="Permalink to this heading">#</a></h2>
-<p>All network models in <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> are derived from the <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code> class, with <code class="docutils literal notranslate"><span class="pre">OnePortModel</span></code> being a specialization of it. In this case, the <code class="docutils literal notranslate"><span class="pre">get_single_abcd()</span></code> method is already implemented in the class, which constructs the ABCD matrix of the circuit element by inserting it in series or in parallel into a two-port network according to the <code class="docutils literal notranslate"><span class="pre">twoport_parallel</span></code> attribute.</p>
-<p>To add a new one-port model, you need to provide a concrete implementation of the <strong>Z(freqs: numpy.ndarray) -&gt; numpy.ndarray</strong> property. This property takes a 1-D array of frequencies as input and returns another 1-D array containing the impedance of the component.</p>
+<p><code class="docutils literal notranslate"><span class="pre">OnePortModel</span></code> is a <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code> whose <code class="docutils literal notranslate"><span class="pre">single_abcd()</span></code> is already implemented: it inserts the element in series, or in parallel if <code class="docutils literal notranslate"><span class="pre">twoport_parallel</span></code>, into a two-port network.</p>
+<p>To add a new one-port model, implement the <strong>Z(freqs: numpy.ndarray) -&gt; numpy.ndarray</strong> method. It takes a 1-D array of frequencies in Hz and returns the impedance of the component. <code class="docutils literal notranslate"><span class="pre">OnePortArray</span></code> accepts only one-port models.</p>
 <p>Example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Resistance</span><span class="p">(</span><span class="n">OnePortModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Model of a resistor.&quot;&quot;&quot;</span>
@@ -288,16 +301,22 @@
     <span class="n">R</span><span class="p">:</span> <span class="n">NonNegativeFloat</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">Z</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">freqs</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Get impedance of resistor.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Impedance of the resistor.&quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="nonlinear-cells-for-the-bloch-model">
+<h2>Nonlinear Cells for the Bloch Model<a class="headerlink" href="#nonlinear-cells-for-the-bloch-model" title="Permalink to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">bloch</span></code> gain model needs to know which series inductors of a unit cell are nonlinear. <code class="docutils literal notranslate"><span class="pre">LCLfBaseCell</span></code> and <code class="docutils literal notranslate"><span class="pre">StubBaseCell</span></code> describe theirs; their <code class="docutils literal notranslate"><span class="pre">nl_scale</span></code> field (default 1) sets the nonlinear fraction of the line inductance <code class="docutils literal notranslate"><span class="pre">L</span></code>, for example to model nonlinearity-only gratings. It affects only the nonlinear couplings of the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model, not the linear response or the <code class="docutils literal notranslate"><span class="pre">simple</span></code> model.</p>
+<p>A custom cell supports the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model by defining a <strong>bloch_nl_elements()</strong> method that returns a list of <code class="docutils literal notranslate"><span class="pre">(port,</span> <span class="pre">L)</span></code> pairs: each nonlinear inductance <code class="docutils literal notranslate"><span class="pre">L</span></code> carries the current of the cell’s input port (<code class="docutils literal notranslate"><span class="pre">PORT_IN</span></code>) or output port (<code class="docutils literal notranslate"><span class="pre">PORT_OUT</span></code>), both importable from <code class="docutils literal notranslate"><span class="pre">twpasolver.models</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">PORT_OUT</span>
 
-<span class="sd">        Args:</span>
-<span class="sd">            freqs (np.ndarray): Array of frequencies.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">HalfNonlinearCell</span><span class="p">(</span><span class="n">LCLfBaseCell</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Only half of the line inductance is nonlinear.&quot;&quot;&quot;</span>
 
-<span class="sd">        Returns:</span>
-<span class="sd">            np.ndarray: Impedance of the resistor.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">freqs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">R</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">bloch_nl_elements</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">PORT_OUT</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">L</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)]</span>
 </pre></div>
 </div>
 </section>
@@ -317,14 +336,14 @@
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="notebooks/04_generalized_cmes.html">
+          <a class="prev-page" href="physics.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Advanced Coupled Mode Equations models</div>
+                <div class="title">Models and Physics Notes</div>
                 
               </div>
             </a>
@@ -337,7 +356,8 @@
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">
@@ -368,6 +388,7 @@
 <li><a class="reference internal" href="#">Implementing New Models</a><ul>
 <li><a class="reference internal" href="#adding-a-new-twoportmodel">Adding a New TwoPortModel</a></li>
 <li><a class="reference internal" href="#adding-a-new-oneportmodel">Adding a New OnePortModel</a></li>
+<li><a class="reference internal" href="#nonlinear-cells-for-the-bloch-model">Nonlinear Cells for the Bloch Model</a></li>
 </ul>
 </li>
 </ul>

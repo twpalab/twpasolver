@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="3WM gain and TWPAnalysis" href="03_analysis.html" /><link rel="prev" title="Network models" href="01_models.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="03 - Phase matching and gain" href="03_analysis.html" /><link rel="prev" title="01 - Circuit models" href="01_models.html" />
 
     <link rel="shortcut icon" href="../_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>Constructing twpas - twpasolver · 0.0.1</title>
+        <title>02 - Building a TWPA - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
@@ -130,7 +131,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="../index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -157,7 +158,7 @@
     <img class="sidebar-logo only-dark" src="../_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -169,19 +170,42 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="01_models.html">Network models</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api-reference/modules.html">twpasolver</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api-reference/twpasolver.html">twpasolver package</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -191,12 +215,9 @@
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -249,22 +270,20 @@
           </label>
         </div>
         <article role="main">
-          <section id="Constructing-twpas">
-<h1>Constructing twpas<a class="headerlink" href="#Constructing-twpas" title="Permalink to this heading">#</a></h1>
-<p>This tutorial shows how to define and customize a TWPA model. At the moment, <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> is specialized to model KI-TWPAS only, but new components modeling the reposne of Josephson Junctions can be easily implemented.</p>
-<section id="Using-predefined-models">
-<h2>Using predefined models<a class="headerlink" href="#Using-predefined-models" title="Permalink to this heading">#</a></h2>
-<p>Let’s start by defining some parameters for the cells of the device. We consider a simple design with step modulation between a certain number of loaded and an unloaded cells. We also define the circuit parameters for a mean effective TWPA without modulation, and compare the response of the devices.</p>
+          <section id="02---Building-a-TWPA">
+<h1>02 - Building a TWPA<a class="headerlink" href="#02---Building-a-TWPA" title="Permalink to this heading">#</a></h1>
+<p>This notebook defines a TWPA model and computes its linear response. The built-in cells and the nonlinearity of the <code class="docutils literal notranslate"><span class="pre">TWPA</span></code> class describe kinetic-inductance TWPAs (KI-TWPAs); any other linear cell can be added as a user model (see <em>Implementing New Models</em> and notebook 05). Other nonlinearities, such as that of Josephson junctions, are not supported yet.</p>
+<section id="Cell-parameters">
+<h2>Cell parameters<a class="headerlink" href="#Cell-parameters" title="Permalink to this heading">#</a></h2>
+<p>We consider a line with step modulation: a supercell of unloaded and loaded unit cells. For comparison we also define an effective line without modulation, with the mean parameters of the modulated one.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">numba</span><span class="w"> </span><span class="kn">import</span> <span class="n">njit</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.frequency</span><span class="w"> </span><span class="kn">import</span> <span class="n">Frequencies</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">TWPA</span><span class="p">,</span> <span class="n">LCLfBaseCell</span><span class="p">,</span> <span class="n">StubBaseCell</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">TWPA</span><span class="p">,</span> <span class="n">LCLfBaseCell</span>
 
 <span class="n">freqs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">1e9</span><span class="p">,</span> <span class="mf">12e9</span><span class="p">,</span> <span class="mf">2e6</span><span class="p">)</span>
 <span class="n">N_u</span> <span class="o">=</span> <span class="mi">60</span>
@@ -286,26 +305,19 @@
 <span class="n">L_f_u</span> <span class="o">=</span> <span class="mf">1.02e-9</span>
 <span class="n">L_f_l</span> <span class="o">=</span> <span class="mf">0.335e-9</span>
 <span class="n">L_f_eff</span> <span class="o">=</span> <span class="p">(</span><span class="n">N_u</span> <span class="o">*</span> <span class="n">L_f_u</span> <span class="o">+</span> <span class="n">N_l</span> <span class="o">*</span> <span class="n">L_f_l</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">N_u</span> <span class="o">+</span> <span class="n">N_l</span><span class="p">)</span>
-
-<span class="c1"># Characteristic inductance</span>
-<span class="n">Z_0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">L_u</span> <span class="o">/</span> <span class="n">C_u</span><span class="p">)</span>
-<span class="n">Z_l</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">L_l</span> <span class="o">/</span> <span class="n">C_l</span><span class="p">)</span>
-<span class="n">Z_eff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">L_eff</span> <span class="o">/</span> <span class="n">C_eff</span><span class="p">)</span>
-
-<span class="n">l1_u</span> <span class="o">=</span> <span class="mf">102e-6</span>
-<span class="n">l1_l</span> <span class="o">=</span> <span class="mf">33.5e-6</span>
-<span class="n">l2</span> <span class="o">=</span> <span class="mf">2e-6</span>
 </pre></div>
 </div>
 </div>
-<p>We can now define the models for the cells and TWPAs. The <code class="docutils literal notranslate"><span class="pre">twpasolver.models.TWPA</span></code> class is derived from <code class="docutils literal notranslate"><span class="pre">twpasolver.models.TwoPortArray</span></code>, with additional arguments to represent the parameters of the nonlinear response, which will be used to find the phase-matching condition and the gain profile in the next tutorial. The <code class="docutils literal notranslate"><span class="pre">LCLfBaseCell</span></code> model determines the single cell response as detailed in Appendix B of
-<a class="reference external" href="https://journals.aps.org/prxquantum/abstract/10.1103/PRXQuantum.2.010302">10.1103/PRXQuantum</a>.</p>
+</section>
+<section id="Cells-and-TWPA">
+<h2>Cells and TWPA<a class="headerlink" href="#Cells-and-TWPA" title="Permalink to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">twpasolver.models.TWPA</span></code> is a <code class="docutils literal notranslate"><span class="pre">TwoPortArray</span></code> that also holds the parameters of the nonlinear response, which notebook 03 uses for phase matching and gain. <code class="docutils literal notranslate"><span class="pre">LCLfBaseCell</span></code> computes the unit-cell response of Appendix B of <a class="reference external" href="https://journals.aps.org/prxquantum/abstract/10.1103/PRXQuantum.2.010302">PRX Quantum 2, 010302 (2021)</a>. Dielectric loss enters as the loss tangent <code class="docutils literal notranslate"><span class="pre">delta</span></code> of the capacitor.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">unloaded</span> <span class="o">=</span> <span class="n">LCLfBaseCell</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">C_u</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="n">L_u</span><span class="p">,</span> <span class="n">Lf</span><span class="o">=</span><span class="n">L_f_u</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">N_u</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<span class="n">loaded</span> <span class="o">=</span> <span class="n">LCLfBaseCell</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">C_l</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="n">L_l</span><span class="p">,</span> <span class="n">Lf</span><span class="o">=</span><span class="n">L_f_l</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">N_l</span><span class="p">)</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">unloaded</span> <span class="o">=</span> <span class="n">LCLfBaseCell</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">C_u</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="n">L_u</span><span class="p">,</span> <span class="n">Lf</span><span class="o">=</span><span class="n">L_f_u</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">N_u</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">loaded</span> <span class="o">=</span> <span class="n">LCLfBaseCell</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">C_l</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="n">L_l</span><span class="p">,</span> <span class="n">Lf</span><span class="o">=</span><span class="n">L_f_l</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">N_l</span><span class="p">)</span>
 <span class="n">twpa</span> <span class="o">=</span> <span class="n">TWPA</span><span class="p">(</span><span class="n">cells</span><span class="o">=</span><span class="p">[</span><span class="n">unloaded</span><span class="p">,</span> <span class="n">loaded</span><span class="p">,</span> <span class="n">unloaded</span><span class="p">],</span> <span class="n">N</span><span class="o">=</span><span class="n">N_sc</span><span class="p">)</span>
 
 <span class="c1"># Effective mean cell and unmodulated TWPA</span>
@@ -331,6 +343,8 @@
    &#39;C&#39;: 1.881e-14,
    &#39;Lf&#39;: 1.02e-09,
    &#39;delta&#39;: 0.0,
+   &#39;qp_loss&#39;: 0.0,
+   &#39;nl_scale&#39;: 1.0,
    &#39;centered&#39;: False},
   {&#39;Z0_ref&#39;: 50.0,
    &#39;N&#39;: 6,
@@ -339,6 +353,8 @@
    &#39;C&#39;: 7e-15,
    &#39;Lf&#39;: 3.35e-10,
    &#39;delta&#39;: 0.0,
+   &#39;qp_loss&#39;: 0.0,
+   &#39;nl_scale&#39;: 1.0,
    &#39;centered&#39;: False},
   {&#39;Z0_ref&#39;: 50.0,
    &#39;N&#39;: 30,
@@ -347,22 +363,62 @@
    &#39;C&#39;: 1.881e-14,
    &#39;Lf&#39;: 1.02e-09,
    &#39;delta&#39;: 0.0,
+   &#39;qp_loss&#39;: 0.0,
+   &#39;nl_scale&#39;: 1.0,
    &#39;centered&#39;: False}],
  &#39;name&#39;: &#39;TWPA&#39;,
  &#39;Istar&#39;: 0.0065,
  &#39;Idc&#39;: 0.001,
  &#39;Ip0&#39;: 0.0002,
  &#39;N_tot&#39;: 66000,
- &#39;epsilon&#39;: 46.242774566474,
+ &#39;epsilon&#39;: 46.24277456647399,
  &#39;xi&#39;: 23121.387283236996,
  &#39;chi&#39;: 0.00011560693641618498,
  &#39;alpha&#39;: 1.0236686390532543,
  &#39;Iratio&#39;: 0.15384615384615385}
 </pre></div></div>
 </div>
-<p>As usual, we plot the response of the devices, starting from the magnitude of <span class="math notranslate nohighlight">\(S_{21}\)</span>. The cell modulation creates a stopband.</p>
+</section>
+<section id="Nonlinearity">
+<h2>Nonlinearity<a class="headerlink" href="#Nonlinearity" title="Permalink to this heading">#</a></h2>
+<p>The nonlinearity is set on the <code class="docutils literal notranslate"><span class="pre">TWPA</span></code>, not on the cells. The kinetic inductance depends on the current <span class="math notranslate nohighlight">\(I\)</span> through it as</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L(I) = L_k \left[1 + (I/I_*)^2 + (I/I_{*2})^4\right],\]</div>
+</div>
+<p>with <span class="math notranslate nohighlight">\(I_*\)</span> (<code class="docutils literal notranslate"><span class="pre">Istar</span></code>) and the optional <span class="math notranslate nohighlight">\(I_{*2}\)</span> (<code class="docutils literal notranslate"><span class="pre">Istar2</span></code>) in A. With a dc bias <span class="math notranslate nohighlight">\(I_{dc}\)</span> (<code class="docutils literal notranslate"><span class="pre">Idc</span></code>) and a small rf current <span class="math notranslate nohighlight">\(i\)</span>,</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[L = L(I_{dc})\,(1 + \epsilon\, i + \xi\, i^2),\]</div>
+</div>
+<p>where <span class="math notranslate nohighlight">\(\epsilon\)</span> (<code class="docutils literal notranslate"><span class="pre">epsilon</span></code>, 1/A) drives three-wave mixing (3WM) and <span class="math notranslate nohighlight">\(\xi\)</span> (<code class="docutils literal notranslate"><span class="pre">xi</span></code>, 1/A<span class="math notranslate nohighlight">\(^2\)</span>) four-wave mixing (4WM). Without <span class="math notranslate nohighlight">\(I_{*2}\)</span>, <span class="math notranslate nohighlight">\(\xi = 1/(I_*^2 + I_{dc}^2)\)</span> and <span class="math notranslate nohighlight">\(\epsilon = 2 I_{dc}\,\xi\)</span>: an unbiased line mixes four waves only. The series inductance <code class="docutils literal notranslate"><span class="pre">L</span></code> of the cells is the biased one, <span class="math notranslate nohighlight">\(L(I_{dc})\)</span>, and sets the dispersion as given. <code class="docutils literal notranslate"><span class="pre">Ip0</span></code> is the default pump current, the peak amplitude in A of the pump wave incident at the input; the
+analysis methods of notebook 03 can override it. We keep the defaults:</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Istar = </span><span class="si">{</span><span class="n">twpa</span><span class="o">.</span><span class="n">Istar</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mA, Idc = </span><span class="si">{</span><span class="n">twpa</span><span class="o">.</span><span class="n">Idc</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mA, Ip0 = </span><span class="si">{</span><span class="n">twpa</span><span class="o">.</span><span class="n">Ip0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> mA&quot;</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;epsilon = </span><span class="si">{</span><span class="n">twpa</span><span class="o">.</span><span class="n">epsilon</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> 1/A, xi = </span><span class="si">{</span><span class="n">twpa</span><span class="o">.</span><span class="n">xi</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> 1/A^2&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Istar = 6.50 mA, Idc = 1.00 mA, Ip0 = 0.20 mA
+epsilon = 46.2 1/A, xi = 2.31e+04 1/A^2
+</pre></div></div>
+</div>
+</section>
+<section id="Linear-response">
+<h2>Linear response<a class="headerlink" href="#Linear-response" title="Permalink to this heading">#</a></h2>
+<p>We plot <span class="math notranslate nohighlight">\(|S_{21}|\)</span> of both lines: the modulation opens a stopband.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">net</span> <span class="o">=</span> <span class="n">twpa</span><span class="o">.</span><span class="n">get_network</span><span class="p">(</span><span class="n">freqs</span><span class="p">)</span>
@@ -379,12 +435,12 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_02_twpas_5_0.png" src="../_images/notebooks_02_twpas_5_0.png" />
+<img alt="../_images/notebooks_02_twpas_7_0.png" src="../_images/notebooks_02_twpas_7_0.png" />
 </div>
 </div>
-<p>Another important aspect of the response of a TWPA is the nonlinear dependence of the phase of <span class="math notranslate nohighlight">\(S_{21}\)</span>. The modulation creates a resonance-like profile that restricts the phase matching condition to a controllable range.</p>
+<p>The phase of <span class="math notranslate nohighlight">\(S_{21}\)</span> per unit cell is the wavenumber <span class="math notranslate nohighlight">\(k\)</span>, which departs from the linear dispersion <span class="math notranslate nohighlight">\(k = 2\pi f\sqrt{L_{eff} C_{eff}}\)</span> of the effective line. We plot the dispersive part <span class="math notranslate nohighlight">\(k^* = k - 2\pi f\sqrt{L_{eff} C_{eff}}\)</span>, in rad per unit cell: near the stopband the modulation creates a resonance-like profile, which confines phase matching to a controllable frequency range.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">linear_disp</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">freqs</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">C_eff</span> <span class="o">*</span> <span class="n">L_eff</span><span class="p">)</span>
@@ -400,8 +456,8 @@
     <span class="n">label</span><span class="o">=</span><span class="s2">&quot;No modulation&quot;</span><span class="p">,</span>
     <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Frequencies (GHz)&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;$k^*$ (rad)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency (GHz)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;$k^*$ (rad / unit cell)&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
 </pre></div>
@@ -411,15 +467,15 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_02_twpas_7_0.png" src="../_images/notebooks_02_twpas_7_0.png" />
+<img alt="../_images/notebooks_02_twpas_9_0.png" src="../_images/notebooks_02_twpas_9_0.png" />
 </div>
 </div>
 </section>
-<section id="Constructing-models-from-basic-components">
-<h2>Constructing models from basic components<a class="headerlink" href="#Constructing-models-from-basic-components" title="Permalink to this heading">#</a></h2>
-<p>It is also possible to explicitly use the composition of basic circuit elements to generate a TWPA. Here’s how to repoduce the <code class="docutils literal notranslate"><span class="pre">LCLfBaseCell</span></code> model starting from inductors and capacitors.</p>
+<section id="Building-cells-from-basic-components">
+<h2>Building cells from basic components<a class="headerlink" href="#Building-cells-from-basic-components" title="Permalink to this heading">#</a></h2>
+<p>The same TWPA can be composed from basic circuit elements. Here we reproduce the <code class="docutils literal notranslate"><span class="pre">LCLfBaseCell</span></code> model from inductors and capacitors.</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Capacitance</span><span class="p">,</span> <span class="n">Inductance</span><span class="p">,</span> <span class="n">compose</span>
@@ -452,8 +508,8 @@
     <span class="n">lw</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
     <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Frequencies (GHz)&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;$k^*$ (rad)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency (GHz)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">&quot;$k^*$ (rad / unit cell)&quot;</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
 </pre></div>
@@ -463,7 +519,7 @@
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_02_twpas_9_0.png" src="../_images/notebooks_02_twpas_9_0.png" />
+<img alt="../_images/notebooks_02_twpas_11_0.png" src="../_images/notebooks_02_twpas_11_0.png" />
 </div>
 </div>
 </section>
@@ -479,7 +535,7 @@
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">3WM gain and TWPAnalysis</div>
+                <div class="title">03 - Phase matching and gain</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -490,7 +546,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Network models</div>
+                <div class="title">01 - Circuit models</div>
                 
               </div>
             </a>
@@ -503,7 +559,8 @@
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">
@@ -531,9 +588,12 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Constructing twpas</a><ul>
-<li><a class="reference internal" href="#Using-predefined-models">Using predefined models</a></li>
-<li><a class="reference internal" href="#Constructing-models-from-basic-components">Constructing models from basic components</a></li>
+<li><a class="reference internal" href="#">02 - Building a TWPA</a><ul>
+<li><a class="reference internal" href="#Cell-parameters">Cell parameters</a></li>
+<li><a class="reference internal" href="#Cells-and-TWPA">Cells and TWPA</a></li>
+<li><a class="reference internal" href="#Nonlinearity">Nonlinearity</a></li>
+<li><a class="reference internal" href="#Linear-response">Linear response</a></li>
+<li><a class="reference internal" href="#Building-cells-from-basic-components">Building cells from basic components</a></li>
 </ul>
 </li>
 </ul>

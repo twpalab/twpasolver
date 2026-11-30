@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Installation" href="installation.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Installation" href="installation.html" />
 
     <link rel="shortcut icon" href="_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>twpasolver · 0.0.1</title>
+        <title>twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
@@ -129,7 +130,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="#"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="#"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -156,7 +157,7 @@
     <img class="sidebar-logo only-dark" src="_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -168,19 +169,42 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="tutorials.html">Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="api-reference/modules.html">twpasolver</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="api-reference/twpasolver.html">twpasolver package</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -190,12 +214,9 @@
 <li class="toctree-l4"><a class="reference internal" href="api-reference/twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="api-reference/twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -250,25 +271,48 @@
         <article role="main">
           <section id="welcome-to-twpasolver-s-documentation">
 <h1>Welcome to twpasolver’s documentation!<a class="headerlink" href="#welcome-to-twpasolver-s-documentation" title="Permalink to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> is an open-source library designed for analyzing and simulating the behavior of Traveling Wave Parametric Amplifiers (TWPAs) by solving systems of differential equations known as Coupled Mode Equations (CMEs).</p>
+<p><code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> simulates traveling-wave parametric amplifiers (TWPAs): circuit models of the line, linear response, phase matching, and gain from coupled mode equations (CMEs).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This release simulates <strong>kinetic-inductance TWPAs (KI-TWPAs)</strong>. The cells of the line can be any linear
+circuit, but the only nonlinearity is that of a kinetic inductance. Josephson-junction and SNAIL TWPAs are not
+supported yet.</p>
+</div>
 <div class="admonition caution">
 <p class="admonition-title">Caution</p>
-<p>Please note that <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> is currently in a very early development stage. This means that the API is subject to significant changes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> is in beta: the API may still change between minor versions (see the changelog in the repository).</p>
 </div>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installation.html#development-install">Development install</a></li>
+</ul>
+</li>
 <li class="toctree-l1"><a class="reference internal" href="tutorials.html">Tutorials</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="physics.html">Models and Physics Notes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#linear-response">Linear response</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#nonlinearity">Nonlinearity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#gain-models">Gain models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#ports-and-port-resolved-gains">Ports and port-resolved gains</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#stopband-edges-and-the-edge-basis">Stopband edges and the edge basis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#mixing-terms-and-the-reciprocal-lattice">Mixing terms and the reciprocal lattice</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#convergence">Convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#mode-sets">Mode sets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="physics.html#custom-nonlinear-cells">Custom nonlinear cells</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="implementing_models.html">Implementing New Models</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="implementing_models.html#adding-a-new-twoportmodel">Adding a New TwoPortModel</a></li>
 <li class="toctree-l2"><a class="reference internal" href="implementing_models.html#adding-a-new-oneportmodel">Adding a New OnePortModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="implementing_models.html#nonlinear-cells-for-the-bloch-model">Nonlinear Cells for the Bloch Model</a></li>
 </ul>
 </li>
 </ul>
@@ -316,7 +360,8 @@
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">

@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.models.compose module" href="twpasolver.models.compose.html" /><link rel="prev" title="twpasolver package" href="twpasolver.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.models.compose module" href="twpasolver.models.compose.html" /><link rel="prev" title="twpasolver.cmes.warmup module" href="twpasolver.cmes.warmup.html" />
 
     <link rel="shortcut icon" href="../_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>twpasolver.models package - twpasolver · 0.0.1</title>
+        <title>twpasolver.models package - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
@@ -129,7 +130,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="../index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -156,7 +157,7 @@
     <img class="sidebar-logo only-dark" src="../_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -168,19 +169,42 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="modules.html">twpasolver</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
 <li class="toctree-l2 current has-children"><a class="reference internal" href="twpasolver.html">twpasolver package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">twpasolver.models package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">twpasolver.models package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -190,12 +214,9 @@
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -242,8 +263,8 @@
           <section id="module-twpasolver.models">
 <span id="twpasolver-models-package"></span><h1>twpasolver.models package<a class="headerlink" href="#module-twpasolver.models" title="Permalink to this heading">#</a></h1>
 <p>Models module.</p>
-<p>This module provides a collection of models for simulating and analyzing various RF components and networks. It includes models for one-port components such as resistors, capacitors,
-inductors, and stubs, as well as more complex two-port models and TWPAs.</p>
+<p>One-port components (resistors, capacitors, inductors, stubs), transmission lines,
+TWPA cells and two-port arrays, including the TWPA model.</p>
 <section id="imports">
 <h2>Imports<a class="headerlink" href="#imports" title="Permalink to this heading">#</a></h2>
 <dl class="simple">
@@ -258,11 +279,11 @@ inductors, and stubs, as well as more complex two-port models and TWPAs.</p>
 <dt>TWPA cells:</dt><dd><ul class="simple">
 <li><p>LCLfBaseCell</p></li>
 <li><p>StubBaseCell</p></li>
+<li><p>PORT_IN, PORT_OUT (ports of a nonlinear inductor, for <code class="docutils literal notranslate"><span class="pre">bloch_nl_elements()</span></code>)</p></li>
 </ul>
 </dd>
 <dt>Two-port arrays and models:</dt><dd><ul class="simple">
 <li><p>TWPA</p></li>
-<li><p>AnyModel</p></li>
 <li><p>TwoPortArray</p></li>
 </ul>
 </dd>
@@ -274,20 +295,18 @@ inductors, and stubs, as well as more complex two-port models and TWPAs.</p>
 </section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Permalink to this heading">#</a></h2>
-<p>These models can be used to construct and analyze RF networks, allowing for the study of their behavior
-under different conditions. The models support various operations such as impedance calculations,
-frequency response analysis, and composition of complex networks from simpler components.
-See the <a class="reference internal" href="../tutorials.html#tutorials"><span class="std std-ref">Tutorials</span></a> page for more examples.</p>
+<p>Networks are built by composing simpler components and expose impedance and
+frequency-response calculations. See the <a class="reference internal" href="../tutorials.html#tutorials"><span class="std std-ref">Tutorials</span></a> page for more examples.</p>
 <p class="rubric">Example</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models.oneport</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resistance</span><span class="p">,</span> <span class="n">Capacitance</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models.oneport</span><span class="w"> </span><span class="kn">import</span> <span class="n">Resistance</span><span class="p">,</span> <span class="n">Capacitance</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models.twoportarrays</span><span class="w"> </span><span class="kn">import</span> <span class="n">TwoPortArray</span>
 
-<span class="c1"># Define a simple network with a resistor and capacitor in series</span>
+<span class="c1"># Resistor and capacitor in series</span>
 <span class="n">resistor</span> <span class="o">=</span> <span class="n">Resistance</span><span class="p">(</span><span class="n">R</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 <span class="n">capacitor</span> <span class="o">=</span> <span class="n">Capacitance</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
 <span class="n">network</span> <span class="o">=</span> <span class="n">TwoPortArray</span><span class="p">(</span><span class="n">cells</span><span class="o">=</span><span class="p">[</span><span class="n">resistor</span><span class="p">,</span> <span class="n">capacitor</span><span class="p">])</span>
 
-<span class="c1"># Compute the network parameters at a given frequency</span>
 <span class="n">freqs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1e6</span><span class="p">,</span> <span class="mf">1e9</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
 <span class="n">abcd_params</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">single_abcd</span><span class="p">(</span><span class="n">freqs</span><span class="p">)</span>
 </pre></div>
@@ -303,6 +322,7 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 </li>
 <li class="toctree-l1"><a class="reference internal" href="twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="twpasolver.models.modelarray.html#twpasolver.models.modelarray.ModelArray"><code class="docutils literal notranslate"><span class="pre">ModelArray</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.modelarray.html#twpasolver.models.modelarray.ModelArray.cell_base"><code class="docutils literal notranslate"><span class="pre">ModelArray.cell_base</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.modelarray.html#twpasolver.models.modelarray.ModelArray.cells"><code class="docutils literal notranslate"><span class="pre">ModelArray.cells</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.modelarray.html#twpasolver.models.modelarray.ModelArray.validate_nested_cells"><code class="docutils literal notranslate"><span class="pre">ModelArray.validate_nested_cells</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.modelarray.html#twpasolver.models.modelarray.ModelArray.append"><code class="docutils literal notranslate"><span class="pre">ModelArray.append()</span></code></a></li>
@@ -321,7 +341,7 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 <li class="toctree-l2"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray"><code class="docutils literal notranslate"><span class="pre">OnePortArray</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray.name"><code class="docutils literal notranslate"><span class="pre">OnePortArray.name</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray.parallel"><code class="docutils literal notranslate"><span class="pre">OnePortArray.parallel</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray.cells"><code class="docutils literal notranslate"><span class="pre">OnePortArray.cells</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray.cell_base"><code class="docutils literal notranslate"><span class="pre">OnePortArray.cell_base</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.oneport.html#twpasolver.models.oneport.OnePortArray.Z"><code class="docutils literal notranslate"><span class="pre">OnePortArray.Z()</span></code></a></li>
 </ul>
 </li>
@@ -382,7 +402,6 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 <li class="toctree-l1"><a class="reference internal" href="twpasolver.models.twoportarrays.html">twpasolver.models.twoportarrays module</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TwoPortArray"><code class="docutils literal notranslate"><span class="pre">TwoPortArray</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TwoPortArray.name"><code class="docutils literal notranslate"><span class="pre">TwoPortArray.name</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TwoPortArray.cells"><code class="docutils literal notranslate"><span class="pre">TwoPortArray.cells</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TwoPortArray.single_abcd"><code class="docutils literal notranslate"><span class="pre">TwoPortArray.single_abcd()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TwoPortArray.N_tot"><code class="docutils literal notranslate"><span class="pre">TwoPortArray.N_tot</span></code></a></li>
 </ul>
@@ -390,6 +409,7 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 <li class="toctree-l2"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA"><code class="docutils literal notranslate"><span class="pre">TWPA</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.name"><code class="docutils literal notranslate"><span class="pre">TWPA.name</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.Istar"><code class="docutils literal notranslate"><span class="pre">TWPA.Istar</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.Istar2"><code class="docutils literal notranslate"><span class="pre">TWPA.Istar2</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.Idc"><code class="docutils literal notranslate"><span class="pre">TWPA.Idc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.Ip0"><code class="docutils literal notranslate"><span class="pre">TWPA.Ip0</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twoportarrays.html#twpasolver.models.twoportarrays.TWPA.epsilon"><code class="docutils literal notranslate"><span class="pre">TWPA.epsilon</span></code></a></li>
@@ -409,7 +429,9 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.Lf"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.Lf</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.l1"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.l1</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.l2"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.l2</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.qp_loss"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.qp_loss</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.delta"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.delta</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.nl_scale"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.nl_scale</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.line"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.line</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.StubBaseCell.single_abcd"><code class="docutils literal notranslate"><span class="pre">StubBaseCell.single_abcd()</span></code></a></li>
 </ul>
@@ -420,6 +442,8 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.C"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.C</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.Lf"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.Lf</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.delta"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.delta</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.qp_loss"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.qp_loss</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.nl_scale"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.nl_scale</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.centered"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.centered</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.models.twpa_cells.html#twpasolver.models.twpa_cells.LCLfBaseCell.single_abcd"><code class="docutils literal notranslate"><span class="pre">LCLfBaseCell.single_abcd()</span></code></a></li>
 </ul>
@@ -445,14 +469,14 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="twpasolver.html">
+          <a class="prev-page" href="twpasolver.cmes.warmup.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">twpasolver package</div>
+                <div class="title">twpasolver.cmes.warmup module</div>
                 
               </div>
             </a>
@@ -465,7 +489,8 @@ See the <a class="reference internal" href="../tutorials.html#tutorials"><span c
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">

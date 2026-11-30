@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.file_utils module" href="twpasolver.file_utils.html" /><link rel="prev" title="twpasolver.bonus_types module" href="twpasolver.bonus_types.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.cmes.base module" href="twpasolver.cmes.base.html" /><link rel="prev" title="twpasolver.analysis.results module" href="twpasolver.analysis.results.html" />
 
     <link rel="shortcut icon" href="../_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>twpasolver.cmes module - twpasolver · 0.0.1</title>
+        <title>twpasolver.cmes package - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
@@ -129,7 +130,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="../index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -156,7 +157,7 @@
     <img class="sidebar-logo only-dark" src="../_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -168,19 +169,42 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="modules.html">twpasolver</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
 <li class="toctree-l2 current has-children"><a class="reference internal" href="twpasolver.html">twpasolver package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">twpasolver.cmes package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -190,12 +214,9 @@
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3 current current-page"><a class="current reference internal" href="#">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -240,125 +261,111 @@
         </div>
         <article role="main">
           <section id="module-twpasolver.cmes">
-<span id="twpasolver-cmes-module"></span><h1>twpasolver.cmes module<a class="headerlink" href="#module-twpasolver.cmes" title="Permalink to this heading">#</a></h1>
-<p>Coupled Mode Equations models and solvers optimized for Numba.</p>
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.CMEode_complete">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">CMEode_complete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ks</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ki</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#CMEode_complete"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.CMEode_complete" title="Permalink to this definition">#</a></dt>
-<dd><p>Complete coupled mode equation model for current amplitudes.</p>
-<p>y[0] = Ip # pump current
-y[1] = Is # signal current
-y[2] = Ii # idler current
-t    = x  #</p>
-<p>Equations A5a, A5b and A5c from
-<a class="reference external" href="https://doi.org/10.1103/PRXQuantum.2.010302">PRX Quantum 2, 010302 (2021)</a></p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>t</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Time variable.</p></li>
-<li><p><strong>y</strong> (<em>ComplexArray</em>) – Array of current amplitudes [Ip, Is, Ii].</p></li>
-<li><p><strong>kp</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Pump wave number.</p></li>
-<li><p><strong>ks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Signal wave number.</p></li>
-<li><p><strong>ki</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Idler wave number.</p></li>
-<li><p><strong>xi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Nonlinear coefficient.</p></li>
-<li><p><strong>epsi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Small perturbation parameter.</p></li>
+<span id="twpasolver-cmes-package"></span><h1>twpasolver.cmes package<a class="headerlink" href="#module-twpasolver.cmes" title="Permalink to this heading">#</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.base.html">twpasolver.cmes.base module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.base.html#twpasolver.cmes.base.no_reflections_cmes_segmented"><code class="docutils literal notranslate"><span class="pre">no_reflections_cmes_segmented()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.base.html#twpasolver.cmes.base.cumulative_phase"><code class="docutils literal notranslate"><span class="pre">cumulative_phase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.base.html#twpasolver.cmes.base.no_reflections_cmes_solve"><code class="docutils literal notranslate"><span class="pre">no_reflections_cmes_solve()</span></code></a></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Derivatives of current amplitudes [dIp/dt, dIs/dt, dIi/dt].</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ComplexArray</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.general_cme_ideal">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">general_cme_ideal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">currents</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/cmes.html#general_cme_ideal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.general_cme_ideal" title="Permalink to this definition">#</a></dt>
-<dd><p>Return derivatives of Coupled Mode Equations system including arbitrary 3WM and 4WM relations.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.general_cme_loss_only">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">general_cme_loss_only</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">currents</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/cmes.html#general_cme_loss_only"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.general_cme_loss_only" title="Permalink to this definition">#</a></dt>
-<dd><p>Return derivatives of Coupled Mode Equations system including arbitrary 3WM and 4WM relations.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.general_cme">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">general_cme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">currents</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ts_reflection</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ts_reflection_neg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/cmes.html#general_cme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.general_cme" title="Permalink to this definition">#</a></dt>
-<dd><p>Return derivatives of Coupled Mode Equations system including reflection and arbitrary 3WM and 4WM relations.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.cme_general_solve_freq_array_ideal">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">cme_general_solve_freq_array_ideal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#cme_general_solve_freq_array_ideal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.cme_general_solve_freq_array_ideal" title="Permalink to this definition">#</a></dt>
-<dd><p>Solve ideal general CMEs for multiple frequency points using numba prange.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.cme_general_solve_freq_array_loss">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">cme_general_solve_freq_array_loss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphas_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#cme_general_solve_freq_array_loss"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.cme_general_solve_freq_array_loss" title="Permalink to this definition">#</a></dt>
-<dd><p>Solve loss-only general CMEs for multiple frequency points using numba prange.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.cme_general_solve_freq_array_full">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">cme_general_solve_freq_array_full</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphas_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ts_reflection_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ts_reflection_neg_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_3wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coeffs_4wm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#cme_general_solve_freq_array_full"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.cme_general_solve_freq_array_full" title="Permalink to this definition">#</a></dt>
-<dd><p>Solve full general CMEs (with reflections) for multiple frequency points using numba prange.</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.cme_general_solve_freq_array">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">cme_general_solve_freq_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_kappas_gammas_array</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations_coefficients</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reflections</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_loss</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#cme_general_solve_freq_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.cme_general_solve_freq_array" title="Permalink to this definition">#</a></dt>
-<dd><p>Solve coupled mode equations for multiple frequency points using numba prange.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>x_array</strong> (<em>FloatArray</em>) – Array of position values for evaluation.</p></li>
-<li><p><strong>y0_array</strong> (<em>ComplexArray</em>) – Initial currents for each mode and frequency (2D array: [n_freq, n_modes] or 1D array for single condition).</p></li>
-<li><p><strong>data_kappas_gammas_array</strong> – List of parameter arrays for each frequency point.</p></li>
-<li><p><strong>relations_coefficients</strong> – tables with indexes representing mixing relations between modes and relative coefficients.</p></li>
-<li><p><strong>thin</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Thinning factor for plotting.</p></li>
-<li><p><strong>reflections</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to include reflections.</p></li>
-<li><p><strong>with_loss</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether to use the loss-only model.</p></li>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.series_nl_elements"><code class="docutils literal notranslate"><span class="pre">series_nl_elements()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.expand_unit_cells"><code class="docutils literal notranslate"><span class="pre">expand_unit_cells()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.bloch_wavenumber"><code class="docutils literal notranslate"><span class="pre">bloch_wavenumber()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.bloch_mode_tables"><code class="docutils literal notranslate"><span class="pre">bloch_mode_tables()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.lossless_copy"><code class="docutils literal notranslate"><span class="pre">lossless_copy()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.supercell_matrix"><code class="docutils literal notranslate"><span class="pre">supercell_matrix()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.logm_unimodular_2x2"><code class="docutils literal notranslate"><span class="pre">logm_unimodular_2x2()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.passband_mask"><code class="docutils literal notranslate"><span class="pre">passband_mask()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.in_stopband"><code class="docutils literal notranslate"><span class="pre">in_stopband()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.gap_ahead"><code class="docutils literal notranslate"><span class="pre">gap_ahead()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.edge_reference_frequency"><code class="docutils literal notranslate"><span class="pre">edge_reference_frequency()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.stopband_edges"><code class="docutils literal notranslate"><span class="pre">stopband_edges()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.edge_basis_tables"><code class="docutils literal notranslate"><span class="pre">edge_basis_tables()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.reactive_angle_deg"><code class="docutils literal notranslate"><span class="pre">reactive_angle_deg()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch.html#twpasolver.cmes.bloch.process_weights"><code class="docutils literal notranslate"><span class="pre">process_weights()</span></code></a></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Solution of the coupled mode equations for all frequencies (3D array: [n_freq, n_modes, n_positions]).</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ComplexArray</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="twpasolver.cmes.cme_solve">
-<span class="sig-prename descclassname"><span class="pre">twpasolver.cmes.</span></span><span class="sig-name descname"><span class="pre">cme_solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k_signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_idler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_array</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">float64</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k_pump</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">xi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">epsi</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dtype</span><span class="p"><span class="pre">[</span></span><span class="pre">complex128</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/cmes.html#cme_solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.cmes.cme_solve" title="Permalink to this definition">#</a></dt>
-<dd><p>Solve coupled mode equations for multiple frequencies using the standard 3WM model.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>k_signal</strong> (<em>FloatArray</em>) – Array of signal wave numbers.</p></li>
-<li><p><strong>k_idler</strong> (<em>FloatArray</em>) – Array of idler wave numbers.</p></li>
-<li><p><strong>x_array</strong> (<em>FloatArray</em>) – Array of position values for evaluation.</p></li>
-<li><p><strong>y0</strong> (<em>ComplexArray</em>) – Initial conditions for the coupled mode equations (1D array for single condition or 2D array for multiple).</p></li>
-<li><p><strong>k_pump</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Pump wave number.</p></li>
-<li><p><strong>xi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Nonlinear coefficient.</p></li>
-<li><p><strong>epsi</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Small perturbation parameter.</p></li>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#physics-summary-package-convention-exp-j-omega-t-forward-exp-gamma-x">Physics summary (package convention exp(+j omega t), forward ~ exp(-gamma x))</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#junction-conditions">Junction conditions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#phases-and-coordinates">Phases and coordinates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#grid">Grid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#iteration">Iteration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.junction_coefficients"><code class="docutils literal notranslate"><span class="pre">junction_coefficients()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.build_segment_grid"><code class="docutils literal notranslate"><span class="pre">build_segment_grid()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.segment_phases"><code class="docutils literal notranslate"><span class="pre">segment_phases()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.segmented_phase"><code class="docutils literal notranslate"><span class="pre">segmented_phase()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.bloch_fb_segment_rhs"><code class="docutils literal notranslate"><span class="pre">bloch_fb_segment_rhs()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.bloch_fb_segment_rhs_edge"><code class="docutils literal notranslate"><span class="pre">bloch_fb_segment_rhs_edge()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html#twpasolver.cmes.bloch_fb.bloch_fb_segmented_cmes_solve"><code class="docutils literal notranslate"><span class="pre">bloch_fb_segmented_cmes_solve()</span></code></a></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Solution of the coupled mode equations for the given frequencies.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>ComplexArray</p>
-</dd>
-</dl>
-</dd></dl>
-
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem"><code class="docutils literal notranslate"><span class="pre">CMEProblem</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.mode_labels"><code class="docutils literal notranslate"><span class="pre">CMEProblem.mode_labels</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.freqs"><code class="docutils literal notranslate"><span class="pre">CMEProblem.freqs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.freqs_hz"><code class="docutils literal notranslate"><span class="pre">CMEProblem.freqs_hz</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.gammas"><code class="docutils literal notranslate"><span class="pre">CMEProblem.gammas</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.reflections"><code class="docutils literal notranslate"><span class="pre">CMEProblem.reflections</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.relations_3wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.relations_3wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.relations_4wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.relations_4wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.unit_3wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.unit_3wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.unit_4wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.unit_4wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.coeffs_3wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.coeffs_3wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.coeffs_4wm"><code class="docutils literal notranslate"><span class="pre">CMEProblem.coeffs_4wm</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.segments"><code class="docutils literal notranslate"><span class="pre">CMEProblem.segments</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.seg_bounds"><code class="docutils literal notranslate"><span class="pre">CMEProblem.seg_bounds</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.seg_midpoints"><code class="docutils literal notranslate"><span class="pre">CMEProblem.seg_midpoints</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.n_freq"><code class="docutils literal notranslate"><span class="pre">CMEProblem.n_freq</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.CMEProblem.n_modes"><code class="docutils literal notranslate"><span class="pre">CMEProblem.n_modes</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.prepare_relations_coefficients"><code class="docutils literal notranslate"><span class="pre">prepare_relations_coefficients()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.fb_stopbands"><code class="docutils literal notranslate"><span class="pre">fb_stopbands()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.apply_edge_basis_segmented"><code class="docutils literal notranslate"><span class="pre">apply_edge_basis_segmented()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.prep.html#twpasolver.cmes.prep.prepare_bloch_segmented"><code class="docutils literal notranslate"><span class="pre">prepare_bloch_segmented()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.rk45.html#twpasolver.cmes.rk45.rk45_solve"><code class="docutils literal notranslate"><span class="pre">rk45_solve()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig.atol"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig.atol</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig.rtol"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig.rtol</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig.first_step"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig.first_step</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig.max_steps_per_cell"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig.max_steps_per_cell</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.RKSolverConfig.kernel_args"><code class="docutils literal notranslate"><span class="pre">RKSolverConfig.kernel_args()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.passes"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.passes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.kappa_cutoff"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.kappa_cutoff</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.convergence_threshold"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.convergence_threshold</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.save_all_passes"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.save_all_passes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.m_max"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.m_max</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.anderson_depth"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.anderson_depth</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.edge_threshold"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.edge_threshold</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.solver_config.html#twpasolver.cmes.solver_config.BlochSolverConfig.simulate_stopband_modes"><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig.simulate_stopband_modes</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.warmup.html#twpasolver.cmes.warmup.warmup"><code class="docutils literal notranslate"><span class="pre">warmup()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="twpasolver.cmes.warmup.html#twpasolver.cmes.warmup.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
 </section>
 
         </article>
@@ -366,23 +373,23 @@ t    = x  #</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="twpasolver.file_utils.html">
+          <a class="next-page" href="twpasolver.cmes.base.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">twpasolver.file_utils module</div>
+                <div class="title">twpasolver.cmes.base module</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
-          <a class="prev-page" href="twpasolver.bonus_types.html">
+          <a class="prev-page" href="twpasolver.analysis.results.html">
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
               <div class="page-info">
                 <div class="context">
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">twpasolver.bonus_types module</div>
+                <div class="title">twpasolver.analysis.results module</div>
                 
               </div>
             </a>
@@ -395,7 +402,8 @@ t    = x  #</p>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">
@@ -423,16 +431,8 @@ t    = x  #</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">twpasolver.cmes module</a><ul>
-<li><a class="reference internal" href="#twpasolver.cmes.CMEode_complete"><code class="docutils literal notranslate"><span class="pre">CMEode_complete()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.general_cme_ideal"><code class="docutils literal notranslate"><span class="pre">general_cme_ideal()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.general_cme_loss_only"><code class="docutils literal notranslate"><span class="pre">general_cme_loss_only()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.general_cme"><code class="docutils literal notranslate"><span class="pre">general_cme()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.cme_general_solve_freq_array_ideal"><code class="docutils literal notranslate"><span class="pre">cme_general_solve_freq_array_ideal()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.cme_general_solve_freq_array_loss"><code class="docutils literal notranslate"><span class="pre">cme_general_solve_freq_array_loss()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.cme_general_solve_freq_array_full"><code class="docutils literal notranslate"><span class="pre">cme_general_solve_freq_array_full()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.cme_general_solve_freq_array"><code class="docutils literal notranslate"><span class="pre">cme_general_solve_freq_array()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.cmes.cme_solve"><code class="docutils literal notranslate"><span class="pre">cme_solve()</span></code></a></li>
+<li><a class="reference internal" href="#">twpasolver.cmes package</a><ul>
+<li><a class="reference internal" href="#submodules">Submodules</a></li>
 </ul>
 </li>
 </ul>

@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Implementing New Models" href="../implementing_models.html" /><link rel="prev" title="3WM gain and TWPAnalysis" href="03_analysis.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="05 - Other TWPAs" href="05_other_twpas.html" /><link rel="prev" title="03 - Phase matching and gain" href="03_analysis.html" />
 
     <link rel="shortcut icon" href="../_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>Advanced Coupled Mode Equations models - twpasolver · 0.0.1</title>
+        <title>04 - Generalized coupled mode equations - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
@@ -130,7 +131,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="../index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -157,7 +158,7 @@
     <img class="sidebar-logo only-dark" src="../_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -169,19 +170,42 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../api-reference/modules.html">twpasolver</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2 has-children"><a class="reference internal" href="../api-reference/twpasolver.html">twpasolver package</a><input class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../api-reference/twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -191,12 +215,9 @@
 <li class="toctree-l4"><a class="reference internal" href="../api-reference/twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api-reference/twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -249,23 +270,23 @@
           </label>
         </div>
         <article role="main">
-          <section id="Advanced-Coupled-Mode-Equations-models">
-<h1>Advanced Coupled Mode Equations models<a class="headerlink" href="#Advanced-Coupled-Mode-Equations-models" title="Permalink to this heading">#</a></h1>
-<p>This tutorial demonstrates how to use the advanced CMEs models to simulate the nonlinear response of a TWPA. We’ll explore extended mode systems that go beyond the basic pump-signal-idler configuration to include pump harmonics, frequency conversion processes, and higher-order effects.</p>
+          <section id="04---Generalized-coupled-mode-equations">
+<h1>04 - Generalized coupled mode equations<a class="headerlink" href="#04---Generalized-coupled-mode-equations" title="Permalink to this heading">#</a></h1>
+<p>This notebook extends the pump-signal-idler CMEs of notebook 03 with more modes and with the reflections at the device ends and at the connectors to the external lines.</p>
 <section id="Overview">
 <h2>Overview<a class="headerlink" href="#Overview" title="Permalink to this heading">#</a></h2>
-<p>While the basic 3-wave mixing (3WM) model provides a good starting point for TWPA analysis, real devices exhibit more complex behavior due to:</p>
+<p>Besides 3WM amplification, a real device shows:</p>
 <ul class="simple">
-<li><p><strong>Pump harmonics</strong>: 2nd, 3rd, and higher harmonics of the pump frequency</p></li>
-<li><p><strong>Frequency conversion</strong>: Processes like pump + signal, pump + idler</p></li>
-<li><p><strong>Signal/idler harmonics</strong>: Higher harmonics of signal and idler modes</p></li>
-<li><p><strong>Device imperfections</strong>: Losses and reflections throughout the transmission line</p></li>
+<li><p><strong>pump harmonics</strong> at <span class="math notranslate nohighlight">\(2 f_p\)</span>, <span class="math notranslate nohighlight">\(3 f_p\)</span>, …;</p></li>
+<li><p><strong>frequency conversion</strong>, such as <span class="math notranslate nohighlight">\(f_p + f_s\)</span> and <span class="math notranslate nohighlight">\(f_p + f_i\)</span>;</p></li>
+<li><p><strong>signal and idler harmonics</strong>;</p></li>
+<li><p><strong>imperfections</strong>: loss along the line and reflections at its ends.</p></li>
 </ul>
-<p>The <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> library handles these effects automatically through its <code class="docutils literal notranslate"><span class="pre">ModeArray</span></code> system and advanced CME solvers.</p>
+<p><code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> describes the modes with a <code class="docutils literal notranslate"><span class="pre">ModeSet</span></code> and solves the CMEs with two models, <code class="docutils literal notranslate"><span class="pre">simple</span></code> and <code class="docutils literal notranslate"><span class="pre">bloch</span></code>.</p>
 </section>
-<section id="Initialize-TWPAnalysis">
-<h2>Initialize TWPAnalysis<a class="headerlink" href="#Initialize-TWPAnalysis" title="Permalink to this heading">#</a></h2>
-<p>First, let’s load a KITWPA model and plot its response. Since we are going to consider higher order processes, we will initialize TWPAnalysis with a larger frequency span to capture pump harmonics.</p>
+<section id="Setup">
+<h2>Setup<a class="headerlink" href="#Setup" title="Permalink to this heading">#</a></h2>
+<p>We load the KI-TWPA of notebook 03 and plot its response, with the pump at 16.2 GHz. The higher-order processes involve frequencies well above the pump, so the grid extends to its harmonics.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -275,25 +296,24 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver</span><span class="w"> </span><span class="kn">import</span> <span class="n">TWPAnalysis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModeSet</span><span class="p">,</span> <span class="n">Ports</span><span class="p">,</span> <span class="n">TWPAnalysis</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.cmes.solver_config</span><span class="w"> </span><span class="kn">import</span> <span class="n">BlochSolverConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.mathutils</span><span class="w"> </span><span class="kn">import</span> <span class="n">dBm_to_I</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Inductance</span>
 
 <span class="n">log</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">WARNING</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;font.size&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mf">13.5</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">&quot;axes.axisbelow&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
 
-<span class="n">twpa_file</span> <span class="o">=</span> <span class="s2">&quot;model_cpw_dartwars_13nm_Lk8_5.json&quot;</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">TWPAnalysis</span><span class="p">(</span><span class="n">twpa</span><span class="o">=</span><span class="n">twpa_file</span><span class="p">,</span> <span class="n">f_arange</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mf">0.5e-3</span><span class="p">))</span>
-<span class="n">a</span><span class="o">.</span><span class="n">update_base_data</span><span class="p">()</span>
+<span class="n">twpa_file</span> <span class="o">=</span> <span class="s2">&quot;imskit_v3_holotype.json&quot;</span>  <span class="c1"># Representative circuit model from https://doi.org/10.1103/yg71-j2dn</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">TWPAnalysis</span><span class="p">(</span><span class="n">twpa</span><span class="o">=</span><span class="n">twpa_file</span><span class="p">,</span> <span class="n">freqs</span><span class="o">=</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mf">2e-3</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">&quot;GHz&quot;</span><span class="p">)</span>
 
-<span class="n">optimal_pump</span> <span class="o">=</span> <span class="mf">7.4755</span>
-<span class="n">a</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;optimal_pump_freq&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">optimal_pump</span>
-<span class="n">ax</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">plot_response</span><span class="p">(</span><span class="n">pump_freq</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">)</span>
+<span class="n">pump</span> <span class="o">=</span> <span class="mf">16.2</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">plot_response</span><span class="p">(</span><span class="n">pump_freq</span><span class="o">=</span><span class="n">pump</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
-    <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">optimal_pump</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">optimal_pump</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">pump</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>
+    <span class="n">ax</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">pump</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;r&quot;</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -314,129 +334,98 @@
 <img alt="../_images/notebooks_04_generalized_cmes_1_1.png" src="../_images/notebooks_04_generalized_cmes_1_1.png" />
 </div>
 </div>
-<p>Notice how we’ve extended the frequency range to 30 GHz to capture the 2nd and 3rd pump harmonics (marked with red dashed lines). The TWPA’s dispersive response means these harmonics will have different propagation constants and can participate in additional mixing processes.</p>
-<section id="ModeArrays-and-ModeArrayFactory">
-<h3>ModeArrays and ModeArrayFactory<a class="headerlink" href="#ModeArrays-and-ModeArrayFactory" title="Permalink to this heading">#</a></h3>
-<p>Properly describing the nonlinear response of TWPAs requires going beyond the basic CMEs system that considers only pump, signal and idler. <code class="docutils literal notranslate"><span class="pre">twpasolver</span></code> uses <code class="docutils literal notranslate"><span class="pre">ModeArray</span></code> objects to automatically build and solve CMEs systems including an arbitrary number of physical modes connected by frequency relationships.</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">ModeArray</span></code> has several key features:</p>
+<p>The grid reaches 60 GHz to include the 2nd and 3rd pump harmonics (red dashed lines). The line is dispersive, so each harmonic has its own wavenumber and takes part in further mixing processes.</p>
+</section>
+<section id="Mode-sets">
+<h2>Mode sets<a class="headerlink" href="#Mode-sets" title="Permalink to this heading">#</a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">ModeSet</span></code> holds any number of modes connected by frequency relations:</p>
 <ul class="simple">
-<li><p><strong>Dependency graph management</strong>: Organizes mode relations and identifies independent modes</p></li>
-<li><p><strong>Automatic parameter interpolation</strong>: Extrapolates physical properties (frequency, wavenumber, losses) according to the relations</p></li>
-<li><p><strong>RWA term selection</strong>: Automatically selects the 3WM and 4WM terms that satisfy the Rotating Wave Approximation when solving the CMEs</p></li>
-<li><p><strong>Symbolic frequency propagation</strong>: Updates all related mode frequencies in O(n) time using pre-computed expressions</p></li>
+<li><p><strong>independent modes</strong>: the modes not defined by a relation are the input tones (here pump <code class="docutils literal notranslate"><span class="pre">p</span></code> and signal <code class="docutils literal notranslate"><span class="pre">s</span></code>); all other modes follow from them;</p></li>
+<li><p><strong>frequencies</strong>: every mode frequency is an integer combination of the independent tones, applied to whole frequency arrays;</p></li>
+<li><p><strong>RWA terms</strong>: the 3WM and 4WM terms that survive the rotating-wave approximation (RWA) are found exactly from the relations and build the CMEs.</p></li>
 </ul>
-<p>The <code class="docutils literal notranslate"><span class="pre">ModeArrayFactory</span></code> helps set up custom mode arrays or create standard extended mode collections.</p>
-<p>Here’s how to set up a ModeArray with custom defined modes and relations:</p>
+<p>When a gain is computed, the wavenumber, loss and impedance of each mode are interpolated from the linear response at its frequency.</p>
+<p>A custom set with the idler and the 2nd pump harmonic:</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">twpasolver.modes_rwa</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModeArrayFactory</span>
-
-<span class="n">mode_labels</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="s2">&quot;i&quot;</span><span class="p">,</span> <span class="s2">&quot;p2&quot;</span><span class="p">]</span>
-<span class="n">mode_relations</span> <span class="o">=</span> <span class="p">[[</span><span class="s2">&quot;i&quot;</span><span class="p">,</span> <span class="s2">&quot;p-s&quot;</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;p2&quot;</span><span class="p">,</span> <span class="s2">&quot;p+p&quot;</span><span class="p">]]</span>
-<span class="n">mode_array_p2</span> <span class="o">=</span> <span class="n">ModeArrayFactory</span><span class="o">.</span><span class="n">create_custom</span><span class="p">(</span>
-    <span class="n">a</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
-    <span class="n">mode_labels</span><span class="o">=</span><span class="n">mode_labels</span><span class="p">,</span>
-    <span class="n">mode_directions</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
-    <span class="n">relations</span><span class="o">=</span><span class="n">mode_relations</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">mode_array_p2</span><span class="o">.</span><span class="n">plot_mode_relations</span><span class="p">(</span><span class="n">layout</span><span class="o">=</span><span class="s2">&quot;circular&quot;</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_04_generalized_cmes_3_0.png" src="../_images/notebooks_04_generalized_cmes_3_0.png" />
-</div>
-</div>
-<p>The graph shows the mode relationships where:</p>
-<ul class="simple">
-<li><p><strong>Green nodes</strong>: Independent modes (pump <code class="docutils literal notranslate"><span class="pre">p</span></code> and signal <code class="docutils literal notranslate"><span class="pre">s</span></code>)</p></li>
-<li><p><strong>Blue nodes</strong>: Dependent modes (idler <code class="docutils literal notranslate"><span class="pre">i</span></code> and 2nd pump harmonic <code class="docutils literal notranslate"><span class="pre">p2</span></code>)</p></li>
-<li><p><strong>Blue arrows</strong>: Positive frequency contributions</p></li>
-<li><p><strong>Red dashed arrows</strong>: Negative frequency contributions</p></li>
-</ul>
-<p>The symbolic expressions on the right show how each mode’s frequency depends on the independent modes.</p>
-<p>For more realistic simulations, you should consider pump harmonics, frequency conversion processes and signal/idler harmonics. The <code class="docutils literal notranslate"><span class="pre">create_extended_3wm</span></code> method creates a comprehensive set of modes automatically:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mode_array</span> <span class="o">=</span> <span class="n">ModeArrayFactory</span><span class="o">.</span><span class="n">create_extended_3wm</span><span class="p">(</span>
-    <span class="n">a</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="n">n_pump_harmonics</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_frequency_conversion</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_signal_harmonics</span><span class="o">=</span><span class="mi">1</span>
-<span class="p">)</span>
-<span class="n">mode_array</span><span class="o">.</span><span class="n">plot_mode_relations</span><span class="p">(</span><span class="n">show_frequencies</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">a</span><span class="o">.</span><span class="n">add_mode_array</span><span class="p">(</span><span class="s2">&quot;gain_extended&quot;</span><span class="p">,</span> <span class="n">mode_array</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-<div class="nboutput nblast docutils container">
-<div class="prompt empty docutils container">
-</div>
-<div class="output_area docutils container">
-<img alt="../_images/notebooks_04_generalized_cmes_5_0.png" src="../_images/notebooks_04_generalized_cmes_5_0.png" />
-</div>
-</div>
-<p>This extended mode array includes:</p>
-<ul class="simple">
-<li><p><strong>Pump harmonics</strong>: <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">p2</span></code>, <code class="docutils literal notranslate"><span class="pre">p3</span></code> (fundamental, 2nd and 3rd harmonic)</p></li>
-<li><p><strong>Basic 3WM</strong>: <code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">i</span></code> (signal and idler)</p></li>
-<li><p><strong>Frequency conversion</strong>: <code class="docutils literal notranslate"><span class="pre">ps</span></code> (p+s), <code class="docutils literal notranslate"><span class="pre">pi</span></code> (p+i), and higher order processes generated by the pump harmonics</p></li>
-<li><p><strong>Signal harmonics</strong>: <code class="docutils literal notranslate"><span class="pre">s2</span></code>, <code class="docutils literal notranslate"><span class="pre">i2</span></code> (first harmonics of signal and idler)</p></li>
-</ul>
-<p>The hierarchical layout shows the dependency relationships, with independent modes at the top and increasingly complex derived modes below them.</p>
-</section>
-<section id="Gain-comparison-with-different-models">
-<h3>Gain comparison with different models<a class="headerlink" href="#Gain-comparison-with-different-models" title="Permalink to this heading">#</a></h3>
-<p>You can use the <code class="docutils literal notranslate"><span class="pre">model</span></code> parameter of the <code class="docutils literal notranslate"><span class="pre">gain</span></code> analysis function to specify which CME model to use. The library provides four models with increasing complexity:</p>
-<ul class="simple">
-<li><p><strong>minimal_3wm</strong>: Basic pump-signal-idler model (fastest)</p></li>
-<li><p><strong>general_ideal</strong>: Extended modes without losses or reflections</p></li>
-<li><p><strong>general_loss_only</strong>: Extended modes with losses but no reflections</p></li>
-<li><p><strong>general</strong>: Full model with losses and reflections (most accurate but slow)</p></li>
-</ul>
-<p>Once compiled, even simulations with large numbers of modes are quite fast thanks to Numba acceleration:</p>
-<div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
-</pre></div>
-</div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">s_arange</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">)</span>
-
-<span class="n">res_gain_base</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span><span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span> <span class="n">pump</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">)</span>
-<span class="n">ax</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">plot_gain</span><span class="p">()</span>
-<span class="n">res_gain_extended</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
-    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span>
-    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
-    <span class="n">pump</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">,</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;general_ideal&quot;</span><span class="p">,</span>
-    <span class="n">mode_array_config</span><span class="o">=</span><span class="s2">&quot;gain_extended&quot;</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">res_gain_with_loss</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
-    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span>
-    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
-    <span class="n">pump</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">,</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;general_loss_only&quot;</span><span class="p">,</span>
-    <span class="n">mode_array_config</span><span class="o">=</span><span class="s2">&quot;gain_extended&quot;</span><span class="p">,</span>
-<span class="p">)</span>
-
-<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">res_gain_extended</span><span class="p">[</span><span class="s2">&quot;gain_db&quot;</span><span class="p">])</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">res_gain_with_loss</span><span class="p">[</span><span class="s2">&quot;gain_db&quot;</span><span class="p">])</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
-    <span class="p">[</span><span class="s2">&quot;basic&quot;</span><span class="p">,</span> <span class="s2">&quot;extended, ideal&quot;</span><span class="p">,</span> <span class="s2">&quot;extended, with loss&quot;</span><span class="p">],</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">)</span>
-<span class="p">)</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">modes_p2</span> <span class="o">=</span> <span class="n">ModeSet</span><span class="p">([</span><span class="s2">&quot;p&quot;</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">,</span> <span class="s2">&quot;i&quot;</span><span class="p">,</span> <span class="s2">&quot;p2&quot;</span><span class="p">],</span> <span class="p">[[</span><span class="s2">&quot;i&quot;</span><span class="p">,</span> <span class="s2">&quot;p-s&quot;</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;p2&quot;</span><span class="p">,</span> <span class="s2">&quot;p+p&quot;</span><span class="p">]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">modes_p2</span><span class="p">)</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">modes_p2</span><span class="o">.</span><span class="n">plot_relations</span><span class="p">(</span><span class="n">layout</span><span class="o">=</span><span class="s2">&quot;circular&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 <div class="nboutput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
-</pre></div>
+<div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;matplotlib.legend.Legend at 0x7ffa04577850&gt;
+p = p (independent)
+s = s (independent)
+i = p - s
+p2 = 2*p
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_3_1.png" src="../_images/notebooks_04_generalized_cmes_3_1.png" />
+</div>
+</div>
+<p>The graph shows the relations: green nodes are independent modes (<code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">s</span></code>), blue nodes dependent ones (<code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">p2</span></code>); blue arrows are positive and red dashed arrows negative frequency contributions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rwa_terms(power)</span></code> lists the RWA terms with <code class="docutils literal notranslate"><span class="pre">power</span></code> mode factors (2 for 3WM, 3 for 4WM). Each tuple is <code class="docutils literal notranslate"><span class="pre">(driven</span> <span class="pre">mode</span> <span class="pre">index,</span> <span class="pre">factor</span> <span class="pre">indices,</span> <span class="pre">driven</span> <span class="pre">mode,</span> <span class="pre">factors,</span> <span class="pre">coefficient)</span></code>; factor indices at or above the number of modes, printed with a minus sign, are complex conjugates, and the coefficient <span class="math notranslate nohighlight">\(1/\prod n_r!\)</span> accounts for repeated factors. The 3WM terms here come from <span class="math notranslate nohighlight">\(\omega_s+\omega_i=\omega_p\)</span> and <span class="math notranslate nohighlight">\(\omega_p+\omega_p=\omega_{p2}\)</span>:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">modes_p2</span><span class="o">.</span><span class="n">rwa_terms</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">term</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+(0, (1, 2), &#39;p&#39;, [&#39;s&#39;, &#39;i&#39;], 1.0)
+(0, (3, 4), &#39;p&#39;, [&#39;p2&#39;, &#39;-p&#39;], 1.0)
+(1, (0, 6), &#39;s&#39;, [&#39;p&#39;, &#39;-i&#39;], 1.0)
+(2, (0, 5), &#39;i&#39;, [&#39;p&#39;, &#39;-s&#39;], 1.0)
+(3, (0, 0), &#39;p2&#39;, [&#39;p&#39;, &#39;p&#39;], 0.5)
+</pre></div></div>
+</div>
+<p>Realistic simulations include the pump harmonics and the frequency-conversion products of signal and idler, which are linear in the signal and shape the small-signal gain; <code class="docutils literal notranslate"><span class="pre">ModeSet.extended_3wm</span></code> builds such a set:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">modes_ext</span> <span class="o">=</span> <span class="n">ModeSet</span><span class="o">.</span><span class="n">extended_3wm</span><span class="p">(</span><span class="n">n_pump_harmonics</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">n_frequency_conversion</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">modes_ext</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">modes_ext</span><span class="o">.</span><span class="n">rwa_terms</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="si">}</span><span class="s2"> 3WM terms, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">modes_ext</span><span class="o">.</span><span class="n">rwa_terms</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="si">}</span><span class="s2"> 4WM terms&quot;</span>
+<span class="p">)</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">modes_ext</span><span class="o">.</span><span class="n">plot_relations</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+p = p (independent)
+s = s (independent)
+i = p - s
+ps = p + s
+pi = 2*p - s
+p2s = 2*p + s
+p2i = 3*p - s
+p2 = 2*p
+p3 = 3*p
+41 3WM terms, 230 4WM terms
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
@@ -446,19 +435,28 @@
 <img alt="../_images/notebooks_04_generalized_cmes_7_1.png" src="../_images/notebooks_04_generalized_cmes_7_1.png" />
 </div>
 </div>
-<p>The most realistic model takes into account both losses and reflections in the device, but requires more computation time (typically ~10x the ideal models):</p>
+<p>This set contains:</p>
+<ul class="simple">
+<li><p><strong>pump harmonics</strong>: <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">p2</span></code>, <code class="docutils literal notranslate"><span class="pre">p3</span></code>;</p></li>
+<li><p><strong>3WM amplification</strong>: <code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">i</span></code>;</p></li>
+<li><p><strong>frequency conversion</strong>: <code class="docutils literal notranslate"><span class="pre">ps</span></code> (<span class="math notranslate nohighlight">\(f_p+f_s\)</span>), <code class="docutils literal notranslate"><span class="pre">pi</span></code> (<span class="math notranslate nohighlight">\(f_p+f_i\)</span>), <code class="docutils literal notranslate"><span class="pre">p2s</span></code> (<span class="math notranslate nohighlight">\(2f_p+f_s\)</span>) and <code class="docutils literal notranslate"><span class="pre">p2i</span></code> (<span class="math notranslate nohighlight">\(2f_p+f_i\)</span>).</p></li>
+</ul>
+<p>The hierarchical layout puts the independent modes on top. The number of RWA terms, and with it the cost of a solve, grows quickly with the number of modes.</p>
+<section id="Sidebands">
+<h3>Sidebands<a class="headerlink" href="#Sidebands" title="Permalink to this heading">#</a></h3>
+<p>Products of two or more signal photons, such as the harmonic <span class="math notranslate nohighlight">\(2f_s\)</span> and its 3WM idler <span class="math notranslate nohighlight">\(f_p - 2f_s\)</span>, are second or higher order in the signal: they leave the small-signal gain unchanged and matter in compression. <code class="docutils literal notranslate"><span class="pre">extended_3wm</span></code> builds them like the signal chain: for every order <span class="math notranslate nohighlight">\(m \geq 2\)</span> up to <code class="docutils literal notranslate"><span class="pre">n_signal_harmonics</span> <span class="pre">+</span> <span class="pre">1</span></code>, the harmonic <code class="docutils literal notranslate"><span class="pre">s{m}</span></code> (<span class="math notranslate nohighlight">\(m f_s\)</span>) and its idler <code class="docutils literal notranslate"><span class="pre">i{m}</span></code> (<span class="math notranslate nohighlight">\(f_p - m f_s\)</span>), then their conversion products <span class="math notranslate nohighlight">\(n f_p + m f_s\)</span> and
+<span class="math notranslate nohighlight">\((n+1) f_p - m f_s\)</span> up to the pump order <code class="docutils literal notranslate"><span class="pre">n_sideband_conversion</span></code>. The idler <span class="math notranslate nohighlight">\(f_p - m f_s\)</span> crosses 0 Hz at <span class="math notranslate nohighlight">\(f_s = f_p/m\)</span>, so the signals must stay on one side of it.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">res_gain_with_reflections_wide</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
-    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span>
-    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
-    <span class="n">pump</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">,</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;general&quot;</span><span class="p">,</span>
-    <span class="n">mode_array_config</span><span class="o">=</span><span class="s2">&quot;gain_extended&quot;</span><span class="p">,</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">modes_sb</span> <span class="o">=</span> <span class="n">ModeSet</span><span class="o">.</span><span class="n">extended_3wm</span><span class="p">(</span>
+    <span class="n">n_pump_harmonics</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">n_frequency_conversion</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">n_signal_harmonics</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">n_sideband_conversion</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ax</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">plot_gain</span><span class="p">()</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">modes_sb</span><span class="o">.</span><span class="n">plot_relations</span><span class="p">(</span><span class="n">tones</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;p&quot;</span><span class="p">:</span> <span class="n">pump</span><span class="p">,</span> <span class="s2">&quot;s&quot;</span><span class="p">:</span> <span class="mf">6.0</span><span class="p">})</span>
 </pre></div>
 </div>
 </div>
@@ -469,42 +467,105 @@
 <img alt="../_images/notebooks_04_generalized_cmes_9_0.png" src="../_images/notebooks_04_generalized_cmes_9_0.png" />
 </div>
 </div>
-<p>The full model including reflections can reveal fine structure in the gain profile that other models miss. For critical applications requiring quantitative agreement with experiment, this model provides the highest accuracy.</p>
-<p>Let’s zoom in on a narrower frequency range to see the gain ripples:</p>
+</section>
+</section>
+<section id="Gain-models">
+<h2>Gain models<a class="headerlink" href="#Gain-models" title="Permalink to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">model</span></code> argument of <code class="docutils literal notranslate"><span class="pre">gain</span></code> selects the CME solver:</p>
+<ul class="simple">
+<li><p><strong>``simple``</strong> (default): the textbook CMEs of a homogeneous line, forward waves only. The periodic loading enters only through the Bloch wavenumber, and the couplings are those of a uniform medium, so they are approximate for loaded lines, especially near stopbands. Reflections and connectors are ignored. It is fast.</p></li>
+<li><p><strong>``bloch``</strong>: forward and backward waves in the exact Bloch-mode basis of the supercell, with couplings from the current profile inside the supercell and exact boundary conditions at the ports. The two directions are iterated to self-consistency (configured by <code class="docutils literal notranslate"><span class="pre">BlochSolverConfig</span></code>), and modes close to a stopband edge are treated on a fixed basis. It is more accurate and more expensive.</p></li>
+</ul>
+<p>Both take the same <code class="docutils literal notranslate"><span class="pre">modes</span></code>. We first compare the basic 3WM set with the extended one using the fast <code class="docutils literal notranslate"><span class="pre">simple</span></code> model:</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">s_arange</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">,</span> <span class="mf">0.005</span><span class="p">)</span>
-<span class="n">res_gain_with_reflections_narrow</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">s_arange</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">13</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span>
+
+<span class="n">res_base</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span><span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span> <span class="n">pump</span><span class="o">=</span><span class="n">pump</span><span class="p">)</span>
+<span class="n">res_extended</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
     <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span>
-    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-6</span><span class="p">,</span>
-    <span class="n">pump</span><span class="o">=</span><span class="n">optimal_pump</span><span class="p">,</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;general&quot;</span><span class="p">,</span>
-    <span class="n">mode_array_config</span><span class="o">=</span><span class="s2">&quot;gain_extended&quot;</span><span class="p">,</span>
+    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
+    <span class="n">pump</span><span class="o">=</span><span class="n">pump</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;simple&quot;</span><span class="p">,</span>
+    <span class="n">modes</span><span class="o">=</span><span class="n">modes_ext</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">ax</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">plot_gain</span><span class="p">()</span>
+
+<span class="n">ax</span> <span class="o">=</span> <span class="n">res_base</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">res_extended</span><span class="o">.</span><span class="n">gain_db</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">([</span><span class="s2">&quot;basic 3WM&quot;</span><span class="p">,</span> <span class="s2">&quot;extended, simple&quot;</span><span class="p">],</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">))</span>
 </pre></div>
 </div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.legend.Legend at 0x794f882d8110&gt;
+</pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_04_generalized_cmes_11_0.png" src="../_images/notebooks_04_generalized_cmes_11_0.png" />
+<img alt="../_images/notebooks_04_generalized_cmes_11_1.png" src="../_images/notebooks_04_generalized_cmes_11_1.png" />
 </div>
 </div>
+<p>The extra modes exchange power with pump, signal and idler and reshape the gain profile. Once compiled, the <code class="docutils literal notranslate"><span class="pre">simple</span></code> solver stays fast even with many more modes.</p>
 </section>
-<section id="Mode-Current-Analysis">
-<h3>Mode Current Analysis<a class="headerlink" href="#Mode-Current-Analysis" title="Permalink to this heading">#</a></h3>
-<p>Another useful feature of <code class="docutils literal notranslate"><span class="pre">TWPAnalysis</span></code> is the ability to plot the average currents for each mode as a function of position along the transmission line. This helps identify which processes are most relevant to the simulated response and understand the energy flow between different modes:</p>
+<section id="Reflections:-the-bloch-model">
+<h2>Reflections: the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model<a class="headerlink" href="#Reflections:-the-bloch-model" title="Permalink to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">BlochSolverConfig</span></code> configures the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">passes</span></code>: maximum number of forward-backward passes;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">convergence_threshold</span></code>: relative residual below which the iteration stops;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">anderson_depth</span></code>: number of previous passes used to accelerate the iteration; raise it with <code class="docutils literal notranslate"><span class="pre">passes</span></code> (for example to <code class="docutils literal notranslate"><span class="pre">passes</span> <span class="pre">-</span> <span class="pre">10</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kappa_cutoff</span></code>: phase-mismatch cutoff that drops negligible 3WM and 4WM terms, which can greatly reduce the cost;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">m_max</span></code>: largest reciprocal lattice vector of the supercell kept for quasi-phase-matched terms;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edge_threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">simulate_stopband_modes</span></code>: treatment of the modes inside or close to a stopband, solved on a fixed basis of Bloch vectors (see <a class="reference internal" href="../physics.html"><span class="doc">Models and Physics Notes</span></a>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">save_all_passes</span></code>: keep every pass, to inspect the convergence.</p></li>
+</ul>
+<p>Both models integrate the CMEs with an adaptive RK45 solver set by <code class="docutils literal notranslate"><span class="pre">RKSolverConfig</span></code> (<code class="docutils literal notranslate"><span class="pre">atol</span></code>, <code class="docutils literal notranslate"><span class="pre">rtol</span></code>, <code class="docutils literal notranslate"><span class="pre">first_step</span></code>, <code class="docutils literal notranslate"><span class="pre">max_steps_per_cell</span></code>), passed to <code class="docutils literal notranslate"><span class="pre">gain</span></code> as <code class="docutils literal notranslate"><span class="pre">rk_config</span></code>.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">GainResult</span></code> has the same fields for both models, and the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model fills more of them: besides <code class="docutils literal notranslate"><span class="pre">gain_db</span></code> (<span class="math notranslate nohighlight">\(S_{21}\)</span>) it gives the reflection <code class="docutils literal notranslate"><span class="pre">gain_db_11</span></code> (<span class="math notranslate nohighlight">\(S_{11}\)</span>), the backward currents <code class="docutils literal notranslate"><span class="pre">I_bwd</span></code> and the solver tables in <code class="docutils literal notranslate"><span class="pre">diagnostics</span></code>.</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
 </pre></div>
 </div>
-<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="o">.</span><span class="n">plot_mode_currents</span><span class="p">()</span>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bloch_config</span> <span class="o">=</span> <span class="n">BlochSolverConfig</span><span class="p">(</span>
+    <span class="n">passes</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
+    <span class="n">anderson_depth</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+    <span class="n">kappa_cutoff</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+    <span class="n">convergence_threshold</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span>
+    <span class="n">save_all_passes</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">res_bloch</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
+    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange</span><span class="p">,</span>
+    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
+    <span class="n">pump</span><span class="o">=</span><span class="n">pump</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;bloch&quot;</span><span class="p">,</span>
+    <span class="n">modes</span><span class="o">=</span><span class="n">modes_ext</span><span class="p">,</span>
+    <span class="n">bloch_config</span><span class="o">=</span><span class="n">bloch_config</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;converged at </span><span class="si">{</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">converged</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s_arange</span><span class="p">)</span><span class="si">}</span><span class="s2"> signal frequencies&quot;</span><span class="p">)</span>
+
+<span class="n">ax</span> <span class="o">=</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">res_extended</span><span class="o">.</span><span class="n">gain_db</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange</span><span class="p">,</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">gain_db_11</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;-.&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">([</span><span class="s2">&quot;bloch, S21&quot;</span><span class="p">,</span> <span class="s2">&quot;simple&quot;</span><span class="p">,</span> <span class="s2">&quot;bloch, S11&quot;</span><span class="p">],</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">))</span>
 </pre></div>
 </div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+converged at 110 of 110 signal frequencies
+</pre></div></div>
 </div>
 <div class="nboutput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
@@ -512,24 +573,243 @@
 </div>
 <div class="output_area docutils container">
 <div class="highlight"><pre>
-&lt;Axes: title={&#39;center&#39;: &#39;Mean Mode Currents vs Cell Number\nPump Frequency: 7.4755 GHz&#39;}, xlabel=&#39;Cell Number&#39;, ylabel=&#39;Current (dBm)&#39;&gt;
+&lt;matplotlib.legend.Legend at 0x794f62b39c70&gt;
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
 <div class="prompt empty docutils container">
 </div>
 <div class="output_area docutils container">
-<img alt="../_images/notebooks_04_generalized_cmes_13_1.png" src="../_images/notebooks_04_generalized_cmes_13_1.png" />
+<img alt="../_images/notebooks_04_generalized_cmes_13_2.png" src="../_images/notebooks_04_generalized_cmes_13_2.png" />
 </div>
 </div>
-<p>The mode currents plot can show:</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">bloch</span></code> gain shows ripples from the reflections, which the <code class="docutils literal notranslate"><span class="pre">simple</span></code> model cannot capture, and its exact couplings also shift the gain level. Use it for quantitative comparison with experiment, at a cost typically tens of times higher than <code class="docutils literal notranslate"><span class="pre">simple</span></code>, depending on <code class="docutils literal notranslate"><span class="pre">passes</span></code> and <code class="docutils literal notranslate"><span class="pre">kappa_cutoff</span></code>.</p>
+<section id="Port-currents-and-S-parameters">
+<h3>Port currents and S-parameters<a class="headerlink" href="#Port-currents-and-S-parameters" title="Permalink to this heading">#</a></h3>
+<p>The gains are ratios of the currents in the external lines at the two ends of the device, stored with shape <code class="docutils literal notranslate"><span class="pre">(n_freq,</span> <span class="pre">n_modes)</span></code>:</p>
 <ul class="simple">
-<li><p><strong>Pump depletion</strong>: The pump current typically decreases along the line as energy is transferred to signal and idler or is dissipated in a lossy device</p></li>
-<li><p><strong>Signal amplification</strong>: The signal current grows exponentially in the gain region</p></li>
-<li><p><strong>Idler generation</strong>: The idler current increases as the parametric process generates idler photons</p></li>
-<li><p><strong>Harmonic contributions</strong>: Higher-order modes show their relative importance</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">a_in</span></code>, <code class="docutils literal notranslate"><span class="pre">a_out</span></code>: currents incident on the device at <span class="math notranslate nohighlight">\(x=0\)</span> and at <span class="math notranslate nohighlight">\(x=L\)</span>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">b_in</span></code>, <code class="docutils literal notranslate"><span class="pre">b_out</span></code>: currents leaving the device at <span class="math notranslate nohighlight">\(x=0\)</span> and at <span class="math notranslate nohighlight">\(x=L\)</span>.</p></li>
 </ul>
-<p>Modes with negligible current levels throughout the device can often be safely excluded from the analysis to improve computational efficiency.</p>
+<p>For the signal, <span class="math notranslate nohighlight">\(S_{21}=b_\mathrm{out}/a_\mathrm{in}\)</span>, <span class="math notranslate nohighlight">\(S_{11}=b_\mathrm{in}/a_\mathrm{in}\)</span>, <span class="math notranslate nohighlight">\(S_{12}=b_\mathrm{in}/a_\mathrm{out}\)</span> and <span class="math notranslate nohighlight">\(S_{22}=b_\mathrm{out}/a_\mathrm{out}\)</span> (<code class="docutils literal notranslate"><span class="pre">gain_db</span></code>, <code class="docutils literal notranslate"><span class="pre">gain_db_11</span></code>, <code class="docutils literal notranslate"><span class="pre">gain_db_12</span></code>, <code class="docutils literal notranslate"><span class="pre">gain_db_22</span></code>, in dB). Only <span class="math notranslate nohighlight">\(x=0\)</span> is driven here, so <span class="math notranslate nohighlight">\(a_\mathrm{out}=0\)</span> and <span class="math notranslate nohighlight">\(S_{12}\)</span>, <span class="math notranslate nohighlight">\(S_{22}\)</span> are NaN; <code class="docutils literal notranslate"><span class="pre">initial_amplitudes_bwd</span></code> drives the device from <span class="math notranslate nohighlight">\(x=L\)</span>. <code class="docutils literal notranslate"><span class="pre">r.mode(label)</span></code> gives the index of a mode:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">&quot;s&quot;</span><span class="p">)</span>
+<span class="n">S11</span> <span class="o">=</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">b_in</span><span class="p">[:,</span> <span class="n">s</span><span class="p">]</span> <span class="o">/</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">a_in</span><span class="p">[:,</span> <span class="n">s</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;a_in shape:&quot;</span><span class="p">,</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">a_in</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="s2">&quot; modes:&quot;</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">mode_labels</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">&quot;S11 from port currents matches gain_db_11:&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">S11</span><span class="p">,</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">gain_db_11</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">&quot;S12, S22 all NaN:&quot;</span><span class="p">,</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">gain_db_12</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(),</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">gain_db_22</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(),</span>
+<span class="p">)</span>
+<span class="n">p2</span> <span class="o">=</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">mode</span><span class="p">(</span><span class="s2">&quot;p2&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;max |b_out| of p2: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">b_out</span><span class="p">[:,</span><span class="w"> </span><span class="n">p2</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> A, max |b_in| of p2: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">res_bloch</span><span class="o">.</span><span class="n">b_in</span><span class="p">[:,</span><span class="w"> </span><span class="n">p2</span><span class="p">])</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.2e</span><span class="si">}</span><span class="s2"> A&quot;</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+a_in shape: (110, 9)  modes: [&#39;p&#39;, &#39;s&#39;, &#39;i&#39;, &#39;ps&#39;, &#39;pi&#39;, &#39;p2s&#39;, &#39;p2i&#39;, &#39;p2&#39;, &#39;p3&#39;]
+S11 from port currents matches gain_db_11: True
+S12, S22 all NaN: True True
+max |b_out| of p2: 2.07e-06 A, max |b_in| of p2: 8.18e-08 A
+</pre></div></div>
+</div>
+<p>Every mode has outgoing currents, so <code class="docutils literal notranslate"><span class="pre">b_in</span></code> and <code class="docutils literal notranslate"><span class="pre">b_out</span></code> also show how much of each generated mode (here the 2nd pump harmonic) leaves the device at either end.</p>
+</section>
+</section>
+<section id="Mode-currents-along-the-line">
+<h2>Mode currents along the line<a class="headerlink" href="#Mode-currents-along-the-line" title="Permalink to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">r.plot_currents()</span></code> plots the current of each mode, averaged over the signal frequencies, along the line (in unit cells). It shows which processes matter and how power flows between modes:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">_</span> <span class="o">=</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">plot_currents</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_17_0.png" src="../_images/notebooks_04_generalized_cmes_17_0.png" />
+</div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model also gives the backward wave. <code class="docutils literal notranslate"><span class="pre">r.I_bwd</span></code> is stored on the same position grid <code class="docutils literal notranslate"><span class="pre">r.x</span></code> as <code class="docutils literal notranslate"><span class="pre">r.I_fwd</span></code> (<span class="math notranslate nohighlight">\(x=0\)</span> at the input), so <code class="docutils literal notranslate"><span class="pre">r.I_bwd[...,</span> <span class="pre">0]</span></code> is the backward wave arriving at the input and <code class="docutils literal notranslate"><span class="pre">r.I_bwd[...,</span> <span class="pre">-1]</span></code> the one launched at the output:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span>
+    <span class="s2">&quot;x:&quot;</span><span class="p">,</span>
+    <span class="n">res_bloch</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
+    <span class="s2">&quot; I_fwd:&quot;</span><span class="p">,</span>
+    <span class="n">res_bloch</span><span class="o">.</span><span class="n">I_fwd</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
+    <span class="s2">&quot; I_bwd:&quot;</span><span class="p">,</span>
+    <span class="n">res_bloch</span><span class="o">.</span><span class="n">I_bwd</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">_</span> <span class="o">=</span> <span class="n">res_bloch</span><span class="o">.</span><span class="n">plot_currents</span><span class="p">(</span><span class="n">backward</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+x: (816,)  I_fwd: (110, 9, 816)  I_bwd: (110, 9, 816)
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_19_1.png" src="../_images/notebooks_04_generalized_cmes_19_1.png" />
+</div>
+</div>
+<p>The backward modes take part in different processes and evolve differently from the forward ones. The plots show:</p>
+<ul class="simple">
+<li><p><strong>pump depletion</strong>: the pump current decreases as power goes to the other modes, or is dissipated in a lossy line;</p></li>
+<li><p><strong>signal amplification</strong>: the signal grows in the gain region;</p></li>
+<li><p><strong>idler generation</strong>: the idler grows with the signal;</p></li>
+<li><p><strong>harmonics</strong>: the weight of the higher-order modes;</p></li>
+<li><p><strong>backward wave</strong>: nonzero because of reflections at the ports and along the line; it feeds back into the forward wave and causes the gain ripples above.</p></li>
+</ul>
+<p>Modes that stay negligible along the whole line can usually be dropped from the set.</p>
+<section id="Zooming-in-on-the-ripples">
+<h3>Zooming in on the ripples<a class="headerlink" href="#Zooming-in-on-the-ripples" title="Permalink to this heading">#</a></h3>
+<p>We zoom in on a narrow range where the reflections shape the gain most, saving every forward-backward pass:</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">bloch_config</span><span class="o">.</span><span class="n">save_all_passes</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">s_arange_narrow</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">6.1</span><span class="p">,</span> <span class="mf">6.3</span><span class="p">,</span> <span class="mf">0.002</span><span class="p">)</span>
+<span class="n">res_narrow</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
+    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange_narrow</span><span class="p">,</span>
+    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
+    <span class="n">pump</span><span class="o">=</span><span class="n">pump</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;bloch&quot;</span><span class="p">,</span>
+    <span class="n">modes</span><span class="o">=</span><span class="n">modes_ext</span><span class="p">,</span>
+    <span class="n">bloch_config</span><span class="o">=</span><span class="n">bloch_config</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">res_narrow</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_21_0.png" src="../_images/notebooks_04_generalized_cmes_21_0.png" />
+</div>
+</div>
+</section>
+<section id="Forward-backward-convergence">
+<h3>Forward-backward convergence<a class="headerlink" href="#Forward-backward-convergence" title="Permalink to this heading">#</a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">save_all_passes=True</span></code>, <code class="docutils literal notranslate"><span class="pre">r.history</span></code> holds every pass on a leading pass axis of length <code class="docutils literal notranslate"><span class="pre">passes</span></code> (<code class="docutils literal notranslate"><span class="pre">r.history[&quot;gain_db&quot;][p]</span></code> is <span class="math notranslate nohighlight">\(S_{21}\)</span> after pass <code class="docutils literal notranslate"><span class="pre">p</span></code>). A point that converges earlier is NaN after its last pass, and <code class="docutils literal notranslate"><span class="pre">r.diagnostics[&quot;passes_used&quot;]</span></code> gives the passes each point ran.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">passes_gain_db</span> <span class="o">=</span> <span class="n">res_narrow</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">&quot;gain_db&quot;</span><span class="p">]</span>
+<span class="n">n_passes</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">passes_gain_db</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n_passes</span><span class="si">}</span><span class="s2"> passes stored, converged at </span><span class="si">{</span><span class="n">res_narrow</span><span class="o">.</span><span class="n">converged</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">s_arange_narrow</span><span class="p">)</span><span class="si">}</span><span class="s2"> frequencies&quot;</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">passes_gain_db</span><span class="p">):</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">s_arange_narrow</span><span class="p">,</span>
+        <span class="n">g</span><span class="p">,</span>
+        <span class="n">color</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">viridis</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_passes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)),</span>
+        <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;pass </span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_passes</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">s_arange_narrow</span><span class="p">,</span> <span class="n">res_narrow</span><span class="o">.</span><span class="n">gain_db</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;converged&quot;</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Frequency [GHz]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Gain [dB]&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Forward-backward convergence&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+40 passes stored, converged at 101 of 101 frequencies
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_23_1.png" src="../_images/notebooks_04_generalized_cmes_23_1.png" />
+</div>
+</div>
+<p>The first pass already gives the smooth gain; the following ones add the ripples of the backward wave. <code class="docutils literal notranslate"><span class="pre">convergence_threshold</span></code> sets when the iteration stops, and <code class="docutils literal notranslate"><span class="pre">r.converged</span></code> flags the points that reached it within <code class="docutils literal notranslate"><span class="pre">passes</span></code>.</p>
+</section>
+<section id="Connectors">
+<h3>Connectors<a class="headerlink" href="#Connectors" title="Permalink to this heading">#</a></h3>
+<p>TWPAs are very sensitive to reflections, so reproducing the ripple amplitude requires modeling what the device is connected to. Connectors are <code class="docutils literal notranslate"><span class="pre">TwoPortModel</span></code>s passed as <code class="docutils literal notranslate"><span class="pre">ports=Ports(input=...,</span> <span class="pre">output=...)</span></code>: port 1 of a connector faces the external line (impedance <code class="docutils literal notranslate"><span class="pre">Ports.Z_ext</span></code>, 50 <span class="math notranslate nohighlight">\(\Omega\)</span> by default) and port 2 the TWPA, and <code class="docutils literal notranslate"><span class="pre">input</span></code> is used at both ends when <code class="docutils literal notranslate"><span class="pre">output</span></code> is not set. Only the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model includes connectors. Here a small series inductance models the wirebonds
+between the sample and the external lines.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">wirebonds</span> <span class="o">=</span> <span class="n">Inductance</span><span class="p">(</span><span class="n">L</span><span class="o">=</span><span class="mf">2e-10</span><span class="p">)</span>
+<span class="n">a</span><span class="o">.</span><span class="n">ports</span> <span class="o">=</span> <span class="n">Ports</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="n">wirebonds</span><span class="p">)</span>
+
+<span class="n">bloch_config</span><span class="o">.</span><span class="n">save_all_passes</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">res_narrow_wb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">gain</span><span class="p">(</span>
+    <span class="n">signal_freqs</span><span class="o">=</span><span class="n">s_arange_narrow</span><span class="p">,</span>
+    <span class="n">Is0</span><span class="o">=</span><span class="mf">1e-7</span><span class="p">,</span>
+    <span class="n">pump</span><span class="o">=</span><span class="n">pump</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;bloch&quot;</span><span class="p">,</span>
+    <span class="n">modes</span><span class="o">=</span><span class="n">modes_ext</span><span class="p">,</span>
+    <span class="n">bloch_config</span><span class="o">=</span><span class="n">bloch_config</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">res_narrow</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">s_arange_narrow</span><span class="p">,</span> <span class="n">res_narrow_wb</span><span class="o">.</span><span class="n">gain_db</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">([</span><span class="s2">&quot;Matched to 50 Ohm&quot;</span><span class="p">,</span> <span class="s2">&quot;With wirebonds&quot;</span><span class="p">],</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;matplotlib.legend.Legend at 0x794f629fc860&gt;
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../_images/notebooks_04_generalized_cmes_25_1.png" src="../_images/notebooks_04_generalized_cmes_25_1.png" />
+</div>
+</div>
+<p>The wirebond inductance adds a reactive mismatch at both ends: the ripples grow from about 1 dB to 6-7 dB peak to peak around the same mean gain, which is why the connectors must be modeled to compare ripple amplitudes with measurements.</p>
+<p>Notebook 05 builds two other designs: a resonantly phase-matched 4WM line and a Floquet-mode TWPA made of segments.</p>
 </section>
 </section>
 </section>
@@ -539,12 +819,12 @@
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="../implementing_models.html">
+          <a class="next-page" href="05_other_twpas.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title">Implementing New Models</div>
+                <div class="title">05 - Other TWPAs</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>
@@ -555,7 +835,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">3WM gain and TWPAnalysis</div>
+                <div class="title">03 - Phase matching and gain</div>
                 
               </div>
             </a>
@@ -568,7 +848,8 @@
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">
@@ -596,12 +877,22 @@
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Advanced Coupled Mode Equations models</a><ul>
+<li><a class="reference internal" href="#">04 - Generalized coupled mode equations</a><ul>
 <li><a class="reference internal" href="#Overview">Overview</a></li>
-<li><a class="reference internal" href="#Initialize-TWPAnalysis">Initialize TWPAnalysis</a><ul>
-<li><a class="reference internal" href="#ModeArrays-and-ModeArrayFactory">ModeArrays and ModeArrayFactory</a></li>
-<li><a class="reference internal" href="#Gain-comparison-with-different-models">Gain comparison with different models</a></li>
-<li><a class="reference internal" href="#Mode-Current-Analysis">Mode Current Analysis</a></li>
+<li><a class="reference internal" href="#Setup">Setup</a></li>
+<li><a class="reference internal" href="#Mode-sets">Mode sets</a><ul>
+<li><a class="reference internal" href="#Sidebands">Sidebands</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#Gain-models">Gain models</a></li>
+<li><a class="reference internal" href="#Reflections:-the-bloch-model">Reflections: the <code class="docutils literal notranslate"><span class="pre">bloch</span></code> model</a><ul>
+<li><a class="reference internal" href="#Port-currents-and-S-parameters">Port currents and S-parameters</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#Mode-currents-along-the-line">Mode currents along the line</a><ul>
+<li><a class="reference internal" href="#Zooming-in-on-the-ripples">Zooming in on the ripples</a></li>
+<li><a class="reference internal" href="#Forward-backward-convergence">Forward-backward convergence</a></li>
+<li><a class="reference internal" href="#Connectors">Connectors</a></li>
 </ul>
 </li>
 </ul>

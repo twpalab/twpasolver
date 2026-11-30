@@ -3,10 +3,11 @@
   <head><meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
-<link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.plotting module" href="twpasolver.plotting.html" /><link rel="prev" title="twpasolver.matrices_arrays module" href="twpasolver.matrices_arrays.html" />
+
+    <meta property="article:modified_time" content="2026-11-30T09:26:34+00:00" /><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="twpasolver.plotting module" href="twpasolver.plotting.html" /><link rel="prev" title="twpasolver.matrices_arrays module" href="twpasolver.matrices_arrays.html" />
 
     <link rel="shortcut icon" href="../_static/favicon.ico"/><!-- Generated with Sphinx 6.2.1 and Furo 2023.09.10 -->
-        <title>twpasolver.modes_rwa module - twpasolver · 0.0.1</title>
+        <title>twpasolver.modes_rwa module - twpasolver · 0.1.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?digest=369552022d0b975c8e74270ce6eabe0fb7978f24" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
@@ -129,7 +130,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">twpasolver · 0.0.1</div></a>
+      <a href="../index.html"><div class="brand">twpasolver · 0.1.0</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -156,7 +157,7 @@
     <img class="sidebar-logo only-dark" src="../_static/twpalab_logo_dark.png" alt="Dark Logo"/>
   </div>
   
-  <span class="sidebar-brand-text">twpasolver · 0.0.1</span>
+  <span class="sidebar-brand-text">twpasolver · 0.1.0</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -168,19 +169,42 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Tutorials</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">Network models</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">Constructing twpas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">3WM gain and TWPAnalysis</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">Advanced Coupled Mode Equations models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/01_models.html">01 - Circuit models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/02_twpas.html">02 - Building a TWPA</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/03_analysis.html">03 - Phase matching and gain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/04_generalized_cmes.html">04 - Generalized coupled mode equations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../notebooks/05_other_twpas.html">05 - Other TWPAs</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="../physics.html">Models and Physics Notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../implementing_models.html">Implementing New Models</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Api reference</span></p>
 <ul class="current">
 <li class="toctree-l1 current has-children"><a class="reference internal" href="modules.html">twpasolver</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle navigation of twpasolver</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
 <li class="toctree-l2 current has-children"><a class="reference internal" href="twpasolver.html">twpasolver package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle navigation of twpasolver package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis package</a><input class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle navigation of twpasolver.analysis package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.core.html">twpasolver.analysis.core module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.gain.html">twpasolver.analysis.gain module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.linear.html">twpasolver.analysis.linear module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.phase_matching.html">twpasolver.analysis.phase_matching module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.ports.html">twpasolver.analysis.ports module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.problem.html">twpasolver.analysis.problem module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.analysis.results.html">twpasolver.analysis.results module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.cmes.html">twpasolver.cmes package</a><input class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle navigation of twpasolver.cmes package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.base.html">twpasolver.cmes.base module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch.html">twpasolver.cmes.bloch module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_common.html">twpasolver.cmes.bloch_common module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.bloch_fb.html">twpasolver.cmes.bloch_fb module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.prep.html">twpasolver.cmes.prep module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.rk45.html">twpasolver.cmes.rk45 module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.solver_config.html">twpasolver.cmes.solver_config module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="twpasolver.cmes.warmup.html">twpasolver.cmes.warmup module</a></li>
+</ul>
+</li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="twpasolver.models.html">twpasolver.models package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle navigation of twpasolver.models package</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.compose.html">twpasolver.models.compose module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.modelarray.html">twpasolver.models.modelarray module</a></li>
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.oneport.html">twpasolver.models.oneport module</a></li>
@@ -190,12 +214,9 @@
 <li class="toctree-l4"><a class="reference internal" href="twpasolver.models.twpa_cells.html">twpasolver.models.twpa_cells module</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.analysis.html">twpasolver.analysis module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.basemodel.html">twpasolver.basemodel module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.bonus_types.html">twpasolver.bonus_types module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.cmes.html">twpasolver.cmes module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.file_utils.html">twpasolver.file_utils module</a></li>
-<li class="toctree-l3"><a class="reference internal" href="twpasolver.frequency.html">twpasolver.frequency module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.logger.html">twpasolver.logger module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.mathutils.html">twpasolver.mathutils module</a></li>
 <li class="toctree-l3"><a class="reference internal" href="twpasolver.matrices_arrays.html">twpasolver.matrices_arrays module</a></li>
@@ -241,353 +262,164 @@
         <article role="main">
           <section id="module-twpasolver.modes_rwa">
 <span id="twpasolver-modes-rwa-module"></span><h1>twpasolver.modes_rwa module<a class="headerlink" href="#module-twpasolver.modes_rwa" title="Permalink to this heading">#</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">modes_rwa</span></code> module.</p>
-<section id="mode-management-and-rotating-wave-approximation-analysis">
-<h2>Mode Management and Rotating Wave Approximation Analysis<a class="headerlink" href="#mode-management-and-rotating-wave-approximation-analysis" title="Permalink to this heading">#</a></h2>
-<p>Tools for managing complex mode relationships in TWPA analysis, enabling
-simulation of extended coupled mode equation (CME) systems with arbitrary
-numbers of modes beyond basic pump-signal-idler configuration.</p>
-<section id="key-components">
-<h3>Key Components<a class="headerlink" href="#key-components" title="Permalink to this heading">#</a></h3>
-<p><strong>ModeArray</strong>: Organizes related modes with automatic frequency propagation,
-parameter interpolation, and dependency graph management.</p>
-<p><strong>RWAAnalyzer</strong>: Identifies valid 3-wave and 4-wave mixing terms that satisfy
-the Rotating Wave Approximation for any given set of mode relationships.</p>
-<p><strong>ModeArrayFactory</strong>: Factory methods for creating standard and custom mode
-configurations including pump harmonics, frequency conversion terms, and harmonics.</p>
-<p><strong>ParameterInterpolator</strong>: Interpolation of mode parameters (kappa, gamma, alpha)
-from base TWPA circuit data across frequency ranges.</p>
-</section>
-<section id="capabilities">
-<h3>Capabilities<a class="headerlink" href="#capabilities" title="Permalink to this heading">#</a></h3>
-<dl class="simple">
-<dt><strong>RWA Term Selection</strong>:</dt><dd><ul class="simple">
-<li><p>Automatic discovery of valid 3WM and 4WM mixing processes</p></li>
-<li><p>Coefficient calculation including factorial corrections for repeated modes</p></li>
-<li><p>Caching of RWA terms for performance</p></li>
-</ul>
-</dd>
-<dt><strong>Mode Relationships</strong>:</dt><dd><ul class="simple">
-<li><p>Support for arbitrary frequency relationships between modes</p></li>
-<li><p>Forward and backward propagating modes</p></li>
-<li><p>Pump harmonics (p, p2, p3, …)</p></li>
-<li><p>Frequency conversion terms (p+s, p+i, …)</p></li>
-<li><p>Signal/idler harmonics (s2, i2, …)</p></li>
-</ul>
-</dd>
-<dt><strong>Symbolic Frequency Propagation</strong>:</dt><dd><ul class="simple">
-<li><p>O(n) frequency updates using pre-computed symbolic expressions</p></li>
-<li><p>Automatic identification of independent vs. dependent modes</p></li>
-<li><p>Topological sorting of mode dependencies</p></li>
-<li><p>Visualization of the mode relations with a graph</p></li>
-</ul>
-</dd>
-<dt><strong>Parameter Management</strong>:</dt><dd><ul class="simple">
-<li><p>Easy interpolation of mode parameters from base circuit data</p></li>
-<li><p>Automatic handling of mode directions for wavenumber calculation</p></li>
-</ul>
-</dd>
-</dl>
+<p>Modes, frequency relations and rotating-wave-approximation (RWA) terms.</p>
+<p>A <a class="reference internal" href="#twpasolver.modes_rwa.ModeSet" title="twpasolver.modes_rwa.ModeSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">ModeSet</span></code></a> lists the modes of a coupled-mode-equation (CME) system,
+beyond pump, signal and idler (pump harmonics <code class="docutils literal notranslate"><span class="pre">p2</span></code>, conversion terms <code class="docutils literal notranslate"><span class="pre">ps</span></code>,
+signal/idler harmonics <code class="docutils literal notranslate"><span class="pre">s2</span></code>, …), and the relations fixing their frequencies.
+A relation such as <code class="docutils literal notranslate"><span class="pre">[&quot;i&quot;,</span> <span class="pre">&quot;p-s&quot;]</span></code> sets a mode to a sum or difference of other
+modes, so every mode frequency is an integer combination of the independent
+tones (the modes no relation defines, any number of them). The RWA terms of a
+given order are the products of modes and conjugates whose combinations add up
+to a mode, found exactly on these integer vectors.</p>
 <p class="rubric">Examples</p>
-<p>See Tutorial 4 (<a class="reference internal" href="../tutorials.html#tutorials"><span class="std std-ref">Tutorials</span></a>) for complete examples covering:</p>
-<ul class="simple">
-<li><p>Basic 3WM mode array creation and visualization</p></li>
-<li><p>Extended mode arrays with pump harmonics and frequency conversion</p></li>
-<li><p>Custom mode configurations for specific processes</p></li>
-<li><p>RWA term analysis and CME integration</p></li>
-</ul>
-<p>The tutorial demonstrates the progression from simple mode relationships to
-complex multi-mode systems used in realistic TWPA simulations.</p>
-</section>
-<section id="performance-notes">
-<h3>Performance Notes<a class="headerlink" href="#performance-notes" title="Permalink to this heading">#</a></h3>
-<ul class="simple">
-<li><p>Symbolic frequency propagation enables O(n) scaling, useful when iterating over arrays.</p></li>
-<li><p>RWA term caching eliminates redundant calculations during CME solving</p></li>
-<li><p>Numba-compatible data structures for integration with fast CME solvers</p></li>
-<li><p>Efficient interpolation supports faster parameter sweeps</p></li>
-</ul>
-</section>
-</section>
+<p>See Tutorial 4 (<a class="reference internal" href="../tutorials.html#tutorials"><span class="std std-ref">Tutorials</span></a>) for standard and custom mode sets and RWA
+term analysis.</p>
 <dl class="py class">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ParameterInterpolator">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">ParameterInterpolator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kappas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gammas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alphas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'cubic'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ParameterInterpolator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ParameterInterpolator" title="Permalink to this definition">#</a></dt>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">ModeSet</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet" title="Permalink to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Interpolates kappa, gamma, and alpha values based on frequency.</p>
-<p>Always returns real kappa and alpha, complex gamma.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ParameterInterpolator.get_parameters">
-<span class="sig-name descname"><span class="pre">get_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ParameterInterpolator.get_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ParameterInterpolator.get_parameters" title="Permalink to this definition">#</a></dt>
-<dd><p>Get interpolated kappa, gamma, and alpha for a given frequency or array of frequencies.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>frequency</strong> – Frequency point(s) for interpolation, can be a single value or array</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Tuple of (kappa, gamma, alpha) at the requested frequency/frequencies
-kappa and alpha are real, gamma is complex</p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">Mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#Mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.Mode" title="Permalink to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Represents a single mode with its physical properties.</p>
+<p>Modes of a CME system and the frequency relations between them.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>label</strong> – Mode identifier (e.g., ‘p’ for pump)</p></li>
-<li><p><strong>frequency</strong> – Mode frequency</p></li>
-<li><p><strong>direction</strong> – 1 for forward, -1 for backward</p></li>
-<li><p><strong>gamma</strong> – Reflection coefficient</p></li>
-<li><p><strong>k</strong> – Wavenumber (calculated from frequency)</p></li>
-<li><p><strong>alpha</strong> – Attenuation constant</p></li>
+<li><p><strong>labels</strong> – Mode names; their order is the order of the CME amplitudes.</p></li>
+<li><p><strong>relations</strong> – <code class="docutils literal notranslate"><span class="pre">[result,</span> <span class="pre">expression]</span></code> pairs, e.g. <code class="docutils literal notranslate"><span class="pre">[&quot;i&quot;,</span> <span class="pre">&quot;p-s&quot;]</span></code>; an
+expression is a sum or difference of mode names (repetitions allowed,
+<code class="docutils literal notranslate"><span class="pre">&quot;p+p-s&quot;</span></code>). A mode is defined by at most one relation; relations must
+not be cyclic.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Variables<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>independent</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – Modes not defined by any relation (the independent tones).</p></li>
+<li><p><strong>matrix</strong> (<em>numpy.ndarray</em>) – Integer coefficients of every mode over <code class="docutils literal notranslate"><span class="pre">independent</span></code>, shape
+(n_modes, n_independent).</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.label">
-<span class="sig-name descname"><span class="pre">label</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.label" title="Permalink to this definition">#</a></dt>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.labels">
+<span class="sig-name descname"><span class="pre">labels</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.labels" title="Permalink to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.direction">
-<span class="sig-name descname"><span class="pre">direction</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.direction" title="Permalink to this definition">#</a></dt>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.relations">
+<span class="sig-name descname"><span class="pre">relations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">()</span></em><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.relations" title="Permalink to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.frequency">
-<span class="sig-name descname"><span class="pre">frequency</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.frequency" title="Permalink to this definition">#</a></dt>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.independent">
+<span class="sig-name descname"><span class="pre">independent</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.independent" title="Permalink to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.k">
-<span class="sig-name descname"><span class="pre">k</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.k" title="Permalink to this definition">#</a></dt>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.matrix">
+<span class="sig-name descname"><span class="pre">matrix</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ndarray</span></em><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.matrix" title="Permalink to this definition">#</a></dt>
 <dd></dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.gamma">
-<span class="sig-name descname"><span class="pre">gamma</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)"><span class="pre">complex</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.gamma" title="Permalink to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.Mode.alpha">
-<span class="sig-name descname"><span class="pre">alpha</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#twpasolver.modes_rwa.Mode.alpha" title="Permalink to this definition">#</a></dt>
-<dd></dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.RWAAnalyzer">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">RWAAnalyzer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">modes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#RWAAnalyzer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.RWAAnalyzer" title="Permalink to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Analyzer class for a set of coupled modes.</p>
-<dl class="py property">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.RWAAnalyzer.relations">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">relations</span></span><a class="headerlink" href="#twpasolver.modes_rwa.RWAAnalyzer.relations" title="Permalink to this definition">#</a></dt>
-<dd><p>Getter for mode relations.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.basic">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">basic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">three_wave</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet" title="twpasolver.modes_rwa.ModeSet"><span class="pre">ModeSet</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.basic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.basic" title="Permalink to this definition">#</a></dt>
+<dd><p>Pump, signal and idler, with <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">=</span> <span class="pre">p</span> <span class="pre">-</span> <span class="pre">s</span></code> (3WM) or <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">=</span> <span class="pre">2p</span> <span class="pre">-</span> <span class="pre">s</span></code> (4WM).</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.RWAAnalyzer.update_relations">
-<span class="sig-name descname"><span class="pre">update_relations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">relations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#RWAAnalyzer.update_relations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.RWAAnalyzer.update_relations" title="Permalink to this definition">#</a></dt>
-<dd><p>Update mode relations.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.RWAAnalyzer.find_rwa_terms">
-<span class="sig-name descname"><span class="pre">find_rwa_terms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#RWAAnalyzer.find_rwa_terms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.RWAAnalyzer.find_rwa_terms" title="Permalink to this definition">#</a></dt>
-<dd><p>Find all valid RWA terms of given power.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>power</strong> – Order of the interaction (default: 3 for three-wave mixing)</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of tuples (mode_idx, combination, mode_name, rhs_terms, coefficient)</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.RWAAnalyzer.print_rwa_terms">
-<span class="sig-name descname"><span class="pre">print_rwa_terms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">terms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#RWAAnalyzer.print_rwa_terms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.RWAAnalyzer.print_rwa_terms" title="Permalink to this definition">#</a></dt>
-<dd><p>Pretty print the RWA terms with their coefficients.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">ModeArray</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">modes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#twpasolver.modes_rwa.Mode" title="twpasolver.modes_rwa.Mode"><span class="pre">Mode</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interpolator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#twpasolver.modes_rwa.ParameterInterpolator" title="twpasolver.modes_rwa.ParameterInterpolator"><span class="pre">ParameterInterpolator</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray" title="Permalink to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Class representing a list of modes and frequency relations between them.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.update_frequencies">
-<span class="sig-name descname"><span class="pre">update_frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">new_frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.update_frequencies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.update_frequencies" title="Permalink to this definition">#</a></dt>
-<dd><p>Update mode frequencies using optimized symbolic propagation.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>new_frequencies</strong> – Dictionary mapping mode labels to new frequencies</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.update_base_data">
-<span class="sig-name descname"><span class="pre">update_base_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interpolator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#twpasolver.modes_rwa.ParameterInterpolator" title="twpasolver.modes_rwa.ParameterInterpolator"><span class="pre">ParameterInterpolator</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.update_base_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.update_base_data" title="Permalink to this definition">#</a></dt>
-<dd><p>Update the base data interpolator and refresh all mode parameters.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>interpolator</strong> – New ParameterInterpolator instance</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.process_frequency_array">
-<span class="sig-name descname"><span class="pre">process_frequency_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode_label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.process_frequency_array"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.process_frequency_array" title="Permalink to this definition">#</a></dt>
-<dd><p>Process an array of frequencies for a single mode, propagating to all related modes.</p>
-<p>Uses symbolic expressions for optimal performance.</p>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.extended_3wm">
+<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">extended_3wm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_pump_harmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_frequency_conversion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_signal_harmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_sideband_conversion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet" title="twpasolver.modes_rwa.ModeSet"><span class="pre">ModeSet</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.extended_3wm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.extended_3wm" title="Permalink to this definition">#</a></dt>
+<dd><p>3WM pump, signal and idler with pump harmonics, conversion terms and sidebands.</p>
+<p>Every signal order <code class="docutils literal notranslate"><span class="pre">m</span></code> gives the harmonic <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">s</span></code> and its 3WM idler
+<code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">-</span> <span class="pre">m</span> <span class="pre">s</span></code>, labelled <code class="docutils literal notranslate"><span class="pre">s{m}</span></code> and <code class="docutils literal notranslate"><span class="pre">i{m}</span></code>, and their conversion chain
+<code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">p</span> <span class="pre">+</span> <span class="pre">m</span> <span class="pre">s</span></code> and <code class="docutils literal notranslate"><span class="pre">(n</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">p</span> <span class="pre">-</span> <span class="pre">m</span> <span class="pre">s</span></code>, labelled <code class="docutils literal notranslate"><span class="pre">p{n}s{m}</span></code> and
+<code class="docutils literal notranslate"><span class="pre">p{n}i{m}</span></code> (<code class="docutils literal notranslate"><span class="pre">m</span></code> and <code class="docutils literal notranslate"><span class="pre">n</span></code> are left out when 1). Order <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">1</span></code> is the
+signal and idler themselves: <code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">i</span></code>, <code class="docutils literal notranslate"><span class="pre">ps</span></code>, <code class="docutils literal notranslate"><span class="pre">pi</span></code>, <code class="docutils literal notranslate"><span class="pre">p2s</span></code>, …; order
+2 gives <code class="docutils literal notranslate"><span class="pre">s2</span></code> (2s), <code class="docutils literal notranslate"><span class="pre">i2</span></code> (p - 2s), <code class="docutils literal notranslate"><span class="pre">ps2</span></code> (p + 2s), <code class="docutils literal notranslate"><span class="pre">pi2</span></code> (2p - 2s), …</p>
+<p>The sidebands (<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>) are second or higher order in the signal: they
+leave the small-signal gain unchanged and matter in compression. The idler
+<code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">-</span> <span class="pre">m</span> <span class="pre">s</span></code> crosses 0 Hz at <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">=</span> <span class="pre">p</span> <span class="pre">/</span> <span class="pre">m</span></code>, so keep the signals on one side of
+it (a mode below the frequency grid raises).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mode_label</strong> – Label of the mode to update with array of frequencies</p></li>
-<li><p><strong>frequencies</strong> – Array of frequencies to process</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Dictionary with mode parameters for all related modes</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.plot_mode_relations">
-<span class="sig-name descname"><span class="pre">plot_mode_relations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(12,</span> <span class="pre">8)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">font_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_frequencies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">show_directions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'hierarchical'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.plot_mode_relations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.plot_mode_relations" title="Permalink to this definition">#</a></dt>
-<dd><p>Plot the relationships between modes as a directed graph.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>figsize</strong> – Figure size (width, height)</p></li>
-<li><p><strong>node_size</strong> – Size of mode nodes</p></li>
-<li><p><strong>font_size</strong> – Font size for labels</p></li>
-<li><p><strong>show_frequencies</strong> – Whether to show current frequencies on nodes</p></li>
-<li><p><strong>show_directions</strong> – Whether to show mode propagation directions</p></li>
-<li><p><strong>layout</strong> – Graph layout algorithm (‘spring’, ‘circular’, ‘hierarchical’)</p></li>
+<li><p><strong>n_pump_harmonics</strong> – Number of pump harmonics (p2, p3, …).</p></li>
+<li><p><strong>n_frequency_conversion</strong> – Largest pump order <code class="docutils literal notranslate"><span class="pre">n</span></code> of the conversion chain
+of the signal and idler (ps/pi, p2s/p2i, …).</p></li>
+<li><p><strong>n_signal_harmonics</strong> – Number of sideband orders <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">2,</span> <span class="pre">3,</span> <span class="pre">...</span></code> (s2/i2,
+s3/i3, …).</p></li>
+<li><p><strong>n_sideband_conversion</strong> – Largest pump order <code class="docutils literal notranslate"><span class="pre">n</span></code> of the conversion chain
+of every sideband order (ps2/pi2, p2s2/p2i2, …).</p></li>
 </ul>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.get_mode">
-<span class="sig-name descname"><span class="pre">get_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.Mode" title="twpasolver.modes_rwa.Mode"><span class="pre">Mode</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.get_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.get_mode" title="Permalink to this definition">#</a></dt>
-<dd><p>Get mode by label.</p>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.index">
+<span class="sig-name descname"><span class="pre">index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.index"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.index" title="Permalink to this definition">#</a></dt>
+<dd><p>Position of <code class="docutils literal notranslate"><span class="pre">label</span></code> among the modes.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.get_rwa_terms">
-<span class="sig-name descname"><span class="pre">get_rwa_terms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.get_rwa_terms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.get_rwa_terms" title="Permalink to this definition">#</a></dt>
-<dd><p>Get RWA terms for the specified mixing order with caching.</p>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.frequencies">
+<span class="sig-name descname"><span class="pre">frequencies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tones</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.frequencies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.frequencies" title="Permalink to this definition">#</a></dt>
+<dd><p>Frequencies of every mode, shape (n_modes, …), from the independent tones.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>power</strong> – Order of the interaction (2 for 3WM, 3 for 4WM)</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of RWA terms</p>
+<dd class="field-odd"><p><strong>tones</strong> – Frequency of every independent mode, scalars or arrays that
+broadcast together; extra keys raise.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.print_modes">
-<span class="sig-name descname"><span class="pre">print_modes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.print_modes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.print_modes" title="Permalink to this definition">#</a></dt>
-<dd><p>Print current state of all modes.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArray.print_symbolic_expressions">
-<span class="sig-name descname"><span class="pre">print_symbolic_expressions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArray.print_symbolic_expressions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArray.print_symbolic_expressions" title="Permalink to this definition">#</a></dt>
-<dd><p>Print the symbolic expressions for all modes.</p>
-</dd></dl>
-
-</dd></dl>
-
-<dl class="py class">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArrayFactory">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">ModeArrayFactory</span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArrayFactory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArrayFactory" title="Permalink to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Factory for creating standard ModeArray configurations.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArrayFactory.create_basic">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_basic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_modes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">three_wave</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray"><span class="pre">ModeArray</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArrayFactory.create_basic"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArrayFactory.create_basic" title="Permalink to this definition">#</a></dt>
-<dd><p>Create a basic 3WM ModeArray with pump, signal, and idler modes.</p>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.rwa_terms">
+<span class="sig-name descname"><span class="pre">rwa_terms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">power</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.rwa_terms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.rwa_terms" title="Permalink to this definition">#</a></dt>
+<dd><p>RWA terms with <code class="docutils literal notranslate"><span class="pre">power</span></code> mode factors (2 for 3WM, 3 for 4WM).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>base_data</strong> – Dictionary containing ‘freqs’, ‘k’, ‘gammas’, and ‘alpha’ arrays</p></li>
-<li><p><strong>forward_modes</strong> – Whether to create forward (True) or backward (False) propagating modes</p></li>
-<li><p><strong>wave</strong> (<em>Three</em>) – Whether to include 3WM or 4WM mode relations</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Configured for basic 3WM operation</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray">ModeArray</a></p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Tuples <code class="docutils literal notranslate"><span class="pre">(mode_idx,</span> <span class="pre">combination,</span> <span class="pre">mode_name,</span> <span class="pre">rhs_terms,</span> <span class="pre">coefficient)</span></code>
+sorted by <code class="docutils literal notranslate"><span class="pre">mode_idx</span></code>: the term <code class="docutils literal notranslate"><span class="pre">prod(combination)</span></code> drives mode
+<code class="docutils literal notranslate"><span class="pre">mode_idx</span></code>; indices in <code class="docutils literal notranslate"><span class="pre">combination</span></code> at or above the number of
+modes are conjugated modes; <code class="docutils literal notranslate"><span class="pre">coefficient</span></code> is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">prod(n_r!)</span></code> over
+repeated factors.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArrayFactory.create_extended_3wm">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_extended_3wm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_pump_harmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_frequency_conversion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_signal_harmonics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_sidebands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_modes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray"><span class="pre">ModeArray</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArrayFactory.create_extended_3wm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArrayFactory.create_extended_3wm" title="Permalink to this definition">#</a></dt>
-<dd><p>Create an extended 3WM ModeArray with pump harmonics and conversion terms.</p>
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.dependents">
+<span class="sig-name descname"><span class="pre">dependents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><span class="pre">set</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.dependents"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.dependents" title="Permalink to this definition">#</a></dt>
+<dd><p>Modes whose relations depend, directly or not, on <code class="docutils literal notranslate"><span class="pre">label</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.expression">
+<span class="sig-name descname"><span class="pre">expression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">label</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.expression"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.expression" title="Permalink to this definition">#</a></dt>
+<dd><p>Frequency of <code class="docutils literal notranslate"><span class="pre">label</span></code> over the independent tones, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;p</span> <span class="pre">-</span> <span class="pre">s&quot;</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeSet.plot_relations">
+<span class="sig-name descname"><span class="pre">plot_relations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tones</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">font_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'hierarchical'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Figure</span></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeSet.plot_relations"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeSet.plot_relations" title="Permalink to this definition">#</a></dt>
+<dd><p>Plot the relations between modes as a directed graph.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>base_data</strong> – Dictionary containing ‘freqs’, ‘k’, ‘gammas’, and ‘alpha’ arrays</p></li>
-<li><p><strong>n_pump_harmonics</strong> – Number of pump harmonics to include</p></li>
-<li><p><strong>n_frequency_conversion</strong> – Number of frequency conversion terms</p></li>
-<li><p><strong>n_signal_harmonics</strong> – Number of signal and idler harmonics</p></li>
-<li><p><strong>forward_modes</strong> – Whether to create forward (True) or backward (False) propagating modes</p></li>
+<li><p><strong>tones</strong> – Independent tones; if given, nodes show the mode frequencies.</p></li>
+<li><p><strong>figsize</strong> – Figure size (width, height); None sizes it to the graph.</p></li>
+<li><p><strong>node_size</strong> – Size of mode nodes.</p></li>
+<li><p><strong>font_size</strong> – Font size for labels.</p></li>
+<li><p><strong>layout</strong> – Graph layout (‘hierarchical’, ‘circular’ or ‘spring’).</p></li>
 </ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Configured for extended 3WM operation with harmonics</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray">ModeArray</a></p>
 </dd>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="twpasolver.modes_rwa.ModeArrayFactory.create_custom">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_custom</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><span class="pre">Dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode_labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode_directions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray"><span class="pre">ModeArray</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#ModeArrayFactory.create_custom"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.ModeArrayFactory.create_custom" title="Permalink to this definition">#</a></dt>
-<dd><p>Create a custom ModeArray with user-defined modes and relations.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>base_data</strong> – Dictionary containing ‘freqs’, ‘k’, ‘gammas’, and ‘alpha’ arrays</p></li>
-<li><p><strong>mode_labels</strong> – List of mode labels</p></li>
-<li><p><strong>mode_directions</strong> – List of mode directions (1 for forward, -1 for backward)</p></li>
-<li><p><strong>relations</strong> – List of relations between modes</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Custom configured ModeArray</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray" title="twpasolver.modes_rwa.ModeArray">ModeArray</a></p>
-</dd>
-</dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="twpasolver.modes_rwa.as_mode_set">
+<span class="sig-prename descclassname"><span class="pre">twpasolver.modes_rwa.</span></span><span class="sig-name descname"><span class="pre">as_mode_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">modes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet" title="twpasolver.modes_rwa.ModeSet"><span class="pre">ModeSet</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet" title="twpasolver.modes_rwa.ModeSet"><span class="pre">ModeSet</span></a></span></span><a class="reference internal" href="../_modules/twpasolver/modes_rwa.html#as_mode_set"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#twpasolver.modes_rwa.as_mode_set" title="Permalink to this definition">#</a></dt>
+<dd><p>A <code class="docutils literal notranslate"><span class="pre">ModeSet</span></code> from itself or the names <code class="docutils literal notranslate"><span class="pre">&quot;basic_3wm&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">&quot;basic_4wm&quot;</span></code>.</p>
 </dd></dl>
 
 </section>
@@ -626,7 +458,8 @@ kappa and alpha are real, gamma is complex</p>
             Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
-            
+            <div class="last-updated">
+              Last updated on Nov 30, 2026</div>
           </div>
           <div class="right-details">
             <div class="icons">
@@ -655,49 +488,22 @@ kappa and alpha are real, gamma is complex</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">twpasolver.modes_rwa module</a><ul>
-<li><a class="reference internal" href="#mode-management-and-rotating-wave-approximation-analysis">Mode Management and Rotating Wave Approximation Analysis</a><ul>
-<li><a class="reference internal" href="#key-components">Key Components</a></li>
-<li><a class="reference internal" href="#capabilities">Capabilities</a></li>
-<li><a class="reference internal" href="#performance-notes">Performance Notes</a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet"><code class="docutils literal notranslate"><span class="pre">ModeSet</span></code></a><ul>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.labels"><code class="docutils literal notranslate"><span class="pre">ModeSet.labels</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.relations"><code class="docutils literal notranslate"><span class="pre">ModeSet.relations</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.independent"><code class="docutils literal notranslate"><span class="pre">ModeSet.independent</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.matrix"><code class="docutils literal notranslate"><span class="pre">ModeSet.matrix</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.basic"><code class="docutils literal notranslate"><span class="pre">ModeSet.basic()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.extended_3wm"><code class="docutils literal notranslate"><span class="pre">ModeSet.extended_3wm()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.index"><code class="docutils literal notranslate"><span class="pre">ModeSet.index()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.frequencies"><code class="docutils literal notranslate"><span class="pre">ModeSet.frequencies()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.rwa_terms"><code class="docutils literal notranslate"><span class="pre">ModeSet.rwa_terms()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.dependents"><code class="docutils literal notranslate"><span class="pre">ModeSet.dependents()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.expression"><code class="docutils literal notranslate"><span class="pre">ModeSet.expression()</span></code></a></li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeSet.plot_relations"><code class="docutils literal notranslate"><span class="pre">ModeSet.plot_relations()</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ParameterInterpolator"><code class="docutils literal notranslate"><span class="pre">ParameterInterpolator</span></code></a><ul>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ParameterInterpolator.get_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterInterpolator.get_parameters()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode"><code class="docutils literal notranslate"><span class="pre">Mode</span></code></a><ul>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.label"><code class="docutils literal notranslate"><span class="pre">Mode.label</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.direction"><code class="docutils literal notranslate"><span class="pre">Mode.direction</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.frequency"><code class="docutils literal notranslate"><span class="pre">Mode.frequency</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.k"><code class="docutils literal notranslate"><span class="pre">Mode.k</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.gamma"><code class="docutils literal notranslate"><span class="pre">Mode.gamma</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.Mode.alpha"><code class="docutils literal notranslate"><span class="pre">Mode.alpha</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.RWAAnalyzer"><code class="docutils literal notranslate"><span class="pre">RWAAnalyzer</span></code></a><ul>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.RWAAnalyzer.relations"><code class="docutils literal notranslate"><span class="pre">RWAAnalyzer.relations</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.RWAAnalyzer.update_relations"><code class="docutils literal notranslate"><span class="pre">RWAAnalyzer.update_relations()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.RWAAnalyzer.find_rwa_terms"><code class="docutils literal notranslate"><span class="pre">RWAAnalyzer.find_rwa_terms()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.RWAAnalyzer.print_rwa_terms"><code class="docutils literal notranslate"><span class="pre">RWAAnalyzer.print_rwa_terms()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray"><code class="docutils literal notranslate"><span class="pre">ModeArray</span></code></a><ul>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.update_frequencies"><code class="docutils literal notranslate"><span class="pre">ModeArray.update_frequencies()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.update_base_data"><code class="docutils literal notranslate"><span class="pre">ModeArray.update_base_data()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.process_frequency_array"><code class="docutils literal notranslate"><span class="pre">ModeArray.process_frequency_array()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.plot_mode_relations"><code class="docutils literal notranslate"><span class="pre">ModeArray.plot_mode_relations()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.get_mode"><code class="docutils literal notranslate"><span class="pre">ModeArray.get_mode()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.get_rwa_terms"><code class="docutils literal notranslate"><span class="pre">ModeArray.get_rwa_terms()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.print_modes"><code class="docutils literal notranslate"><span class="pre">ModeArray.print_modes()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArray.print_symbolic_expressions"><code class="docutils literal notranslate"><span class="pre">ModeArray.print_symbolic_expressions()</span></code></a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArrayFactory"><code class="docutils literal notranslate"><span class="pre">ModeArrayFactory</span></code></a><ul>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArrayFactory.create_basic"><code class="docutils literal notranslate"><span class="pre">ModeArrayFactory.create_basic()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArrayFactory.create_extended_3wm"><code class="docutils literal notranslate"><span class="pre">ModeArrayFactory.create_extended_3wm()</span></code></a></li>
-<li><a class="reference internal" href="#twpasolver.modes_rwa.ModeArrayFactory.create_custom"><code class="docutils literal notranslate"><span class="pre">ModeArrayFactory.create_custom()</span></code></a></li>
-</ul>
-</li>
+<li><a class="reference internal" href="#twpasolver.modes_rwa.as_mode_set"><code class="docutils literal notranslate"><span class="pre">as_mode_set()</span></code></a></li>
 </ul>
 </li>
 </ul>
