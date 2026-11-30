@@ -11,6 +11,7 @@ no post-install hook to do it automatically.
 from __future__ import annotations
 
 import logging
+import time
 import warnings
 
 import numpy as np
@@ -62,39 +63,40 @@ _SIGNAL_FREQS = np.array([2.0, 3.0])
 _PUMP = 12.0
 
 
-def _warm_analysis(twpa: TWPA, label: str, models: tuple, verbose: bool) -> None:
-    if verbose:
-        print(
-            f"twpasolver warmup: compiling CME kernels for the {label} device path..."
-        )
-    analysis = TWPAnalysis(twpa=twpa, freqs=_F_ARANGE)
+def warmup(verbose: bool = True) -> None:
+    """Trigger and disk-cache compilation of the CME solver kernels.
+
+    Each gain model has a single kernel (a uniform device is one segment).
+    Safe to run repeatedly: once the cache is populated, later runs finish in
+    seconds.
+    """
+    analysis = TWPAnalysis(twpa=TWPA.model_validate(_TWPA_KWARGS), freqs=_F_ARANGE)
     level = log.level
     # One pass only compiles the kernels; its "did not converge" warning is noise.
     log.setLevel(logging.ERROR)
     try:
-        with warnings.catch_warnings():
-            # No backward input is injected, so the backward-referenced gains are
-            # 0/0; harmless for a call that only triggers compilation.
-            warnings.simplefilter("ignore", RuntimeWarning)
-            for model in models:
+        for model in GainModel:
+            if verbose:
+                print(
+                    f"twpasolver warmup: '{model.value}' model kernel...",
+                    end=" ",
+                    flush=True,
+                )
+            t0 = time.perf_counter()
+            with warnings.catch_warnings():
+                # No backward input is injected, so the backward-referenced gains
+                # are 0/0; harmless for a call that only triggers compilation.
+                warnings.simplefilter("ignore", RuntimeWarning)
                 analysis.gain(
                     _SIGNAL_FREQS,
                     pump=_PUMP,
                     model=model,
                     bloch_config=BlochSolverConfig(passes=1),
                 )
+            if verbose:
+                print(f"ready ({time.perf_counter() - t0:.1f} s)")
     finally:
         log.setLevel(level)
-
-
-def warmup(verbose: bool = True) -> None:
-    """Trigger and disk-cache compilation of the CME solver kernels.
-
-    Each model has a single kernel (a uniform device is one segment). Safe to
-    run repeatedly: once the cache is populated, later runs finish in seconds.
-    """
-    uniform = TWPA.model_validate(_TWPA_KWARGS)
-    _warm_analysis(uniform, "uniform", (GainModel.SIMPLE, GainModel.BLOCH), verbose)
     if verbose:
         print("twpasolver warmup: done, Numba cache populated.")
 

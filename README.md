@@ -61,7 +61,13 @@ result.plot()
 
 ## Citing
 
-If you use twpasolver in published work, please cite the repository: <https://github.com/twpalab/twpasolver>.
+If you use twpasolver in published work, please cite it through its DOI, [10.5281/zenodo.24680845](https://doi.org/10.5281/zenodo.24680845) (all versions; the GitHub "Cite this repository" button gives BibTeX and APA from `CITATION.cff`).
+
+## Acknowledgements
+
+twpasolver was developed within the [DARTWARS](https://cordis.europa.eu/project/id/101027746) project (Detector Array
+Readout with Traveling Wave AmplifieRS), which has received funding from the European Union's Horizon 2020 research
+and innovation programme under the Marie Skłodowska-Curie grant agreement No. 101027746.
 
 ## License
 

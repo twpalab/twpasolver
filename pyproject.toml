@@ -1,8 +1,8 @@
 [project]
 name = "twpasolver"
 version = "0.1.1"
-description = "Simulation of kinetic-inductance traveling-wave parametric amplifiers: circuit models, Bloch-mode coupled mode equations, gain and phase matching."
-authors = [{ name = "twpalab" }]
+description = "Simulation of kinetic-inductance traveling-wave parametric amplifiers with coupled mode equations."
+authors = [{ name = "Pietro Campana" }, { name = "Andrea Giachero" }]
 maintainers = [{ name = "Pietro Campana", email = "p.campana1@campus.unimib.it" }]
 license = "Apache-2.0"
 readme = "README.md"
