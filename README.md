@@ -66,4 +66,4 @@ If you use twpasolver in published work, please cite the repository: <https://gi
 
 ## License
 
-twpasolver is licensed under the [Apache License 2.0](LICENSE).
+twpasolver is licensed under the [Apache License 2.0](https://github.com/twpalab/twpasolver/blob/main/LICENSE).
