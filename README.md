@@ -1,23 +1,22 @@
 # twpasolver
 
-Simulation of traveling-wave parametric amplifiers (TWPAs): circuit models of the line, linear response, phase
-matching and gain from coupled mode equations (CMEs).
+Simulation of traveling-wave parametric amplifiers (TWPAs) with coupled mode equations (CMEs).
 
 > **Scope:** this release simulates **kinetic-inductance TWPAs (KI-TWPAs)**. The cells of the line can be any linear
-> circuit, but the only nonlinearity is that of a kinetic inductance. Josephson-junction and SNAIL TWPAs are not
+> circuit, but the only nonlinearity is that of a kinetic inductance. Josephson-junction devices are not
 > supported yet.
 
-- **Circuit models**: lumped and distributed elements, composed into unit cells, supercells and segmented devices;
-  ABCD/S/Z parameters of any network, and user-defined models.
+- **Circuit models**: lumped and distributed elements, composed into unit cells, supercells and multi-segment devices.
+  ABCD/S/Z parameters of any two-port network. User-defined models are supported.
 - **Linear response**: Bloch wavenumber, attenuation and impedance, stopbands, transmission.
 - **Two gain models**:
-  - `simple`: the traditional forward-only CMEs of a homogeneous line; fast, for quick sweeps and comparison with
+  - `simple`: the traditional forward-only CMEs of a homogeneous line. Fast, for quick sweeps and comparison with
     the literature.
   - `bloch`: forward and backward waves in the exact Bloch-mode basis of the loaded line, with reflections at the
-    ends, connectors, junctions between segments and modes close to stopband edges; port-resolved gains
-    (S21, S12, S11, S22).
-- **Mode sets** with any number of modes and independent tones (pump harmonics, frequency conversion, dual pumps),
-  with the rotating-wave terms found exactly.
+    ends from arbitrary connectors and internal reflections at the junctions between segments.
+    Port-resolved gains (S21, S12, S11, S22). Equivalent to harmonic balance simulations in preliminary testing.
+- **Mode sets** Automatically builds all 3WM and 4WM interactions with any number of modes and independent tones
+  (pump harmonics, frequency conversion sidebands, multiple pumps), with the rotating-wave terms found exactly.
 
 ## Documentation
 
@@ -55,7 +54,7 @@ from twpasolver import TWPAnalysis
 
 an = TWPAnalysis(twpa="docs/source/notebooks/imskit_v3_holotype.json", freqs=(0.2, 40, 2e-3))
 pm = an.phase_matching(signal_freqs=(4, 12, 0.1), pump_freqs=(14, 18, 0.05))
-result = an.gain(np.linspace(4, 12, 41), pump=pm.optimal_pump_freq, model="bloch")
+result = an.gain(np.linspace(4, 12, 151), pump=pm.optimal_pump_freq, model="bloch")
 print(f"pump {pm.optimal_pump_freq:.2f} GHz, mean gain {result.bandwidth()['mean_gain']:.1f} dB")
 result.plot()
 ```
