@@ -1501,7 +1501,12 @@ def bloch_fb_segmented_cmes_solve(
 
     kappas_mf = np.transpose(gammas_seg.imag, (0, 2, 1))  # (n_freq, n_modes, n_seg)
     phase_table = segment_phases(kappas_mf, seg_bounds)
-    c = np.ascontiguousarray
+
+    def c(a, dtype=None):
+        # Writable and contiguous: Numba types read-only (broadcast) arrays
+        # differently, and each extra signature is a full kernel compile.
+        return np.require(a, dtype, ["C", "W"])
+
     # One point per chunk: the cost per point varies with the passes it needs.
     with nb.parallel_chunksize(1):
         I_out, converged, residuals, passes_used = _bloch_fb_solve_segmented(

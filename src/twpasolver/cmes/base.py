@@ -255,17 +255,22 @@ def no_reflections_cmes_solve(
     """
     phi = cumulative_phase(gammas_array, segment_midpoints, x_array)
     rk = (rk_config if rk_config is not None else RKSolverConfig()).kernel_args()
+
+    def c(a):
+        # Writable and contiguous: one Numba signature per kernel.
+        return np.require(a, None, ["C", "W"])
+
     I_tuples = _no_reflections_solve_segmented(
-        np.ascontiguousarray(x_array),
-        y0_broadcast,
-        gammas_array,
-        relations_3wm,
-        relations_4wm,
-        np.ascontiguousarray(coeffs_3wm),
-        np.ascontiguousarray(coeffs_4wm),
-        np.ascontiguousarray(segment_midpoints),
+        c(x_array),
+        c(y0_broadcast),
+        c(gammas_array),
+        c(relations_3wm),
+        c(relations_4wm),
+        c(coeffs_3wm),
+        c(coeffs_4wm),
+        c(segment_midpoints),
         rk,
-        np.ascontiguousarray(phi),
+        c(phi),
     )
     bad = np.flatnonzero(~np.isfinite(I_tuples).all(axis=(1, 2)))
     if bad.size:
