@@ -135,6 +135,12 @@ class BlochSolverConfig(BaseModel):
         " weights of its modes, so what is kept still conserves the fluxes.",
     )
 
+    small_signal: bool = Field(
+        default=False,
+        description="Keep only the mixing terms of lowest order in the signal"
+        " (ModeSet.rwa_terms): faster, but no compression.",
+    )
+
     @field_validator("m_max")
     @classmethod
     def _check_m_max(cls, v):

@@ -156,7 +156,10 @@ class TWPAnalysis(BaseModel):
         return TwoPortCell(self.f, abcd=T, Z0=p.Z_ext)
 
     def problem(
-        self, modes: Union[str, ModeSet], tones: Mapping[str, Any]
+        self,
+        modes: Union[str, ModeSet],
+        tones: Mapping[str, Any],
+        small_signal: Optional[str] = None,
     ) -> CMEProblem:
         """
         CME inputs of ``modes`` at the frequencies set by the independent ``tones``.
@@ -165,6 +168,7 @@ class TWPAnalysis(BaseModel):
             modes: A ``ModeSet`` or ``"basic_3wm"`` / ``"basic_4wm"``.
             tones: Frequency of every independent mode, in ``unit`` (scalars or
                 arrays of one length).
+            small_signal: See :meth:`ModeSet.rwa_terms`.
         """
         lin = self.linear
         assert self._interp is not None
@@ -175,6 +179,7 @@ class TWPAnalysis(BaseModel):
             self._interp,
             segments_of(self.twpa),
             self.unit_multiplier,
+            small_signal,
         )
 
     def phase_matching(
@@ -303,8 +308,16 @@ class TWPAnalysis(BaseModel):
         ):
             log.warning("Model 'simple' ignores the connectors in ports; use 'bloch'.")
         signal_freqs = _grid(signal_freqs)
+        if bloch_config is None:
+            bloch_config = BlochSolverConfig()
         pr = self.problem(
-            modes, {**(tones or {}), pump_mode: pump, signal_mode: signal_freqs}
+            modes,
+            {**(tones or {}), pump_mode: pump, signal_mode: signal_freqs},
+            (
+                signal_mode
+                if model == GainModel.BLOCH and bloch_config.small_signal
+                else None
+            ),
         )
         n_freq, n_modes = pr.n_freq, pr.n_modes
 
@@ -341,7 +354,7 @@ class TWPAnalysis(BaseModel):
                 amplitudes(initial_amplitudes_bwd, {}),
                 x,
                 self.ports,
-                bloch_config if bloch_config is not None else BlochSolverConfig(),
+                bloch_config,
                 rk,
                 **meta,
             )

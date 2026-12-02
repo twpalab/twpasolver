@@ -391,6 +391,19 @@ def test_response_with_connectors_matches_unpumped_bloch():
     np.testing.assert_allclose(np.asarray(bare.abcd), an.linear.abcd)
 
 
+def test_small_signal_bloch_matches_full_at_low_signal(analysis):
+    full = analysis.gain(SIGNALS, pump=PUMP, Is0=1e-8, model="bloch")
+    small = analysis.gain(
+        SIGNALS,
+        pump=PUMP,
+        Is0=1e-8,
+        model="bloch",
+        bloch_config=BlochSolverConfig(small_signal=True),
+    )
+    assert small.converged.all()
+    np.testing.assert_allclose(small.gain_db, full.gain_db, atol=1e-4)
+
+
 def test_modes_outside_grid_raise():
     """Mode parameters are never extrapolated beyond the linear-response grid."""
     an = TWPAnalysis(twpa=_small_twpa(), freqs=(0.05, 20, 1e-2))

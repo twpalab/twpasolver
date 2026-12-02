@@ -196,9 +196,23 @@ class ModeSet:
         )
         return np.tensordot(self.matrix, np.stack(f), axes=1)
 
-    def rwa_terms(self, power: int) -> list[tuple[Any, ...]]:
+    def rwa_terms(
+        self, power: int, small_signal: Optional[str] = None
+    ) -> list[tuple[Any, ...]]:
         """
         RWA terms with ``power`` mode factors (2 for 3WM, 3 for 4WM).
+
+        Args:
+            power: Number of mode factors of a term.
+            small_signal: Independent mode treated as a small signal (None: keep
+                every term). The other independent modes are classical pumps.
+                A mode's order in the signal is the absolute coefficient of
+                ``small_signal`` in its frequency (0 for pumps and their
+                harmonics, 1 for signal, idler and conversion terms, ``m`` for
+                sidebands of order ``m``). A term driving a mode of order 0 or 1
+                survives when its factors add up to that same order. Pumps are then not depleted by the signal, the
+                signal-order-1 modes obey linear equations around the pumps, and
+                the modes of order 2 or more (sidebands) are left undriven.
 
         Returns:
             Tuples ``(mode_idx, combination, mode_name, rhs_terms, coefficient)``
@@ -207,7 +221,21 @@ class ModeSet:
             modes are conjugated modes; ``coefficient`` is ``1 / prod(n_r!)`` over
             repeated factors.
         """
-        return _rwa_terms(self.labels, self.relations, power)
+        terms = _rwa_terms(self.labels, self.relations, power)
+        if small_signal is None:
+            return terms
+        if small_signal not in self.independent:
+            raise ValueError(
+                f"Small-signal mode '{small_signal}' must be an independent mode "
+                f"{self.independent}."
+            )
+        order = np.abs(self.matrix[:, self.independent.index(small_signal)])
+        n = len(self.labels)
+        return [
+            t
+            for t in terms
+            if order[t[0]] <= 1 and sum(order[c % n] for c in t[1]) == order[t[0]]
+        ]
 
     def dependents(self, label: str) -> set[str]:
         """Modes whose relations depend, directly or not, on ``label``."""

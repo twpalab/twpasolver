@@ -20,6 +20,28 @@ def test_rwa_terms_match_reference(case):
         assert got == ref
 
 
+def test_small_signal_keeps_lowest_order_terms():
+    def rhs(modes, power):
+        return [(t[2], t[3]) for t in modes.rwa_terms(power, small_signal="s")]
+
+    # 3WM: no pump depletion (p <- s i).
+    assert rhs(ModeSet.basic(), 2) == [("s", ["p", "-i"]), ("i", ["p", "-s"])]
+    # 4WM: pump self-phase, cross-phase on s and i, amplification; no Kerr of s or i.
+    assert rhs(ModeSet.basic(three_wave=False), 3) == [
+        ("p", ["p", "p", "-p"]),
+        ("s", ["p", "p", "-i"]),
+        ("s", ["p", "s", "-p"]),
+        ("i", ["p", "p", "-s"]),
+        ("i", ["p", "i", "-p"]),
+    ]
+    # Sidebands (order 2 in s) add no term.
+    modes = ModeSet.extended_3wm(2, 2, 1, 1)
+    for power in (2, 3):
+        assert rhs(modes, power) == rhs(ModeSet.extended_3wm(2, 2), power)
+    with pytest.raises(ValueError, match="independent"):
+        modes.rwa_terms(2, small_signal="i")
+
+
 def test_frequencies_over_several_independent_tones():
     modes = ModeSet(["p1", "p2", "s", "i"], [["i", "p1+p2-s"]])
     f = modes.frequencies({"p1": 7.0, "p2": 8.0, "s": np.array([5.0, 6.0])})

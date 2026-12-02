@@ -1,6 +1,6 @@
 """One CME problem builder for both gain models and phase matching."""
 
-from typing import Any, Mapping
+from typing import Any, Mapping, Optional
 
 import numpy as np
 
@@ -16,13 +16,15 @@ def build_problem(
     interp: ParameterInterpolator,
     segments: list,
     unit_multiplier: float,
+    small_signal: Optional[str] = None,
 ) -> CMEProblem:
     """
     CME inputs for the mode frequencies set by the independent ``tones``.
 
     ``tones`` maps every independent mode to its frequency in the analysis unit
     (scalars or arrays of one length); mode parameters are interpolated at
-    ``|f|`` from ``interp`` and relations follow from the RWA terms of ``modes``.
+    ``|f|`` from ``interp`` and relations follow from
+    ``modes.rwa_terms(power, small_signal)``.
     """
     f = modes.frequencies(tones)
     freqs = np.ascontiguousarray(f.reshape(len(modes.labels), -1).T)
@@ -45,7 +47,7 @@ def build_problem(
 
     # Relations are segment-independent; only epsilon and xi vary.
     rel3, rel4, unit3, unit4 = prepare_relations_coefficients(
-        modes.rwa_terms(2), modes.rwa_terms(3), 1.0, 1.0
+        modes.rwa_terms(2, small_signal), modes.rwa_terms(3, small_signal), 1.0, 1.0
     )
     return CMEProblem(
         mode_labels=list(modes.labels),
