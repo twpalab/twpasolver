@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `twpasolver.quantum`: linearised quantum input-output model in the Bloch basis (gain, added noise, quantum
+  efficiency, squeezing, entanglement), ported from the pre-0.1.0 code to the new analysis interface. Uniform
+  devices only; it uses the stopband guard (`simulate_stopband_modes=False`), never the edge basis.
+
 ## 0.1.1
 
 - Supported Python versions are 3.10 to 3.13 (`requires-python = ">=3.10,<3.14"`), 0.1.0 also allowed 3.14,
