@@ -9,7 +9,9 @@ cells) reads
 Terms and coefficients come from the classical ``bloch_fb._segment_rows``:
 forward-solve rows give ``sigma = +1``, backward-solve rows (solved in
 ``s = L - x``) give ``sigma = -1`` with ``-c_b`` and ``G -> -G``. With
-small-signal terms every weak row has exactly one weak input. The flux variables
+small-signal terms every weak row has exactly one weak input. The
+flux-conserving part ``K_c`` of the loss generator enters as terms without pump
+factors; its dissipative part becomes the loss blocks of the solver. The flux variables
 ``a = A sqrt(W / 4 hbar omega)`` (lossless ``W``) make the generator ``K``
 Hamiltonian, ``K^dag Sigma + Sigma K = 0`` with ``Sigma = diag(+1, -1, -1, +1)``
 on ``v = (a^+, a^-, a^{+*}, a^{-*})``.
@@ -28,48 +30,47 @@ from twpasolver.quantum.background import Background
 
 @dataclass
 class LinearTerms:
-    """Kept linear terms of one frequency point (current basis)."""
+    """Kept linear terms of one frequency point, over all weak modes (current basis)."""
 
-    active: list[int]  # mode-array indices of the active weak modes
+    seg: np.ndarray  # (T,) segment of the term
     tgt: np.ndarray  # (T,) row in the 2M non-conjugated block (a^+, a^-)
     src: np.ndarray  # (T,) column in the 4M vector (a^+, a^-, a^+*, a^-*)
     coeff: np.ndarray  # (T,) complex
-    phase: np.ndarray  # (T,) residual phase r_q (term ~ e^{j r_q x})
+    phase: np.ndarray  # (T,) residual phase r_q (term ~ e^{j r_q x}, x segment-local)
     slots: np.ndarray  # (T, 3) indices into the pump-field vector (padding -> 1)
-    scale: np.ndarray  # (M,) sqrt(W / omega) of the active modes
+    scale: np.ndarray  # (n_seg, M) sqrt(W / omega) of the weak modes (1 if inactive)
 
 
-def active_weak_modes(bg: Background, i: int, w_tol: float = 1e-6) -> list[int]:
-    """Weak modes that are canonical travelling waves at frequency point ``i``."""
-    W = bg.tables["W"][i, 0]
+def canonical_modes(bg: Background, i: int, w_tol: float = 1e-6) -> np.ndarray:
+    """
+    Weak modes that are canonical travelling waves, per segment: (n_seg, M) bool.
+
+    A mode outside (in a stopband, or switched off by the stopband guard) has no
+    mixing there and crosses the segment as a passive linear wave.
+    """
+    W = bg.tables["W"][i][:, bg.weak]
+    ok = np.isfinite(W) & (W.real > 0) & (np.abs(W.imag) <= w_tol * np.abs(W))
     weights = bg.tables.get("edge_weights")
-    out = []
-    for n in bg.weak:
-        ok = (
-            (weights is None or weights[i, 0, n] > 0)
-            and bg.problem.freqs[i, n] > 0
-            and np.isfinite(W[n])
-            and W[n].real > 0
-            and abs(W[n].imag) <= w_tol * abs(W[n])
-        )
-        if ok:
-            out.append(n)
-    return out
+    if weights is not None:
+        ok &= weights[i][:, bg.weak] > 0
+    return ok
 
 
-def linear_terms(
-    bg: Background, i: int, active: list[int] | None = None
-) -> LinearTerms:
-    """Collect the kept linear terms of frequency point ``i``."""
-    if active is None:
-        active = active_weak_modes(bg, i)
+def linear_terms(bg: Background, i: int, on: np.ndarray | None = None) -> LinearTerms:
+    """
+    Collect the kept linear terms of frequency point ``i``, segment by segment.
+
+    ``on`` (n_seg, M): weak modes taking part in each segment (default
+    :func:`canonical_modes`).
+    """
+    if on is None:
+        on = canonical_modes(bg, i)
     pr, t = bg.problem, bg.tables
-    n_modes, M, Np = pr.n_modes, len(active), len(bg.pump)
-    wpos = {n: j for j, n in enumerate(active)}
+    n_modes, M, Np = pr.n_modes, len(bg.weak), len(bg.pump)
     ppos = {p: j for j, p in enumerate(bg.pump)}
+    pad = [4 * Np] * 3
     kappas = np.ascontiguousarray(pr.gammas[i].imag.T)  # (n_seg, n_modes): -k
-    k = -kappas[0]
-    r3, r4, _, _, g3, g4, c3f, c3b, c4f, c4b = _segment_rows(
+    r3, r4, off3, off4, g3, g4, c3f, c3b, c4f, c4b = _segment_rows(
         kappas,
         pr.relations_3wm,
         pr.relations_4wm,
@@ -87,108 +88,76 @@ def linear_terms(
         t["m_max"][i],
     )
 
-    tgt, src, coeff, phase, slots = [], [], [], [], []
-    for rows, gs, cfs, cbs in ((r3, g3, c3f, c3b), (r4, g4, c4f, c4b)):
-        n_in = rows.shape[1] - 3
-        for row, G, c_f, c_b in zip(rows, gs, cfs, cbs):
-            n = int(row[0])
-            if n not in wpos:
-                continue  # pump row (background) or inactive weak target
-            for sigma, c in ((1, c_f), (-1, -c_b)):
-                if c == 0:
-                    continue
-                # Field blocks: own, conj own, counter, conj counter.
-                Phi, col, sl = sigma * k[n], -1, []
-                for idx in row[1 : 1 + n_in]:
-                    block, m = divmod(int(idx), n_modes)
-                    tau, cj = (sigma if block < 2 else -sigma), block % 2
-                    Phi -= (-1 if cj else 1) * tau * k[m]
-                    off = (0 if tau > 0 else 1) + 2 * cj
-                    if m in ppos:
-                        sl.append(ppos[m] + off * Np)
-                    elif m in wpos:
-                        col = wpos[m] + off * M
-                if col < 0:
-                    continue  # inactive weak input: its processes are dropped
-                tgt.append(wpos[n] + (0 if sigma > 0 else M))
-                src.append(col)
-                coeff.append(c)
-                phase.append(Phi + sigma * G)
-                slots.append(sl + [4 * Np] * (3 - len(sl)))
-    W = t["W"][i, 0, active].real
+    seg, tgt, src, coeff, phase, slots = [], [], [], [], [], []
+    for s in range(len(kappas)):
+        k = -kappas[s]
+        wpos = {n: j for j, n in enumerate(bg.weak) if on[s, j]}
+        for rows, gs, cfs, cbs, off in (
+            (r3, g3, c3f, c3b, off3),
+            (r4, g4, c4f, c4b, off4),
+        ):
+            n_in = rows.shape[1] - 3
+            for q in range(off[s], off[s + 1]):
+                n = int(rows[q, 0])
+                if n not in wpos:
+                    continue  # pump row (background) or weak target not taking part
+                for sigma, c in ((1, cfs[q]), (-1, -cbs[q])):
+                    if c == 0:
+                        continue
+                    # Field blocks: own, conj own, counter, conj counter.
+                    Phi, col, sl = sigma * k[n], -1, []
+                    for idx in rows[q, 1 : 1 + n_in]:
+                        block, m = divmod(int(idx), n_modes)
+                        tau, cj = (sigma if block < 2 else -sigma), block % 2
+                        Phi -= (-1 if cj else 1) * tau * k[m]
+                        off_ = (0 if tau > 0 else 1) + 2 * cj
+                        if m in ppos:
+                            sl.append(ppos[m] + off_ * Np)
+                        elif m in wpos:
+                            col = wpos[m] + off_ * M
+                    if col < 0:
+                        continue  # weak input not taking part: process dropped
+                    seg.append(s)
+                    tgt.append(wpos[n] + (0 if sigma > 0 else M))
+                    src.append(col)
+                    coeff.append(c)
+                    phase.append(Phi + sigma * gs[q])
+                    slots.append(sl + pad[len(sl) :])
+        # Flux-conserving part of the loss generator: no pump factor.
+        for j in wpos.values():
+            Kc, r = t["K_c"][i, s, j], t["r_loss"][i, s, j]
+            for a in (0, 1):
+                for b in (0, 1):
+                    if Kc[a, b] != 0:
+                        seg.append(s)
+                        tgt.append(j + a * M)
+                        src.append(j + b * M)
+                        coeff.append(Kc[a, b])
+                        phase.append((b - a) * r)
+                        slots.append(pad)
+    W = np.abs(t["W"][i][:, bg.weak])
+    scale = np.where(on, np.sqrt(W / (2 * np.pi * pr.freqs_hz[i, bg.weak])), 1.0)
     return LinearTerms(
-        active=list(active),
+        seg=np.asarray(seg, dtype=np.int64),
         tgt=np.asarray(tgt, dtype=np.int64),
         src=np.asarray(src, dtype=np.int64),
         coeff=np.asarray(coeff, dtype=np.complex128),
         phase=np.asarray(phase, dtype=np.float64),
         slots=np.asarray(slots, dtype=np.int64).reshape(-1, 3),
-        scale=np.sqrt(W / (2 * np.pi * pr.freqs_hz[i, active])),
+        scale=scale,
     )
 
 
 def pump_field(bg: Background, x: np.ndarray) -> np.ndarray:
     """Pump field vector ``[A^+, A^-, A^+*, A^-*, 1]`` at positions ``x``: (n_x, 4Np+1)."""
-    P = bg.pump
+    x = np.atleast_1d(x)
+    b, P = bg.problem.seg_bounds, bg.pump
     data = np.concatenate([bg.pump_fwd[P], bg.pump_bwd[P]], axis=0)
-    A = CubicSpline(bg.x, data, axis=1)(np.atleast_1d(x)).T  # (n_x, 2Np)
-    return np.concatenate([A, np.conj(A), np.ones((len(A), 1))], axis=1)
-
-
-def generator(terms: LinearTerms, pf: np.ndarray, x: np.ndarray) -> np.ndarray:
-    """
-    Flux-basis generator ``K(x)`` on ``v = (a^+, a^-, a^{+*}, a^{-*})``.
-
-    Parameters
-    ----------
-    terms : LinearTerms
-    pf : (n_x, 4Np+1) pump-field vectors at ``x``
-    x : (n_x,) positions
-
-    Returns
-    -------
-    (n_x, 4M, 4M) complex
-    """
-    M = len(terms.active)
-    nx = len(x)
-    top: np.ndarray = np.zeros((nx, 2 * M * 4 * M), dtype=np.complex128)
-    if len(terms.coeff):
-        vals = (
-            terms.coeff[None, :]
-            * np.exp(1j * np.outer(x, terms.phase))
-            * pf[:, terms.slots[:, 0]]
-            * pf[:, terms.slots[:, 1]]
-            * pf[:, terms.slots[:, 2]]
-        )
-        flat = terms.tgt * (4 * M) + terms.src
-        scatter = np.zeros((len(flat), 8 * M * M))
-        scatter[np.arange(len(flat)), flat] = 1.0
-        top = vals @ scatter
-    top = top.reshape(nx, 2 * M, 4 * M)
-    s = terms.scale
-    s_row = np.r_[s, s]
-    s_col = np.r_[s, s, s, s]
-    top = top * s_row[None, :, None] / s_col[None, None, :]
-    K1 = top[:, :, : 2 * M]
-    K2 = top[:, :, 2 * M :]
-    return np.concatenate(
-        [
-            np.concatenate([K1, K2], axis=2),
-            np.concatenate([K2.conj(), K1.conj()], axis=2),
-        ],
-        axis=1,
-    )
-
-
-def sigma_metric(M: int) -> np.ndarray:
-    """``Sigma = diag(+1, -1, -1, +1)`` (blocks of M) on ``(a^+, a^-, a^{+*}, a^{-*})``."""
-    return np.diag(np.r_[np.ones(M), -np.ones(M), -np.ones(M), np.ones(M)])
-
-
-def hamiltonian_defect(K: np.ndarray) -> float:
-    """``max ||K^dag Sigma + Sigma K|| / max ||K||`` over the stack (0 if K = 0)."""
-    M = K.shape[-1] // 4
-    S = sigma_metric(M)
-    R = np.swapaxes(K.conj(), -1, -2) @ S + S @ K
-    scale = np.abs(K).max()
-    return float(np.abs(R).max() / scale) if scale > 0 else 0.0
+    seg = np.clip(np.searchsorted(b, x, side="right") - 1, 0, len(b) - 2)
+    # Envelopes are segment-local: interpolate each segment on its own points.
+    on_junction = np.isin(bg.x, b[1:-1])
+    A = np.empty((len(x), data.shape[0]), dtype=np.complex128)
+    for s in np.unique(seg):
+        on = (bg.x >= b[s]) & (bg.x <= b[s + 1]) & ~on_junction
+        A[seg == s] = CubicSpline(bg.x[on], data[:, on], axis=1)(x[seg == s]).T
+    return np.concatenate([A, np.conj(A), np.ones((len(x), 1))], axis=1)

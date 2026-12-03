@@ -20,6 +20,7 @@ from twpasolver.analysis import GainModel, TWPAnalysis
 from twpasolver.cmes.solver_config import BlochSolverConfig
 from twpasolver.logger import log
 from twpasolver.models.twoportarrays import TWPA
+from twpasolver.quantum import quantum_response
 
 # Same cell physics as tests/conftest.py's `twpa` fixture, an arbitrary but
 # known-working device, just used here to exercise every solve path.
@@ -95,6 +96,14 @@ def warmup(verbose: bool = True) -> None:
                 )
             if verbose:
                 print(f"ready ({time.perf_counter() - t0:.1f} s)")
+        if verbose:
+            print("twpasolver warmup: quantum model kernel...", end=" ", flush=True)
+        t0 = time.perf_counter()
+        quantum_response(
+            analysis, _SIGNAL_FREQS, _PUMP, bloch_config=BlochSolverConfig(passes=1)
+        )
+        if verbose:
+            print(f"ready ({time.perf_counter() - t0:.1f} s)")
     finally:
         log.setLevel(level)
     if verbose:

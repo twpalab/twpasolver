@@ -12,10 +12,16 @@ for a fixed pump and a sweep of signal frequencies:
 * the CME problem with the mixing terms of lowest order in the signal
   (``ModeSet.rwa_terms(power, small_signal=signal_mode)``): rows driving a pump
   have pump factors only, rows driving a weak mode have exactly one weak factor;
-* Bloch tables of the **lossless** supercell (``delta`` set to zero in every
-  cell): real ``W`` in every passband, ``phi^- = (phi^+)^*``, so that the flux
-  variables ``a = A sqrt(W / 4 hbar omega)`` are canonical; wavenumbers and
-  attenuation are those of the lossy device;
+* Bloch tables of the **lossless** supercell of every segment (``delta`` set
+  to zero in every cell): real ``W`` in every passband, ``phi^- = (phi^+)^*``,
+  so that the flux variables ``a = A sqrt(W / 4 hbar omega)`` are canonical;
+  wavenumbers are those of the lossy device;
+* the loss of every weak mode: the 2x2 generator of ``(A^+, A^-)`` over one
+  lossy supercell in that lossless basis, split with ``Sigma = diag(1, -1)``
+  into a flux-conserving part ``K_c`` (phase corrections, conservative
+  backscatter) and a dissipative part ``K_d``. Backscatter between the two
+  directions oscillates as ``e^{j r x}``, ``r = 2 k - G_m``; it is kept only
+  when quasi-phase-matched, with the cutoff of the mixing terms;
 * the stopband guard weights and per-mode harmonic limits of the classical
   solver (``simulate_stopband_modes=False``: the quantum model needs canonical
   travelling waves, so the fixed edge basis is not used);
@@ -24,8 +30,9 @@ for a fixed pump and a sweep of signal frequencies:
   harmonics and depletion included), once per sweep on the first frequency
   point, since the pump does not depend on the signal frequency.
 
-Pump envelopes are the Bloch amplitudes ``A^+(x)``, ``A^-(x)`` (boundary
-currents with the propagation phase factored out, loss kept in the envelope).
+Envelopes are segment-local Bloch amplitudes: the forward current of a mode in
+segment ``s`` is ``A^+(x) e^{-j k_s (x - x_s)}`` (backward ``A^- e^{+j k_s (x -
+x_s)}``), ``x_s`` the start of the segment; loss is kept in the envelope.
 """
 
 from __future__ import annotations
@@ -36,7 +43,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from twpasolver.analysis.gain import solve_bloch
-from twpasolver.cmes.bloch import lossless_copy
+from twpasolver.cmes.bloch import edge_basis_tables, lossless_copy
 from twpasolver.cmes.prep import CMEProblem, fb_stopbands, prepare_bloch_segmented
 from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.logger import log
@@ -48,9 +55,9 @@ class Background:
     """Classical data shared by all quantum layers."""
 
     problem: CMEProblem  # small-signal relations, lossless segments
-    tables: dict[
-        str, Any
-    ]  # prepare_bloch_segmented + fb_stopbands, (n_freq, n_seg, ...)
+    # prepare_bloch_segmented + fb_stopbands, (n_freq, n_seg, ...); loss
+    # generators K_c, K_d (n_freq, n_seg, n_weak, 2, 2) and r_loss
+    tables: dict[str, Any]
     weak: list[int]  # mode indices of the order-1 modes; weak[0] is the signal
     pump: list[int]  # mode indices of the order-0 (classical) modes
     x: np.ndarray  # (n_x,) grid of the pump envelopes, unit cells
@@ -79,8 +86,8 @@ def build_background(
     Parameters
     ----------
     analysis : TWPAnalysis
-        Uniform (non-segmented) device; cells must carry their loss as
-        ``delta``. Its ``ports`` set the external lines and connectors.
+        Uniform or segmented device; cells must carry their loss as ``delta``.
+        Its ``ports`` set the external lines and connectors.
     signal_freqs : array
         Signal frequencies, in the analysis unit.
     pump : float
@@ -110,10 +117,9 @@ def build_background(
     pr = analysis.problem(
         ms, {**(tones or {}), pump_mode: pump, signal_mode: signal_freqs}, signal_mode
     )
-    if len(pr.segments) > 1:
-        raise NotImplementedError("Quantum Bloch model: uniform devices only.")
+    lossy = pr.segments
     # Lossless tables define the canonical basis; gammas keep the device loss.
-    pr = replace(pr, segments=[lossless_copy(s) for s in pr.segments])
+    pr = replace(pr, segments=[lossless_copy(s) for s in lossy])
     labels, n_freq, n_modes = pr.mode_labels, pr.n_freq, pr.n_modes
 
     order = np.abs(ms.matrix[:, ms.independent.index(signal_mode)])
@@ -142,10 +148,21 @@ def build_background(
     tables["m_max"] = np.array(
         np.broadcast_to(sb["m_max"], (n_freq, n_seg, n_modes)), dtype=np.int64
     )
+    tables.update(_loss_generators(lossy, pr, tables, weak, cfg.kappa_cutoff))
 
     # The pump-only problem does not depend on the signal frequency: solve row 0.
-    L = float(pr.seg_bounds[-1])
-    x = np.linspace(0, L, max(int(round(L / (thin or tables["n_cells"][0]))), 8) + 1)
+    # Grid of every segment with its ends, so that segment-local envelopes can be
+    # interpolated without crossing a junction.
+    bounds = pr.seg_bounds
+    spacing = thin or float(tables["n_cells"].max())
+    x = np.unique(
+        np.concatenate(
+            [
+                np.linspace(a, b, max(int(round((b - a) / spacing)), 4) + 1)
+                for a, b in zip(bounds[:-1], bounds[1:])
+            ]
+        )
+    )
     row0 = replace(
         pr,
         freqs=pr.freqs[:1],
@@ -169,8 +186,10 @@ def build_background(
     )
     if not r.converged.all():
         log.warning("Quantum background: the pump solve did not converge.")
-    # Bloch amplitudes: the kernel currents carry e^{-jkx} forward, e^{+jkx} backward.
-    ph = np.exp(-1j * pr.gammas[0, :, 0].imag[:, None] * x[None, :])
+    # Bloch amplitudes: the kernel currents carry e^{-jkx} forward, e^{+jkx}
+    # backward, with segment-local phases.
+    seg = np.clip(np.searchsorted(bounds, x, side="right") - 1, 0, n_seg - 1)
+    ph = np.exp(-1j * pr.gammas[0][:, seg].imag * (x - bounds[seg])[None, :])
     return Background(
         problem=pr,
         tables=tables,
@@ -181,3 +200,39 @@ def build_background(
         pump_bwd=r.I_bwd[0] / ph,
         config=cfg,
     )
+
+
+def _loss_generators(lossy, pr, tables, weak, cutoff):
+    """
+    Loss of the weak modes in the lossless Bloch basis of every segment.
+
+    ``edge_basis_tables`` anchored at the mode frequency gives the per-cell
+    generator of the lossy supercell on the lossless pair, relative to the
+    carrier ``e^{-+j kappa_e x}``, ``kappa_e = m pi / d`` the nearest zone point;
+    it is moved to the kernel carrier ``e^{-+j k x}``, which leaves the
+    backscatter with the residual ``r = 2 (k - kappa_e)``.
+    """
+    n_freq, n_seg, M = pr.n_freq, len(lossy), len(weak)
+    K = np.zeros((n_freq, n_seg, M, 2, 2), dtype=np.complex128)
+    r = np.zeros((n_freq, n_seg, M))
+    f = pr.freqs_hz[:, weak].ravel()
+    for s, seg in enumerate(lossy):
+        d = int(tables["n_cells"][s])
+        k = -pr.gammas[:, weak, s].imag
+        m = np.round(k * d / np.pi).astype(np.int64)
+        with np.errstate(all="ignore"):
+            Ks = edge_basis_tables(seg, pr.segments[s], f, f, m.ravel())["K"]
+        Ks = np.nan_to_num(Ks.reshape(n_freq, M, 2, 2))
+        dk = k - m * np.pi / d
+        Ks[..., 0, 0] += 1j * dk
+        Ks[..., 1, 1] -= 1j * dk
+        k_edge = np.pi / d
+        qpm = np.abs(2 * dk) < np.minimum(
+            cutoff * np.minimum(np.abs(k), k_edge), k_edge
+        )
+        Ks[..., 0, 1] *= qpm
+        Ks[..., 1, 0] *= qpm
+        K[:, s], r[:, s] = Ks, 2 * dk
+    sig = np.array([1.0, -1.0])
+    Kh = sig[:, None] * np.conj(np.swapaxes(K, -1, -2)) * sig[None, :]
+    return {"K_c": (K - Kh) / 2, "K_d": (K + Kh) / 2, "r_loss": r}

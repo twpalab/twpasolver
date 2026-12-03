@@ -12,6 +12,7 @@ The tutorials build up from circuit models to the gain of complete devices:
 4. **Generalized coupled mode equations**: mode sets, the ``bloch`` model, reflections and connectors.
 5. **Other TWPAs**: a resonantly phase-matched 4WM line with a custom cell, and a Floquet-mode TWPA built from
    segments.
+6. **Quantum noise and squeezing**: added noise, quantum efficiency and two-mode squeezing with ``quantum_response``.
 
 The notebooks are in the `docs/source/notebooks <https://github.com/twpalab/twpasolver/tree/main/docs/source/notebooks>`_
 directory of the repository.
@@ -24,3 +25,4 @@ directory of the repository.
    notebooks/03_analysis
    notebooks/04_generalized_cmes
    notebooks/05_other_twpas
+   notebooks/06_quantum
