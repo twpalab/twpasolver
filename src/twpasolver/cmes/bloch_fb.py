@@ -15,12 +15,12 @@ Physics summary (package convention exp(+j omega t), forward ~ exp(-gamma x))
   are currents referenced to +x, so the total current through a nonlinear
   inductor is ``A+ phi+ e^{-gamma x} + A- phi- e^{+gamma x}``.
 * Projecting the nonlinear series source with the reciprocity invariant
-  ``W_n = <psi+_n, psi-_n> = Zb+_n + Zb-_n`` gives
-  ``dA+_n/dx = -(j omega_n / W_n) <L Pi_n phi-_n> e^{+gamma x}`` and
-  ``dA-_n/dx = +(j omega_n / W_n) <L Pi_n phi+_n> e^{-gamma x}``.
+  ``<psi+_n, psi-_n> = Zb+_n + Zb-_n = 2 W_n`` gives
+  ``dA+_n/dx = -(j omega_n / 2 W_n) <L Pi_n phi-_n> e^{+gamma x}`` and
+  ``dA-_n/dx = +(j omega_n / 2 W_n) <L Pi_n phi+_n> e^{-gamma x}``.
   The backward solve runs in the mirrored coordinate s = L - x, which flips
   the sign of the second equation: both solves use the prefactor
-  ``-2j omega_n / W_n`` (times the RWA multiplicity/4 and epsilon or xi),
+  ``-j omega_n / W_n`` (times the RWA multiplicity/4 and epsilon or xi),
   and differ only in the partner profile (phi- for the forward target, phi+
   for the backward one) and in which profile each input carries
   (own direction vs counter direction). Reciprocal vectors ``2 pi m / d_s``,
@@ -51,8 +51,8 @@ Every junction lies on a supercell boundary of both neighbours. Continuity of
 (V, I) and the projection with the reciprocity invariant give, for the junction
 between a left segment L and a right segment R::
 
-    A+_R = t  A+_L + rho_R A-_R,      t   = W_L / (Zb+_R + Zb-_L),
-    A-_L = t' A-_R + rho_L A+_L,      t'  = W_R / (Zb+_R + Zb-_L),
+    A+_R = t  A+_L + rho_R A-_R,      t   = 2 W_L / (Zb+_R + Zb-_L),
+    A-_L = t' A-_R + rho_L A+_L,      t'  = 2 W_R / (Zb+_R + Zb-_L),
                                       rho_R = (Zb-_R - Zb-_L) / (Zb+_R + Zb-_L),
                                       rho_L = (Zb+_L - Zb+_R) / (Zb+_R + Zb-_L).
 
@@ -1371,7 +1371,7 @@ def bloch_fb_segmented_cmes_solve(
     base_3wm, base_4wm : (n_seg, n_rel)
         RWA multiplicity/4 times the segment's epsilon / xi.
     prefac : (n_freq, n_seg, n_modes)
-        ``-2j omega / W`` of every segment.
+        ``-j omega / W`` of every segment.
     phi_plus, phi_minus : (n_freq, n_seg, n_modes, n_nl)
         Intracell current profiles (padded with zeros to the largest ``n_nl``).
     L_nl, positions : (n_seg, n_nl)

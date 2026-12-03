@@ -501,7 +501,7 @@ def apply_edge_basis_segmented(
             a = gammas_k[i, n, s].real
             edge_K[i, s, n] = np.array([[a, 0.0], [0.0, -a]], dtype=np.complex128)
     omegas = 2 * np.pi * freqs_hz
-    bloch["prefac"] = -2j * omegas[:, None, :] / bloch["W"]
+    bloch["prefac"] = -1j * omegas[:, None, :] / bloch["W"]
     seg_len = np.diff(bloch["seg_bounds"])
     bragg = np.abs(edge_K[..., 0, 1]) * seg_len[None, :, None]
     bloch.update(
@@ -616,6 +616,6 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
         "gamma_mismatch": g_mis,
         "base_3wm": np.stack([unit_3wm * seg.epsilon for seg in segments]),
         "base_4wm": np.stack([unit_4wm * seg.xi for seg in segments]),
-        "prefac": -2j * omegas[:, None, :] / W,
+        "prefac": -1j * omegas[:, None, :] / W,
         "freqs_hz": freqs_hz,
     }

@@ -7,19 +7,21 @@ nonlinear coupling of mode ``n`` is scaled by its propagation constant
 (``-gamma_n`` in the kernel). In the Bloch basis the amplitudes are the
 boundary currents of the forward Bloch modes, and the coupling becomes
 
-    dA_n/dx  ∋  -(2j omega_n / W_n) * c_q * <L_j phi^-_{n,j} prod_r phi_{p_r,j}>,
+    dA_n/dx  ∋  -(j omega_n / W_n) * c_q * <L_j phi^-_{n,j} prod_r phi_{p_r,j}>,
 
 where
 
-* ``W_n = Zb^+_n + Zb^-_n`` is the reciprocity invariant <psi^+, psi^->
-  (the mode power normalization, ``2 Re Zb`` for a lossless line),
+* ``W_n = (Zb^+_n + Zb^-_n) / 2 = sinh(gamma d) / C`` is half the reciprocity
+  invariant <psi^+, psi^-> (the mode power normalization: a forward wave of
+  boundary current ``A`` carries ``W |A|^2 / 2`` in a lossless passband;
+  ``W = Zb`` for a symmetric supercell),
 * ``phi^±_{n,j}`` is the periodic part of the current of the forward/backward
   Bloch mode through the series nonlinear inductor ``j`` of the supercell,
   normalized to unit current at the supercell boundary,
 * ``<...>`` is the sum over the nonlinear inductors divided by the number of
   unit cells per supercell (``x`` is measured in unit cells).
 
-For a homogeneous lumped ladder ``phi = 1`` and ``-2j omega L / W`` equals
+For a homogeneous lumped ladder ``phi = 1`` and ``-j omega L / W`` equals
 ``-gamma * tanh(gamma/2) / (gamma/2)``, which tends to the standard ``-gamma``
 far below the ladder cutoff.
 
@@ -249,7 +251,7 @@ def bloch_mode_tables(
     Returns
     -------
     dict
-        * ``Zb_plus``, ``Zb_minus``, ``W``: (F,) complex.
+        * ``Zb_plus``, ``Zb_minus``, ``W = (Zb+ + Zb-) / 2``: (F,) complex.
         * ``phi_plus``, ``phi_minus``: (F, n_nl) complex, periodic profiles of the
           forward/backward mode current through each nonlinear inductor.
         * ``L_nl``: (n_nl,) nonlinear inductances.
@@ -283,7 +285,7 @@ def bloch_mode_tables(
 
     Zb_plus = _eigvec_ratio(T, lam_f)  # psi+ = ( Zb+, 1)
     Zb_minus = -_eigvec_ratio(T, lam_b)  # psi- = (-Zb-, 1)
-    W = Zb_plus + Zb_minus
+    W = (Zb_plus + Zb_minus) / 2
 
     g0 = np.log(lam_f) / n_cells
     shift = np.round((gamma_ref.imag - g0.imag) * n_cells / (2 * np.pi))
@@ -647,7 +649,7 @@ def edge_basis_tables(
     dict
         * ``Zb_plus``, ``Zb_minus``: (F,) lossless Bloch impedances at ``f_ref``
           (the fixed boundary vectors ``(Zb+, 1)``, ``(-Zb-, 1)``).
-        * ``W``: (F,) real, ``Zb+ + Zb-`` (positive).
+        * ``W``: (F,) real, ``(Zb+ + Zb-) / 2`` (positive).
         * ``phi_plus``, ``phi_minus``: (F, n_nl) periodic profiles of the fixed
           vectors propagated through the **lossy** cells at ``f``, with the
           edge phase ``exp(+-j kappa_e pos)``.
@@ -672,7 +674,7 @@ def edge_basis_tables(
     fwd1 = (r1 - r2).real > 0
     Zb_plus = np.where(fwd1, r1, r2)
     Zb_minus = -np.where(fwd1, r2, r1)
-    W = (Zb_plus + Zb_minus).real
+    W = ((Zb_plus + Zb_minus) / 2).real
 
     U = np.zeros((n_f, 2, 2), dtype=np.complex128)
     U[:, 0, 0], U[:, 0, 1] = Zb_plus, -Zb_minus

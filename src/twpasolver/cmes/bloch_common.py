@@ -211,7 +211,7 @@ def _bloch_row_coeffs(
     base_coeffs : (n_rel,) complex
         RWA multiplicity/4 times epsilon (3WM) or xi (4WM).
     prefac : (n_modes,) complex
-        ``-2j omega_n / W_n``.
+        ``-j omega_n / W_n``.
     phi_plus, phi_minus : (n_modes, n_nl) complex
         Periodic current profiles through the nonlinear inductors.
     L_nl : (n_nl,) float

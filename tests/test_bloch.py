@@ -67,7 +67,7 @@ def test_uniform_ladder_limit(n_cells, centered):
     assert np.allclose(np.abs(tab["phi_plus"]), 1, atol=1e-9)
     assert np.all(tab["eig_residual"] < 1e-9)
     eta = (tab["L_nl"] / L * tab["phi_minus"] * tab["phi_plus"]).sum(-1) / n_cells
-    ratio = 2j * 2 * np.pi * freqs * L / tab["W"] * eta / gamma
+    ratio = 1j * 2 * np.pi * freqs * L / tab["W"] * eta / gamma
     assert np.allclose(ratio, np.tanh(gamma / 2) / (gamma / 2), rtol=1e-9)
 
 
