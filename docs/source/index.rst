@@ -23,6 +23,7 @@ If you use ``twpasolver`` in published work, please cite it through its DOI,
    installation
    tutorials
    physics
+   quantum_theory
    implementing_models
 
 .. toctree::

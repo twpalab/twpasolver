@@ -12,7 +12,7 @@ forward-solve rows give ``sigma = +1``, backward-solve rows (solved in
 small-signal terms every weak row has exactly one weak input. The
 flux-conserving part ``K_c`` of the loss generator enters as terms without pump
 factors; its dissipative part becomes the loss blocks of the solver. The flux variables
-``a = A sqrt(W / 4 hbar omega)`` (lossless ``W``) make the generator ``K``
+``a = A sqrt(W / 2 hbar omega)`` (lossless ``W``) make the generator ``K``
 Hamiltonian, ``K^dag Sigma + Sigma K = 0`` with ``Sigma = diag(+1, -1, -1, +1)``
 on ``v = (a^+, a^-, a^{+*}, a^{-*})``.
 """
@@ -67,83 +67,92 @@ def linear_terms(bg: Background, i: int, on: np.ndarray | None = None) -> Linear
         on = canonical_modes(bg, i)
     pr, t = bg.problem, bg.tables
     n_modes, M, Np = pr.n_modes, len(bg.weak), len(bg.pump)
-    ppos = {p: j for j, p in enumerate(bg.pump)}
-    pad = [4 * Np] * 3
-    kappas = np.ascontiguousarray(pr.gammas[i].imag.T)  # (n_seg, n_modes): -k
+    pad = 4 * Np  # pump-field entry equal to 1
+    kappas = np.ascontiguousarray(t["gammas"][i].imag.T)  # (n_seg, n_modes): -k
+    # Rows driving a pump belong to the background: skip their coefficients.
+    w3 = np.isin(pr.relations_3wm[:, 0], bg.weak)
+    w4 = np.isin(pr.relations_4wm[:, 0], bg.weak)
     r3, r4, off3, off4, g3, g4, c3f, c3b, c4f, c4b = _segment_rows(
         kappas,
-        pr.relations_3wm,
-        pr.relations_4wm,
-        t["base_3wm"],
-        t["base_4wm"],
+        np.ascontiguousarray(pr.relations_3wm[w3]),
+        np.ascontiguousarray(pr.relations_4wm[w4]),
+        np.ascontiguousarray(t["base_3wm"][:, w3]),
+        np.ascontiguousarray(t["base_4wm"][:, w4]),
         t["prefac"][i],
         t["phi_plus"][i],
         t["phi_minus"][i],
         t["L_nl"],
         t["positions"],
         t["n_cells"],
-        t["pw3"][i],
-        t["pw4"][i],
+        np.ascontiguousarray(t["pw3"][i][:, w3]),
+        np.ascontiguousarray(t["pw4"][i][:, w4]),
         bg.config.kappa_cutoff,
         t["m_max"][i],
     )
 
-    seg, tgt, src, coeff, phase, slots = [], [], [], [], [], []
-    for s in range(len(kappas)):
-        k = -kappas[s]
-        wpos = {n: j for j, n in enumerate(bg.weak) if on[s, j]}
-        for rows, gs, cfs, cbs, off in (
-            (r3, g3, c3f, c3b, off3),
-            (r4, g4, c4f, c4b, off4),
-        ):
-            n_in = rows.shape[1] - 3
-            for q in range(off[s], off[s + 1]):
-                n = int(rows[q, 0])
-                if n not in wpos:
-                    continue  # pump row (background) or weak target not taking part
-                for sigma, c in ((1, cfs[q]), (-1, -cbs[q])):
-                    if c == 0:
-                        continue
-                    # Field blocks: own, conj own, counter, conj counter.
-                    Phi, col, sl = sigma * k[n], -1, []
-                    for idx in rows[q, 1 : 1 + n_in]:
-                        block, m = divmod(int(idx), n_modes)
-                        tau, cj = (sigma if block < 2 else -sigma), block % 2
-                        Phi -= (-1 if cj else 1) * tau * k[m]
-                        off_ = (0 if tau > 0 else 1) + 2 * cj
-                        if m in ppos:
-                            sl.append(ppos[m] + off_ * Np)
-                        elif m in wpos:
-                            col = wpos[m] + off_ * M
-                    if col < 0:
-                        continue  # weak input not taking part: process dropped
-                    seg.append(s)
-                    tgt.append(wpos[n] + (0 if sigma > 0 else M))
-                    src.append(col)
-                    coeff.append(c)
-                    phase.append(Phi + sigma * gs[q])
-                    slots.append(sl + pad[len(sl) :])
-        # Flux-conserving part of the loss generator: no pump factor.
-        for j in wpos.values():
-            Kc, r = t["K_c"][i, s, j], t["r_loss"][i, s, j]
-            for a in (0, 1):
-                for b in (0, 1):
-                    if Kc[a, b] != 0:
-                        seg.append(s)
-                        tgt.append(j + a * M)
-                        src.append(j + b * M)
-                        coeff.append(Kc[a, b])
-                        phase.append((b - a) * r)
-                        slots.append(pad)
+    n_seg = len(kappas)
+    # Position of every mode among the weak modes taking part in each segment
+    # (-1 otherwise) and among the pump modes.
+    wpos = np.full((n_seg, n_modes), -1)
+    wpos[:, bg.weak] = np.where(on, np.arange(M), -1)
+    ppos = np.full(n_modes, -1)
+    ppos[bg.pump] = np.arange(Np)
+    parts = []
+    for rows, gs, cfs, cbs, off in ((r3, g3, c3f, c3b, off3), (r4, g4, c4f, c4b, off4)):
+        seg = np.repeat(np.arange(n_seg), np.diff(off))
+        n = rows[:, 0]
+        # Field blocks of the inputs: own, conj own, counter, conj counter.
+        block, m = np.divmod(rows[:, 1:-2], n_modes)
+        cj = block % 2
+        wt, wi = wpos[seg, n], wpos[seg[:, None], m]
+        weak_in = wi >= 0
+        # Weak target and one weak input taking part; pump rows and processes
+        # with a weak mode not taking part are dropped.
+        keep = (wt >= 0) & (weak_in.sum(1) == 1) & ((ppos[m] >= 0) | weak_in).all(1)
+        k = -kappas[seg]
+        kn, km = k[np.arange(len(n)), n], np.take_along_axis(k, m, 1)
+        for sigma, c in ((1, cfs), (-1, -cbs)):
+            tau = np.where(block < 2, sigma, -sigma)
+            offs = (tau < 0) + 2 * cj
+            sel = keep & (c != 0)
+            sl = np.where(weak_in, pad, ppos[m] + offs * Np)
+            sl = np.concatenate([sl, np.full((len(sl), 3 - sl.shape[1]), pad)], 1)
+            parts.append(
+                (
+                    seg[sel],
+                    wt[sel] + (0 if sigma > 0 else M),
+                    np.where(weak_in, wi + offs * M, -1).max(1)[sel],
+                    c[sel],
+                    (sigma * kn - ((1 - 2 * cj) * tau * km).sum(1) + sigma * gs)[sel],
+                    sl[sel],
+                )
+            )
+    # Flux-conserving part of the loss generator: no pump factor.
+    s_on, j_on = np.nonzero(on)
+    Kc, r = t["K_c"][i][s_on, j_on], t["r_loss"][i][s_on, j_on]
+    for a in (0, 1):
+        for b in (0, 1):
+            sel = Kc[:, a, b] != 0
+            parts.append(
+                (
+                    s_on[sel],
+                    j_on[sel] + a * M,
+                    j_on[sel] + b * M,
+                    Kc[sel, a, b],
+                    (b - a) * r[sel],
+                    np.full((sel.sum(), 3), pad),
+                )
+            )
+    seg, tgt, src, coeff, phase, slots = (np.concatenate(x) for x in zip(*parts))
     W = np.abs(t["W"][i][:, bg.weak])
     scale = np.where(on, np.sqrt(W / (2 * np.pi * pr.freqs_hz[i, bg.weak])), 1.0)
     return LinearTerms(
-        seg=np.asarray(seg, dtype=np.int64),
-        tgt=np.asarray(tgt, dtype=np.int64),
-        src=np.asarray(src, dtype=np.int64),
-        coeff=np.asarray(coeff, dtype=np.complex128),
-        phase=np.asarray(phase, dtype=np.float64),
-        slots=np.asarray(slots, dtype=np.int64).reshape(-1, 3),
+        seg=seg.astype(np.int64),
+        tgt=tgt.astype(np.int64),
+        src=src.astype(np.int64),
+        coeff=coeff.astype(np.complex128),
+        phase=phase.astype(np.float64),
+        slots=slots.astype(np.int64),
         scale=scale,
     )
 

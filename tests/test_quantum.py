@@ -1,18 +1,22 @@
 """Tests for the linearised quantum model in the Bloch basis."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 from test_bloch import CELL_L, CELL_U, HOLOTYPE, _connector, _mismatched_analysis
 
 from twpasolver.analysis import Ports, TWPAnalysis
+from twpasolver.cmes.bloch import lossless_copy
 from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.models import TWPA
 from twpasolver.modes_rwa import ModeSet
 from twpasolver.quantum import build_background, quantum_response
 from twpasolver.quantum.kernels import _generator
 from twpasolver.quantum.linearize import linear_terms, pump_field
-from twpasolver.quantum.observables import HBAR, KB
+from twpasolver.quantum.observables import HBAR, KB, observables
 
+DATA = Path(__file__).resolve().parent / "data"
 SIGNALS = np.array([2.0, 5.0])
 PUMP = 14.3
 # 3WM with the signal sidebands s2 = 2s and i2 = p - 2s (order 2 in s).
@@ -195,3 +199,107 @@ def test_pumped_matches_classical_with_more_modes():
     )
     assert np.all(q["commutator_defect"] < 1e-11)
     assert np.all(q["added_noise"] >= q["caves_bound"])
+
+
+@pytest.mark.parametrize(
+    "tag, Ip0", [("2e-4", 7.606466312708946e-05), ("8e-4", 1.6683931507116253e-04)]
+)
+def test_matches_harmonic_balance(tag, Ip0):
+    """Gain, added noise and EPR variance against linearized HB of the same circuit."""
+    f, g_hb, n_hb, epr_hb = np.loadtxt(DATA / f"hb_quantum_d{tag}.csv", delimiter=",").T
+    delta = float(tag)
+    twpa = TWPA.from_file(str(DATA / "imskit_v3_canonical.json"))
+    assert all(c.delta == 2e-4 for c in twpa.cells)
+    for cell in twpa.cells:
+        cell.delta = delta
+    q = quantum_response(
+        TWPAnalysis(twpa=twpa, freqs=(0.05, 50, 0.01)),
+        f,
+        14.3,
+        modes=ModeSet.extended_3wm(2, 2),
+        inputs_fwd={"p": Ip0},
+    )
+    # Weak modes near stopbands (pi, ps, p2s, p2i) are on the fixed edge basis.
+    assert q["background"].tables["edge_flag"].any()
+    dG = np.abs(q["gain_db"] - g_hb)
+    assert np.median(dG) < 0.07 and dG.max() < 0.1
+    assert np.abs(q["added_noise"] - n_hb).max() < 0.004
+    assert np.abs(q["epr_variance_db"] - epr_hb).max() < 0.08
+
+
+@pytest.mark.parametrize("G, eta_s, eta_i", [(100.0, 1.0, 1.0), (100.0, 0.9, 0.7)])
+def test_observables_of_a_lossy_two_mode_squeezer(G, eta_s, eta_i):
+    """Closed form: two-mode squeezer of gain G, then loss eta_s, eta_i, vacuum inputs."""
+    r = np.arccosh(np.sqrt(G))
+    mu, nu = np.cosh(r), np.sinh(r)
+    # Right port out <- left port in on (a_s, a_i, a_s^dag, a_i^dag); backward waves pass.
+    T = np.array([[mu, 0, 0, nu], [0, mu, nu, 0], [0, nu, mu, 0], [nu, 0, 0, mu]])
+    t = np.sqrt([eta_s, eta_i, eta_s, eta_i])
+    S = np.zeros((8, 8), dtype=complex)
+    S[:4, 4:] = np.eye(4)
+    S[4:, :4] = t[:, None] * T
+    loss = 1 - t**2
+    C = np.diag(np.r_[np.zeros(4), loss / 2]).astype(complex)
+    D = np.diag(np.r_[np.zeros(4), loss * [1, 1, -1, -1]]).astype(complex)
+    obs = observables(S, D, C, ["s", "i"], np.zeros(2), signal=0, idler=1)
+
+    a = (eta_s * np.cosh(2 * r) + 1 - eta_s) / 2
+    b = (eta_i * np.cosh(2 * r) + 1 - eta_i) / 2
+    c = np.sqrt(eta_s * eta_i) * np.sinh(2 * r) / 2
+    np.testing.assert_allclose(obs["gain_db"], 10 * np.log10(eta_s * G))
+    np.testing.assert_allclose(
+        obs["added_noise"], (eta_s * (G - 1) / 2 + (1 - eta_s) / 2) / (eta_s * G)
+    )
+    np.testing.assert_allclose(obs["epr_variance_db"], 10 * np.log10(a + b - 2 * c))
+    assert obs["commutator_defect"] < 1e-12
+
+
+def test_edge_basis_weak_modes_match_classical():
+    """Lossless: weak modes on the edge basis give the classical edge-basis gain."""
+    twpa = lossless_copy(TWPA.from_file(str(DATA / "imskit_v3_holotype.json")))
+    analysis = TWPAnalysis(twpa=twpa, freqs=(0.2, 80, 2e-3))
+    modes = ModeSet.extended_3wm(2, 2)
+    signals = np.array([6.23, 7.5])  # p2s, p2i inside the third stopband at 7.5
+    q = quantum_response(
+        analysis,
+        signals,
+        16.0,
+        modes=modes,
+        inputs_fwd={"p": 1e-4},
+        check_commutators=True,
+    )
+    flag = q["background"].tables["edge_flag"]
+    labels = q["background"].problem.mode_labels
+    assert flag[1, 0, labels.index("p2s")] and flag[1, 0, labels.index("p2i")]
+    classical = analysis.gain(
+        signals,
+        16.0,
+        Ip0=1e-4,
+        Is0=1e-9,
+        model="bloch",
+        modes=modes,
+        bloch_config=BlochSolverConfig(
+            small_signal=True, passes=400, convergence_threshold=1e-12
+        ),
+        rk_config=RKSolverConfig(rtol=1e-11, atol=1e-16),
+    )
+    assert classical.converged.all()
+    np.testing.assert_allclose(q["gain_db"], classical.gain_db, atol=1e-4)
+    # The defect is absolute: ~1e-10 at 26 dB is ~3e-13 relative to |S|^2.
+    assert np.all(q["commutator_defect"] < 1e-9)
+
+
+def test_temperature_adds_idler_noise_and_keeps_commutators():
+    """Lossless 3-mode amplifier: N_add = (n_i + 1/2)(1 - 1/G); D does not depend on T."""
+    analysis = TWPAnalysis(twpa=DATA / "imskit_v3_holotype.json", freqs=(0.2, 80, 2e-3))
+    signals = np.array([6.001, 7.501, 9.501])
+    kw = dict(loss=False, check_commutators=True, inputs_fwd={"p": 1e-4})
+    cold = quantum_response(analysis, signals, 16.0, **kw)
+    hot = quantum_response(
+        analysis, signals, 16.0, temperature=0.2, background=cold["background"], **kw
+    )
+    G = 10 ** (hot["gain_db"] / 10)
+    n_i = 1 / np.expm1(HBAR * 2 * np.pi * (16.0 - signals) * 1e9 / (KB * 0.2))
+    # Reflections at the device ends make the amplifier slightly non-ideal.
+    np.testing.assert_allclose(hot["added_noise"], (n_i + 0.5) * (1 - 1 / G), rtol=0.01)
+    np.testing.assert_allclose(hot["commutator_defect"], cold["commutator_defect"])

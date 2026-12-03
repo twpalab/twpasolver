@@ -33,7 +33,7 @@ def _junction(left, T, right, omega):
     Per-mode scattering across a two-port ``T``: (A^-_l, A^+_r) from (A^+_l, A^-_r).
 
     ``left``/``right`` are ``(Zb+, Zb-, W, ph)``: Bloch vectors ``(Zb+, 1)``,
-    ``(-Zb-, 1)``, flux normalisation ``sqrt(W / 4 omega)`` and the phase
+    ``(-Zb-, 1)``, flux normalisation ``sqrt(W / 2 omega)`` and the phase
     ``e^{-jkL}`` of the left envelopes at the boundary (1 for a start).
     ``(V, I)`` on the left equals ``T`` times ``(V, I)`` on the right.
     """
@@ -46,7 +46,7 @@ def _junction(left, T, right, omega):
     with np.errstate(all="ignore"):
         s = np.linalg.solve(lhs, rhs)
         nrm = np.stack(
-            [np.sqrt(np.abs(Wl) / (4 * omega)), np.sqrt(np.abs(Wr) / (4 * omega))], -1
+            [np.sqrt(np.abs(Wl) / (2 * omega)), np.sqrt(np.abs(Wr) / (2 * omega))], -1
         )
     s = s * nrm[..., :, None] / nrm[..., None, :]
     s[..., 0, 0] *= ph * ph
@@ -98,7 +98,7 @@ def boundary_scatterers(bg: Background, analysis, on: np.ndarray) -> np.ndarray:
     ``(A^-_left, A^+_right)`` from (left in, right in) = ``(A^+_left,
     A^-_right)`` (:func:`_junction`), with the input connector at x=0, the
     output connector seen from the device (port 2 faces the device) at x=L and
-    the identity at junctions; the external lines are bases with ``Zb+- = Ze``.
+    the identity at junctions; the external lines are bases with ``Zb+- = W = Ze``.
     A mode that is not canonical in a segment (``on`` (F, n_seg, M) False)
     crosses it, and any following such segments, as a passive linear wave: the
     lossy segments' scattering is placed at the boundary where the mode
@@ -118,7 +118,7 @@ def boundary_scatterers(bg: Background, analysis, on: np.ndarray) -> np.ndarray:
     ext = (
         np.full(f_hz.shape, Ze),
         np.full(f_hz.shape, Ze),
-        np.full(f_hz.shape, 2 * Ze),
+        np.full(f_hz.shape, Ze),
         1.0,
     )
     lossy = segments_of(analysis.twpa)
@@ -150,7 +150,7 @@ def boundary_scatterers(bg: Background, analysis, on: np.ndarray) -> np.ndarray:
         )
         run = ~go
         L = pr.seg_bounds[b + 1] - pr.seg_bounds[b]
-        ph_b = np.exp(1j * pr.gammas[:, w, b].imag * L)
+        ph_b = np.exp(1j * t["gammas"][:, w, b].imag * L)
         left = tuple(
             np.where(go, new, old) for new, old in zip((*right[:3], ph_b), left)
         )
@@ -187,16 +187,17 @@ def quantum_response(
         Uniform or segmented device whose cells carry their loss as ``delta``.
     signal_freqs : array
         Signal frequencies (analysis unit).
-    pump, modes, signal_mode, pump_mode, tones, inputs_fwd, inputs_bwd, thin,
-    bloch_config, rk_config :
+    pump, modes, signal_mode, pump_mode, tones, inputs_fwd, inputs_bwd, thin, bloch_config, rk_config :
         Classical background, see :func:`build_background`.
     idler_mode : str, optional
         Mode whose correlations with the signal are reported (None: none).
-    step_cells, n_nodes :
-        Step length (supercells) and Gauss collocation nodes per step of the
-        Magnus integrator (``Omega_1 + Omega_2``, error ~ step^2; 2 supercells
-        with 4 nodes is within ~2e-3 dB of a converged reference on the
-        holotype with 9 modes).
+    step_cells : float
+        Step length (supercells) of the Magnus integrator (``Omega_1 +
+        Omega_2``, error ~ step^2). 2 supercells with 4 nodes is within ~2e-3 dB
+        of a converged reference on the holotype with 9 modes; to check a device,
+        halve it and compare.
+    n_nodes : int
+        Gauss collocation nodes per step.
     temperature : float
         Temperature (K) of the input ports and of the loss baths.
     loss : bool
@@ -244,17 +245,7 @@ def quantum_response(
         )
 
     seg_len = np.diff(pr.seg_bounds)
-    seg_steps = np.maximum(
-        1, np.round(seg_len / (t["n_cells"] * step_cells)).astype(np.int64)
-    )
     c, w, Q = collocation_weights(n_nodes)
-    x_nodes = np.concatenate(
-        [
-            pr.seg_bounds[s] + (np.arange(N)[:, None] + c[None, :]) * seg_len[s] / N
-            for s, N in enumerate(seg_steps)
-        ]
-    ).ravel()
-    pf = pump_field(bg, x_nodes)
 
     terms = [linear_terms(bg, i, on[i]) for i in range(F)]
     n_terms = np.array([[np.sum(tm.seg == s) for s in range(n_seg)] for tm in terms])
@@ -278,13 +269,22 @@ def quantum_response(
     Kd = t["K_d"] * on[..., None, None] * loss
     nth = bose(2 * np.pi * pr.freqs_hz[:, weak], temperature)
 
+    seg_steps = np.maximum(
+        1, np.round(seg_len / (t["n_cells"] * step_cells)).astype(np.int64)
+    )
+    x_nodes = np.concatenate(
+        [
+            pr.seg_bounds[s] + (np.arange(N)[:, None] + c[None, :]) * seg_len[s] / N
+            for s, N in enumerate(seg_steps)
+        ]
+    ).ravel()
     S, C, D, fb = device_nb(
         seg_steps,
         seg_len,
         c,
         w,
         Q,
-        pf,
+        pump_field(bg, x_nodes),
         coeff,
         phase,
         slots,

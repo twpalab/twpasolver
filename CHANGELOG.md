@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `twpasolver.quantum.quantum_response`: linearised quantum input-output model in the Bloch basis (gain, added
+  noise, quantum efficiency, squeezing, entanglement) for uniform and segmented devices, with connectors and
+  thermal inputs. Loss from the lossy supercell in the lossless basis (dissipation as noise via
+  fluctuation-dissipation, loss-induced backscatter near stopband edges); weak modes near and inside stopbands
+  on the fixed edge basis, as in the classical `bloch` model; all frequency points in parallel.
+- `BlochSolverConfig.small_signal`: keep only the mixing terms of lowest order in the signal
+  (`ModeSet.rwa_terms(power, small_signal=...)`). No pump depletion or compression,
+  sidebands undriven; 1.5-2x faster on `extended_3wm`, gain unchanged at small signal.
+
 ## 0.1.1
 
 - Supported Python versions are 3.10 to 3.13 (`requires-python = ">=3.10,<3.14"`), 0.1.0 also allowed 3.14,

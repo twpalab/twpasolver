@@ -1,0 +1,19 @@
+# Linearized harmonic-balance quantum response of tests/data/imskit_v3_canonical.json, loss tangent 2e-4.
+# JosephsonCircuits.jl (hbsolve, NewtonKrylov, atol 1e-8; tesi_phd/tools/ch5_review/hb_quantum.jl, netlist from
+# twpa_to_jc.py); lossy capacitors and the ports are noise channels at T = 0. Pump 14.3 GHz, incident peak
+# current 7.606466312708946e-05 A (20 dB mean gain in fp/2 +- 0.5 GHz), ports 50 Ohm. Thesis Ch. 6, Fig. cmes_quantum.
+# freq_GHz,gain_dB,Nadd,epr_dB
+4.5,11.786758,0.55283346,-7.571798
+4.9,17.834857,0.55209062,-8.7964436
+5.3,20.01277,0.5523234,-9.3528243
+5.7,20.573666,0.55467631,-9.9385037
+6.1,20.464734,0.55804649,-10.428475
+6.5,20.169975,0.56114174,-10.77826
+6.9,19.92358,0.56454079,-10.937737
+7.3,19.874426,0.5669573,-10.952297
+7.7,20.041293,0.56941267,-10.829664
+8.1,20.215,0.58498626,-10.309844
+8.5,20.47694,0.57377824,-10.062805
+8.9,20.091385,0.57761673,-9.4705799
+9.3,18.316131,0.58591701,-8.935752
+9.7,13.311297,0.61426758,-8.1022969

@@ -14,7 +14,7 @@ for a fixed pump and a sweep of signal frequencies:
   have pump factors only, rows driving a weak mode have exactly one weak factor;
 * Bloch tables of the **lossless** supercell of every segment (``delta`` set
   to zero in every cell): real ``W`` in every passband, ``phi^- = (phi^+)^*``,
-  so that the flux variables ``a = A sqrt(W / 4 hbar omega)`` are canonical;
+  so that the flux variables ``a = A sqrt(W / 2 hbar omega)`` are canonical;
   wavenumbers are those of the lossy device;
 * the loss of every weak mode: the 2x2 generator of ``(A^+, A^-)`` over one
   lossy supercell in that lossless basis, split with ``Sigma = diag(1, -1)``
@@ -22,9 +22,12 @@ for a fixed pump and a sweep of signal frequencies:
   backscatter) and a dissipative part ``K_d``. Backscatter between the two
   directions oscillates as ``e^{j r x}``, ``r = 2 k - G_m``; it is kept only
   when quasi-phase-matched, with the cutoff of the mixing terms;
-* the stopband guard weights and per-mode harmonic limits of the classical
-  solver (``simulate_stopband_modes=False``: the quantum model needs canonical
-  travelling waves, so the fixed edge basis is not used);
+* the stopband treatment and per-mode harmonic limits of the classical solver:
+  with ``simulate_stopband_modes`` (default) a mode close to a stopband edge or
+  inside a stopband is expanded on the fixed edge basis, a lossless Bloch pair
+  of the passband side, so its flux variables stay canonical and it keeps
+  mixing; its Bragg coupling and loss are in its 2x2 generator ``edge_K``.
+  Otherwise the stopband guard switches its processes off;
 * the pump background: the classical ``bloch`` solve of this problem with the
   signal set to zero, which leaves every weak mode at zero (pump reflections,
   harmonics and depletion included), once per sweep on the first frequency
@@ -104,14 +107,13 @@ def build_background(
         Settings of the pump solve and of the term selection. The default
         converges the pump to 1e-8 (the pump-only problem has no weak-mode noise
         floor, and reflected pumps of mismatched devices otherwise carry ~1%
-        errors into the gain). ``simulate_stopband_modes`` and ``small_signal``
-        are ignored (always False and True).
+        errors into the gain). ``small_signal`` is always True.
     rk_config : RKSolverConfig, optional
         Integrator settings of the pump solve.
     """
     cfg = (
         bloch_config or BlochSolverConfig(passes=60, convergence_threshold=1e-8)
-    ).model_copy(update={"simulate_stopband_modes": False, "small_signal": True})
+    ).model_copy(update={"small_signal": True})
     ms = as_mode_set(modes)
     signal_freqs = np.atleast_1d(np.asarray(signal_freqs, dtype=np.float64))
     pr = analysis.problem(
@@ -148,7 +150,10 @@ def build_background(
     tables["m_max"] = np.array(
         np.broadcast_to(sb["m_max"], (n_freq, n_seg, n_modes)), dtype=np.int64
     )
-    tables.update(_loss_generators(lossy, pr, tables, weak, cfg.kappa_cutoff))
+    tables["gammas"] = sb["gammas"]  # kernel carriers: kappa_e on the edge basis
+    tables.update(
+        _loss_generators(lossy, pr, tables, weak, cfg.kappa_cutoff, sb["edge"])
+    )
 
     # The pump-only problem does not depend on the signal frequency: solve row 0.
     # Grid of every segment with its ends, so that segment-local envelopes can be
@@ -189,7 +194,7 @@ def build_background(
     # Bloch amplitudes: the kernel currents carry e^{-jkx} forward, e^{+jkx}
     # backward, with segment-local phases.
     seg = np.clip(np.searchsorted(bounds, x, side="right") - 1, 0, n_seg - 1)
-    ph = np.exp(-1j * pr.gammas[0][:, seg].imag * (x - bounds[seg])[None, :])
+    ph = np.exp(-1j * tables["gammas"][0][:, seg].imag * (x - bounds[seg])[None, :])
     return Background(
         problem=pr,
         tables=tables,
@@ -202,15 +207,17 @@ def build_background(
     )
 
 
-def _loss_generators(lossy, pr, tables, weak, cutoff):
+def _loss_generators(lossy, pr, tables, weak, cutoff, edge):
     """
-    Loss of the weak modes in the lossless Bloch basis of every segment.
+    Linear generator of the weak modes beyond propagation, per segment.
 
     ``edge_basis_tables`` anchored at the mode frequency gives the per-cell
     generator of the lossy supercell on the lossless pair, relative to the
     carrier ``e^{-+j kappa_e x}``, ``kappa_e = m pi / d`` the nearest zone point;
     it is moved to the kernel carrier ``e^{-+j k x}``, which leaves the
-    backscatter with the residual ``r = 2 (k - kappa_e)``.
+    backscatter with the residual ``r = 2 (k - kappa_e)``. A mode on the fixed
+    edge basis takes the generator on that basis instead, from the lossy
+    supercell (Bragg coupling and loss); its carrier is already ``kappa_e``.
     """
     n_freq, n_seg, M = pr.n_freq, len(lossy), len(weak)
     K = np.zeros((n_freq, n_seg, M, 2, 2), dtype=np.complex128)
@@ -218,11 +225,23 @@ def _loss_generators(lossy, pr, tables, weak, cutoff):
     f = pr.freqs_hz[:, weak].ravel()
     for s, seg in enumerate(lossy):
         d = int(tables["n_cells"][s])
-        k = -pr.gammas[:, weak, s].imag
+        k = -tables["gammas"][:, weak, s].imag
         m = np.round(k * d / np.pi).astype(np.int64)
         with np.errstate(all="ignore"):
             Ks = edge_basis_tables(seg, pr.segments[s], f, f, m.ravel())["K"]
         Ks = np.nan_to_num(Ks.reshape(n_freq, M, 2, 2))
+        if edge is not None and edge["edge_flag"][:, s][:, weak].any():
+            # Same fixed basis as the classical edge tables, built from the lossy
+            # supercell (the classical ones come from the lossless problem).
+            on_edge = edge["edge_flag"][:, s][:, weak]
+            with np.errstate(all="ignore"):
+                Ks[on_edge] = edge_basis_tables(
+                    seg,
+                    pr.segments[s],
+                    pr.freqs_hz[:, weak][on_edge],
+                    tables["edge_f_ref"][:, s][:, weak][on_edge],
+                    m[on_edge],
+                )["K"]
         dk = k - m * np.pi / d
         Ks[..., 0, 0] += 1j * dk
         Ks[..., 1, 1] -= 1j * dk
