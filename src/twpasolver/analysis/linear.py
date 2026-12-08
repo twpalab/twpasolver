@@ -6,7 +6,12 @@ from typing import Any
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from twpasolver.cmes.bloch import bloch_wavenumber, in_stopband, lossless_copy
+from twpasolver.cmes.bloch import (
+    bloch_wavenumber,
+    in_stopband,
+    lossless_copy,
+    nonlinear_elements,
+)
 from twpasolver.logger import log
 from twpasolver.models import TWPA
 from twpasolver.twoport import TwoPortCell
@@ -34,7 +39,9 @@ class LinearData:
             shape (n_freq,).
         seg_bounds: Segment boundaries in unit cells, shape (n_segments + 1,).
         seg_N_tot: Unit cells per segment.
-        seg_epsilon, seg_xi: Nonlinearity coefficients per segment.
+        seg_epsilon, seg_xi: Nonlinearity of each segment as a homogeneous series line,
+            ``sum L eps / sum L`` over its nonlinear elements; NaN if one is not in
+            series with the line (``simple`` and ``phase_matching`` need series).
     """
 
     freqs: np.ndarray
@@ -103,6 +110,20 @@ def segments_of(twpa: TWPA) -> list[TWPA]:
     return list(twpa.cells) if is_segmented(twpa) else [twpa]
 
 
+def _series_nonlinearity(seg: TWPA) -> tuple[float, float]:
+    """``(eps, xi)`` of a segment as a homogeneous series line; NaN with shunt elements."""
+    els = nonlinear_elements(seg)
+    if not all(series for _, series in els):
+        return np.nan, np.nan
+    L = sum(t[0] for t, _ in els)
+    if L == 0:
+        return 0.0, 0.0
+    return (
+        sum(t[0] * t[1] for t, _ in els) / L,
+        sum(t[0] * t[2] for t, _ in els) / L,
+    )
+
+
 def _bloch_params(cell: TWPA, f: np.ndarray, Z0: Any, T: Any) -> dict[str, Any]:
     """
     Bloch parameters per unit cell of a uniform segment with supercell ABCD ``T``.
@@ -116,9 +137,16 @@ def _bloch_params(cell: TWPA, f: np.ndarray, Z0: Any, T: Any) -> dict[str, Any]:
     root = np.sqrt((A + D) ** 2 - 4)
     Zb = -2 * B / (A - D - root)
     Zb.real = np.abs(Zb.real)
+    # Larger eigenvalue of the pair (lambda, 1/lambda): tr - root cancels deep in a stopband.
+    lam = (
+        np.where(
+            np.abs(A + D + root) >= np.abs(A + D - root), A + D + root, A + D - root
+        )
+        / 2
+    )
     return {
         "k": bloch_wavenumber(cell, f, T, Z0) / n_cells,
-        "alpha": np.abs(np.log((A + D + root) / 2).real) / n_cells,
+        "alpha": np.abs(np.log(np.abs(lam))) / n_cells,
         "Zb": Zb,
         "reflection_coeff": (Zb - Z0) / (Zb + Z0),
     }
@@ -177,8 +205,8 @@ def linear_data(twpa: TWPA, f: np.ndarray, unit_multiplier: float) -> LinearData
         k_star=k_star,
         seg_bounds=np.concatenate([[0.0], np.cumsum(seg_N_tot)]),
         seg_N_tot=seg_N_tot,
-        seg_epsilon=np.array([seg.epsilon for seg in segments]),
-        seg_xi=np.array([seg.xi for seg in segments]),
+        seg_epsilon=np.array([_series_nonlinearity(seg)[0] for seg in segments]),
+        seg_xi=np.array([_series_nonlinearity(seg)[1] for seg in segments]),
         **tables,
     )
 

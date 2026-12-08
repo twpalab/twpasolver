@@ -142,3 +142,22 @@ def observables(
             }
         )
     return out
+
+
+def output_noise(result: dict, n_in: np.ndarray, n_out: np.ndarray) -> np.ndarray:
+    """
+    Output noise of every weak mode at the output port, in quanta, (F, M).
+
+    Symmetrised (vacuum 1/2) diagonal of ``S V_in S^dag + C`` for inputs in thermal
+    states with occupations ``n_in`` at the input port and ``n_out`` at the output
+    port, each broadcastable to (F, M) over ``result["weak_modes"]`` (signal
+    first; frequencies in ``result["weak_freqs_hz"]``). The loss baths keep the
+    ``temperature`` of the run, through ``C``. Useful for inputs at different
+    temperatures, e.g. a Y-factor measurement with a hot source at the input.
+    """
+    S, C = result["S"], result["C"]
+    F, n, _ = S.shape
+    n_in, n_out = (np.broadcast_to(x, (F, n // 4)) for x in (n_in, n_out))
+    nn = np.concatenate([n_in, n_in, n_out, n_out], axis=1) + 0.5
+    V = np.einsum("fik,fk->fi", np.abs(S) ** 2, nn) + np.einsum("fii->fi", C).real
+    return V[:, n // 2 : 3 * n // 4]

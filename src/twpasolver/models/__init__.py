@@ -14,10 +14,15 @@ One-port models:
   * Stub
   * OnePortArray
 
+Nonlinear dipoles:
+  * NonlinearOnePort (base class), NonlinearInductance, KineticInductance,
+    JosephsonJunction, SNAIL, RFSQUID
+  * CPR (exact current-phase relation as a power series), dipole_cpr and dipole_taylor
+    (a composed inductive dipole to any order, or its cubic coefficients)
+
 TWPA cells:
   * LCLfBaseCell
   * StubBaseCell
-  * PORT_IN, PORT_OUT (ports of a nonlinear inductor, for ``bloch_nl_elements()``)
 
 Two-port arrays and models:
   * TWPA
@@ -56,7 +61,18 @@ from twpasolver.models.oneport import (
     Stub,
     OnePortArray,
 )
+from twpasolver.models.nonlinear import (
+    NonlinearOnePort,
+    NonlinearInductance,
+    KineticInductance,
+    JosephsonJunction,
+    SNAIL,
+    RFSQUID,
+    CPR,
+    dipole_cpr,
+    dipole_taylor,
+)
 from twpasolver.models.transmission_lines import LosslessTL
-from twpasolver.models.twpa_cells import LCLfBaseCell, StubBaseCell, PORT_IN, PORT_OUT
+from twpasolver.models.twpa_cells import LCLfBaseCell, StubBaseCell
 from twpasolver.models.twoportarrays import TWPA, TwoPortArray
 from twpasolver.models.compose import compose

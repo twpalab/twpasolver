@@ -32,6 +32,10 @@ def phase_matching(
     length-weighted mean of the per-segment mismatch (own k, reflection and
     ``chi = Ip0**2 xi_s / 8``).
     """
+    if not np.isfinite(seg_xi).all():
+        raise ValueError(
+            "Phase matching needs every nonlinear element in series with the line."
+        )
     weights = seg_N_tot / seg_N_tot.sum()
     chi = Ip0**2 * seg_xi / 8
     idler_sign, signal_sign = {"PA": (-1, -1), "FCD": (1, -1), "FCU": (-1, 1)}[process]

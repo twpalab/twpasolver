@@ -13,7 +13,7 @@ from twpasolver.bonus_types import (
     nb_int2d,
 )
 from twpasolver.cmes.rk45 import rk45_solve
-from twpasolver.cmes.solver_config import RKSolverConfig
+from twpasolver.cmes.solver_config import RKSolverConfig, input_scale
 from twpasolver.logger import log
 
 
@@ -255,6 +255,11 @@ def no_reflections_cmes_solve(
     """
     phi = cumulative_phase(gammas_array, segment_midpoints, x_array)
     rk = (rk_config if rk_config is not None else RKSolverConfig()).kernel_args()
+    # Integrate in units of the largest input: the tolerances are relative to it.
+    amp = input_scale(y0_broadcast)
+    y0_broadcast = np.asarray(y0_broadcast) / amp
+    coeffs_3wm = np.asarray(coeffs_3wm) * amp
+    coeffs_4wm = np.asarray(coeffs_4wm) * amp**2
 
     def c(a):
         # Writable and contiguous: one Numba signature per kernel.
@@ -281,4 +286,4 @@ def no_reflections_cmes_solve(
             len(I_tuples),
             bad[:20].tolist(),
         )
-    return I_tuples * np.exp(1j * phi)
+    return amp * I_tuples * np.exp(1j * phi)

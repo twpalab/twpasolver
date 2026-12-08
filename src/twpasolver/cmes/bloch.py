@@ -15,25 +15,27 @@ where
   invariant <psi^+, psi^-> (the mode power normalization: a forward wave of
   boundary current ``A`` carries ``W |A|^2 / 2`` in a lossless passband;
   ``W = Zb`` for a symmetric supercell),
-* ``phi^±_{n,j}`` is the periodic part of the current of the forward/backward
-  Bloch mode through the series nonlinear inductor ``j`` of the supercell,
-  normalized to unit current at the supercell boundary,
-* ``<...>`` is the sum over the nonlinear inductors divided by the number of
-  unit cells per supercell (``x`` is measured in unit cells).
+* ``phi^±_{n,j}`` is the periodic part of the flux across the nonlinear element
+  ``j`` of the supercell in the forward/backward Bloch mode, for unit current at
+  the supercell boundary,
+* ``<...>`` is the sum over the nonlinear elements, each weighted by its own
+  coefficients (``w3 = -U3``, ``w4 = -U4/2 + 3/2 U3^2 z0``, see the docs page
+  "Nonlinear Elements"), divided by the number of unit cells per supercell
+  (``x`` is measured in unit cells).
 
-For a homogeneous lumped ladder ``phi = 1`` and ``-j omega L / W`` equals
-``-gamma * tanh(gamma/2) / (gamma/2)``, which tends to the standard ``-gamma``
-far below the ladder cutoff.
+For a series kinetic inductance ``phi = L I`` and the weights reduce to ``L eps``
+and ``L xi`` on the current profile; for a homogeneous lumped ladder
+``-j omega L / W`` equals ``-gamma * tanh(gamma/2) / (gamma/2)``, which tends to
+the standard ``-gamma`` far below the ladder cutoff.
 
 This module provides the linear ingredients: Bloch impedances, ``W`` and the
 intracell current profiles of a supercell (:func:`bloch_mode_tables`), the
 fixed ("edge") basis for modes close to a stopband edge
 (:func:`edge_basis_tables` and the edge search), and the per-process weights
 of the stopband guard (:func:`process_weights`). The forward-backward solver is in
-:mod:`twpasolver.cmes.bloch_fb`. Supported unit cells are those whose
-nonlinearity is a lumped series inductance (``LCLfBaseCell``,
-``StubBaseCell``), or any cell defining a ``bloch_nl_elements()`` method (see
-:func:`series_nl_elements`).
+:mod:`twpasolver.cmes.bloch_fb`. The nonlinear elements are the
+``NonlinearOnePort`` dipoles of the cells, alone or inside ``OnePortArray`` dipoles,
+placed in series or in shunt.
 
 Time convention is the package one: exp(+j omega t), forward waves ~ exp(-gamma x)
 with gamma = alpha + j k.
@@ -50,59 +52,110 @@ import numpy as np
 from twpasolver.bonus_types import ComplexArray, FloatArray
 from twpasolver.logger import log
 from twpasolver.matrices_arrays import matmul_2x2
+from twpasolver.models.nonlinear import NonlinearOnePort, to_flux_form
+from twpasolver.models.oneport import Inductance, OnePortArray, Resistance
 from twpasolver.models.twoportarrays import TwoPortArray
-from twpasolver.models.twpa_cells import PORT_IN, PORT_OUT, LCLfBaseCell, StubBaseCell
 
 # --------------------------------------------------------------------------- #
 # Linear part: unit cells, Bloch modes and intracell current profiles
 # --------------------------------------------------------------------------- #
 
 
-def series_nl_elements(cell: Any) -> list[tuple[int, float]]:
-    """
-    Return the series nonlinear inductors of a unit cell.
-
-    Each element is ``(port, L)``: the nonlinear inductance ``L`` carries the
-    current of the cell's input (``PORT_IN``) or output (``PORT_OUT``) port.
-    Custom cells can define a ``bloch_nl_elements()`` method returning the same
-    list to be supported. The package cells scale ``L`` by their ``nl_scale``.
-    """
-    hook = getattr(cell, "bloch_nl_elements", None)
-    if callable(hook):
-        return list(hook())
-    if isinstance(cell, LCLfBaseCell):
-        # Shunt-first cell [Y][L]; centered variant is [L/2][Y][L/2].
-        L = cell.L * cell.nl_scale
-        if cell.centered:
-            return [(PORT_IN, L / 2), (PORT_OUT, L / 2)]
-        return [(PORT_OUT, L)]
-    if isinstance(cell, StubBaseCell):
-        L = cell.L * cell.nl_scale
-        if cell.line:
-            # Lumped centre line split around the stubs: [L/2][stubs][L/2].
-            return [(PORT_IN, L / 2), (PORT_OUT, L / 2)]
-        # get_stub_cell is shunt-first [Y][L*l2].
-        return [(PORT_OUT, L * cell.l2)]
-    raise NotImplementedError(
-        f"Bloch CMEs: no nonlinear-element description for {type(cell).__name__}. "
-        "Define a bloch_nl_elements() method returning [(port, L), ...]."
-    )
-
-
 def expand_unit_cells(array: TwoPortArray) -> list[tuple[Any, int]]:
     """
-    Expand one period (supercell) of ``array`` into ordered runs ``(cell, count)``.
+    One period (supercell) of ``array`` as runs ``(cell, count)``.
 
-    The top-level repetition ``array.N`` is not applied (it is the number of
-    supercells); nested ``TwoPortArray`` instances are expanded recursively.
+    Every entry of ``array.cells`` is one unit cell repeated ``cell.N`` times,
+    whatever its inner structure; the top-level ``array.N`` counts supercells.
     """
-    runs: list[tuple[Any, int]] = []
-    for cell in array.cells:
-        if isinstance(cell, TwoPortArray):
-            runs.extend(expand_unit_cells(cell) * int(cell.N))
-        else:
-            runs.append((cell, int(cell.N)))
-    return [(cell, n) for cell, n in runs if n > 0]
+    return [(cell, int(cell.N)) for cell in array.cells if cell.N > 0]
+
+
+def _has_nl(model: Any) -> bool:
+    """Whether a model is, or contains, a nonlinear dipole."""
+    if isinstance(model, NonlinearOnePort):
+        return True
+    return isinstance(model, OnePortArray) and any(_has_nl(c) for c in model.cells)
+
+
+def _steps(cell: Any) -> list:
+    """Two-port steps of a unit cell in order, nested arrays expanded with their repetitions."""
+    if isinstance(cell, TwoPortArray):
+        return [s for c in cell.cells for _ in range(int(c.N)) for s in _steps(c)]
+    return [cell]
+
+
+def _par(ls: list) -> float:
+    """Parallel combination of inductances (``inf`` is open)."""
+    if any(l == 0 for l in ls):
+        return 0.0
+    g = sum(1 / l for l in ls)
+    return np.inf if g == 0 else 1 / g
+
+
+def _ldc(model: Any) -> float:
+    """Inductance of a one-port at dc: capacitive and resistive parts are open."""
+    if isinstance(model, NonlinearOnePort):
+        return model.taylor()[0]
+    if isinstance(model, Inductance):
+        return model.L
+    if isinstance(model, OnePortArray):
+        ls = [_ldc(c) for c in model.cells]
+        return _par(ls) if model.parallel else sum(ls)
+    return np.inf
+
+
+def _dipole_elements(step: Any) -> list[tuple[Any, list, float]]:
+    """
+    Nonlinear elements of a one-port step: ``(element, path, z0)``.
+
+    ``path`` lists the ``(array, index)`` from the step down to the element.
+    ``z0`` is the element's own flux per unit current injected across it at dc,
+    with the step's port variable held (line current for a series step, node
+    voltage for a shunt step): its inductance in parallel with the inductive paths
+    of the rest of the dipole.
+    """
+    out = []
+
+    def visit(node, path, l_env):
+        if isinstance(node, NonlinearOnePort):
+            out.append((node, path, _par([node.taylor()[0], l_env])))
+        elif isinstance(node, OnePortArray):
+            for i, c in enumerate(node.cells):
+                sib = [_ldc(x) for j, x in enumerate(node.cells) if j != i]
+                env = _par(sib + [l_env]) if node.parallel else sum(sib) + l_env
+                visit(c, path + [(node, i)], env)
+
+    visit(step, [], 0.0 if step.twoport_parallel else np.inf)
+    return out
+
+
+def _element_transfer(step: Any, path: list, f: FloatArray) -> np.ndarray:
+    """Element current per line current (series step) or per node voltage (shunt step)."""
+    c = 1 / step.Z(f) if step.twoport_parallel else np.ones(len(f), complex)
+    for node, i in path:
+        if node.parallel:
+            c = c * node.Z(f) / node.cells[i].Z(f)
+    return c
+
+
+def nonlinear_elements(array: TwoPortArray) -> list[tuple[tuple, bool]]:
+    """
+    ``((L, eps, xi), series)`` of every nonlinear element of one supercell.
+
+    ``series`` is True for an element carrying the line current (in a series
+    step, through series compositions only).
+    """
+    out = []
+    for cell, n in expand_unit_cells(array):
+        for s in _steps(cell):
+            if _has_nl(s):
+                for e, path, _ in _dipole_elements(s):
+                    direct = not s.twoport_parallel and not any(
+                        node.parallel for node, _ in path
+                    )
+                    out.extend([(e.taylor(), direct)] * n)
+    return out
 
 
 def _eigvec_ratio(T: np.ndarray, lam: np.ndarray) -> np.ndarray:
@@ -253,10 +306,10 @@ def bloch_mode_tables(
     dict
         * ``Zb_plus``, ``Zb_minus``, ``W = (Zb+ + Zb-) / 2``: (F,) complex.
         * ``phi_plus``, ``phi_minus``: (F, n_nl) complex, periodic profiles of the
-          forward/backward mode current through each nonlinear inductor.
-        * ``L_nl``: (n_nl,) nonlinear inductances.
+          forward/backward mode flux across each nonlinear element.
+        * ``w3_nl``, ``w4_nl``: (n_nl,) 3WM and 4WM weights of each element.
         * ``n_cells``: unit cells per supercell.
-        * ``positions``: (n_nl,) position of each nonlinear inductor inside the
+        * ``positions``: (n_nl,) position of each nonlinear element inside the
           supercell, in unit cells (the reference used for ``phi``).
         * ``gamma_exact``: (F,) complex, per-unit-cell gamma from the eigenvalue.
         * ``eig_residual``: (F,) float, ``|I_M * lambda - 1|`` after propagating the
@@ -293,7 +346,9 @@ def bloch_mode_tables(
 
     psi_p = np.stack([Zb_plus, np.ones(n_f, dtype=np.complex128)], axis=-1)
     psi_m = np.stack([-Zb_minus, np.ones(n_f, dtype=np.complex128)], axis=-1)
-    J_p, J_m, L_nl, planes, I_end = _intracell_currents(twpa, freqs_hz, psi_p, psi_m)
+    J_p, J_m, w3_nl, w4_nl, planes, I_end = _intracell_profiles(
+        twpa, freqs_hz, psi_p, psi_m
+    )
     pos = planes[None, :]
     phi_plus = J_p * np.exp(gamma_exact[:, None] * pos)
     phi_minus = J_m * np.exp(-gamma_exact[:, None] * pos)
@@ -304,7 +359,8 @@ def bloch_mode_tables(
         "W": W,
         "phi_plus": phi_plus,
         "phi_minus": phi_minus,
-        "L_nl": L_nl,
+        "w3_nl": w3_nl,
+        "w4_nl": w4_nl,
         "n_cells": n_cells,
         "positions": planes,
         "gamma_exact": gamma_exact,
@@ -331,16 +387,30 @@ def bloch_mode_tables(
 
 
 def lossless_copy(model: Any) -> Any:
-    """Deep copy of a device model with every loss tangent ``delta`` set to zero."""
+    """
+    Deep copy of a device model without loss.
+
+    Loss tangents ``delta`` and quasiparticle losses ``qp_loss`` are set to zero, and
+    every ``Resistance`` is shorted where it is in series and opened where it is in
+    parallel (a shunt to ground, or a branch of a parallel composition).
+    """
     twin = model.model_copy(deep=True)
 
-    def _strip(obj):
-        if hasattr(obj, "delta"):
-            object.__setattr__(obj, "delta", 0.0)
+    def _strip(obj, parallel):
+        for attr in ("delta", "qp_loss"):
+            if hasattr(obj, attr):
+                object.__setattr__(obj, attr, 0.0)
+        if isinstance(obj, Resistance):
+            object.__setattr__(obj, "R", np.inf if parallel else 0.0)
         for cell in getattr(obj, "cells", None) or []:
-            _strip(cell)
+            in_parallel = (
+                obj.parallel
+                if isinstance(obj, OnePortArray)
+                else getattr(cell, "twoport_parallel", False)
+            )
+            _strip(cell, in_parallel)
 
-    _strip(twin)
+    _strip(twin, False)
     return twin
 
 
@@ -587,36 +657,54 @@ def stopband_edges(
     )
 
 
-def _intracell_currents(
+def _intracell_profiles(
     twpa: TwoPortArray, freqs_hz: FloatArray, psi_p: np.ndarray, psi_m: np.ndarray
 ):
-    """Currents of two boundary vectors propagated through one supercell.
-
-    Returns the currents through every nonlinear inductor ``(F, n_nl)`` for
-    each vector, the inductances, the positions (unit cells) and the current
-    of the first vector at the end of the supercell ``(F,)``.
     """
-    runs = expand_unit_cells(twpa)
-    J_p, J_m, L_nl, planes = [], [], [], []
+    Flux profiles of two boundary vectors ``(V, I)`` propagated through one supercell.
+
+    Returns the flux across every nonlinear element ``(F, n_nl)`` for each vector,
+    the element weights ``w3, w4`` and positions (unit cells), and the current of
+    the first vector at the end of the supercell ``(F,)``. An element sits at the
+    fraction of the linear steps of its unit cell that precede it (0.5 if none).
+    """
+    P, M, w3, w4, planes = [], [], [], [], []
+    cache: dict[int, tuple] = {}
     plane = 0
-    for cell, n in runs:
-        Tc = np.asarray(cell.single_abcd(freqs_hz)).astype(np.complex128)
-        elements = series_nl_elements(cell)
-        Tinv = _inverse_2x2(Tc)
+    for cell, n in expand_unit_cells(twpa):
+        info = []
+        for s in _steps(cell):
+            if id(s) not in cache:
+                Tc = np.asarray(s.single_abcd(freqs_hz)).astype(np.complex128)
+                els = []
+                for e, path, z0 in _dipole_elements(s) if _has_nl(s) else []:
+                    L, eps, xi = e.taylor()
+                    _, U3, U4 = to_flux_form(L, eps, xi)
+                    t = L * _element_transfer(s, path, freqs_hz)
+                    els.append((t, -U3, -U4 / 2 + 1.5 * U3**2 * z0))
+                cache[id(s)] = (_inverse_2x2(Tc), els, 0 if s.twoport_parallel else 1)
+            info.append(cache[id(s)])
+        n_lin = sum(1 for _, els, _ in info if not els)
         for _ in range(n):
-            out_p = np.einsum("fij,fj->fi", Tinv, psi_p)
-            out_m = np.einsum("fij,fj->fi", Tinv, psi_m)
-            for port, L in elements:
-                J_p.append((psi_p if port == PORT_IN else out_p)[:, 1])
-                J_m.append((psi_m if port == PORT_IN else out_m)[:, 1])
-                L_nl.append(L)
-                planes.append(plane + port)
-            psi_p, psi_m = out_p, out_m
+            j = 0
+            for Tinv, els, k in info:
+                for t, a3, a4 in els:
+                    P.append(t * psi_p[:, k])
+                    M.append(t * psi_m[:, k])
+                    w3.append(a3)
+                    w4.append(a4)
+                    planes.append(plane + (j / n_lin if n_lin else 0.5))
+                j += not els
+                psi_p = np.einsum("fij,fj->fi", Tinv, psi_p)
+                psi_m = np.einsum("fij,fj->fi", Tinv, psi_m)
             plane += 1
+    n_f = len(freqs_hz)
+    stack = lambda v: np.stack(v, axis=-1) if v else np.zeros((n_f, 0), complex)
     return (
-        np.stack(J_p, axis=-1),
-        np.stack(J_m, axis=-1),
-        np.asarray(L_nl, dtype=np.float64),
+        stack(P),
+        stack(M),
+        np.asarray(w3, dtype=np.float64),
+        np.asarray(w4, dtype=np.float64),
         np.asarray(planes, dtype=np.float64),
         psi_p[:, 1],
     )
@@ -693,7 +781,7 @@ def edge_basis_tables(
 
     psi_p = np.stack([Zb_plus, np.ones(n_f, dtype=np.complex128)], axis=-1)
     psi_m = np.stack([-Zb_minus, np.ones(n_f, dtype=np.complex128)], axis=-1)
-    J_p, J_m, L_nl, pos, _ = _intracell_currents(twpa, f_hz, psi_p, psi_m)
+    J_p, J_m, _, _, pos, _ = _intracell_profiles(twpa, f_hz, psi_p, psi_m)
     kappa_e = m_edge * np.pi / n_cells
     phase = np.exp(1j * kappa_e[:, None] * pos[None, :])
     return {

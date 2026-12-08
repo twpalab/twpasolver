@@ -4,9 +4,16 @@ from __future__ import annotations
 
 from typing import Literal
 
+import numpy as np
 from pydantic import ConfigDict, Field, field_validator
 
 from twpasolver.basemodel import BaseModel
+
+
+def input_scale(*inputs) -> float:
+    """Largest input current: the CMEs are integrated in its units, so ``atol`` is relative to it."""
+    amp = max(float(np.max(np.abs(np.asarray(y)), initial=0.0)) for y in inputs)
+    return amp if amp > 0 else 1.0
 
 
 class RKSolverConfig(BaseModel):
@@ -19,7 +26,13 @@ class RKSolverConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    atol: float = Field(default=1e-12, gt=0, description="Absolute tolerance.")
+    atol: float = Field(
+        default=1e-8,
+        gt=0,
+        description="Absolute tolerance, relative to the largest input current (the"
+        " CMEs are integrated in units of it, so weak modes of nA-pumped Josephson"
+        " lines and mA-pumped kinetic-inductance lines get the same accuracy).",
+    )
     rtol: float = Field(default=1e-8, gt=0, description="Relative tolerance.")
     first_step: float = Field(
         default=10, gt=0, description="Initial step, in unit cells."
@@ -123,7 +136,9 @@ class BlochSolverConfig(BaseModel):
     simulate_stopband_modes: bool = Field(
         default=True,
         description="True: modes without input"
-        " close to an edge or inside a stopband are expanded on a fixed Bloch"
+        " close to an edge or inside a stopband (up to a splitting of 1; deeper"
+        " modes are driven only off resonance and their processes are switched"
+        " off) are expanded on a fixed Bloch"
         " pair, the lossless pair on the passband side of the nearest edge where"
         " the splitting equals edge_threshold, and their Bragg coupling between"
         " the two directions is solved exactly once per pass (see"
@@ -139,6 +154,13 @@ class BlochSolverConfig(BaseModel):
         default=False,
         description="Keep only the mixing terms of lowest order in the signal"
         " (ModeSet.rwa_terms): faster, but no compression.",
+    )
+
+    freeze_pump: bool = Field(
+        default=True,
+        description="With small_signal: solve the pumps (modes whose frequency"
+        " does not change over the sweep) once and keep them fixed on every"
+        " frequency point, so only the signal-order modes are iterated.",
     )
 
     @field_validator("m_max")

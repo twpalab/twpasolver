@@ -24,7 +24,7 @@ for a fixed pump and a sweep of signal frequencies:
   when quasi-phase-matched, with the cutoff of the mixing terms;
 * the stopband treatment and per-mode harmonic limits of the classical solver:
   with ``simulate_stopband_modes`` (default) a mode close to a stopband edge or
-  inside a stopband is expanded on the fixed edge basis, a lossless Bloch pair
+  inside a stopband (up to a splitting of 1; deeper, its processes are off) is expanded on the fixed edge basis, a lossless Bloch pair
   of the passband side, so its flux variables stay canonical and it keeps
   mixing; its Bragg coupling and loss are in its 2x2 generator ``edge_K``.
   Otherwise the stopband guard switches its processes off;
@@ -45,11 +45,13 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from twpasolver.analysis.core import DEFAULT_IP0
 from twpasolver.analysis.gain import solve_bloch
 from twpasolver.cmes.bloch import edge_basis_tables, lossless_copy
 from twpasolver.cmes.prep import CMEProblem, fb_stopbands, prepare_bloch_segmented
 from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.logger import log
+from twpasolver.models.nonlinear import pump_warning
 from twpasolver.modes_rwa import ModeSet, as_mode_set
 
 
@@ -100,7 +102,7 @@ def build_background(
         other independent mode is a classical pump.
     inputs_fwd, inputs_bwd : dict, optional
         Classical inputs ``{label: current}`` at x=0 / x=L, pump modes only;
-        default ``{pump_mode: twpa.Ip0}`` at x=0.
+        default ``{pump_mode: DEFAULT_IP0}`` at x=0 when neither is given.
     thin : float, optional
         Grid spacing (unit cells) of the pump envelopes; default one supercell.
     bloch_config : BlochSolverConfig, optional
@@ -131,13 +133,22 @@ def build_background(
     y0_fwd = np.zeros(n_modes, dtype=np.complex128)
     y0_bwd = np.zeros(n_modes, dtype=np.complex128)
     for y0, given in (
-        (y0_fwd, {pump_mode: analysis.twpa.Ip0} if inputs_fwd is None else inputs_fwd),
+        # the default pump only when no input is given (a backward pump alone stays alone)
+        (
+            y0_fwd,
+            (
+                {pump_mode: DEFAULT_IP0}
+                if inputs_fwd is None and not inputs_bwd
+                else inputs_fwd or {}
+            ),
+        ),
         (y0_bwd, inputs_bwd or {}),
     ):
         for label, value in given.items():
             y0[labels.index(label)] = value
     if np.any(y0_fwd[order > 0] != 0) or np.any(y0_bwd[order > 0] != 0):
         raise ValueError("Classical inputs must drive pump modes only.")
+    pump_warning(analysis.twpa, float(max(np.abs(y0_fwd).max(), np.abs(y0_bwd).max())))
 
     # Stopband guard and harmonic limits as in the classical solve, as full
     # (n_freq, n_seg, ...) tables for the term builder.

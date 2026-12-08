@@ -34,6 +34,8 @@ _TWPA_KWARGS = {
             "L": 49.9e-12,
             "C": 24.2e-15,
             "Lf": 0.87e-9,
+            "Istar": 6.3e-3,
+            "Idc": 1e-3,
         },
         {
             "name": "LCLfBaseCell",
@@ -43,6 +45,8 @@ _TWPA_KWARGS = {
             "L": 48.6e-12,
             "C": 8.2e-15,
             "Lf": 0.28e-9,
+            "Istar": 6.3e-3,
+            "Idc": 1e-3,
         },
         {
             "name": "LCLfBaseCell",
@@ -52,12 +56,11 @@ _TWPA_KWARGS = {
             "L": 49.9e-12,
             "C": 24.2e-15,
             "Lf": 0.87e-9,
+            "Istar": 6.3e-3,
+            "Idc": 1e-3,
         },
     ],
     "N": 523,
-    "Istar": 6.3e-3,
-    "Idc": 1e-3,
-    "Ip0": 250e-6,
 }
 _F_ARANGE = (0.05, 20, 1e-3)
 _SIGNAL_FREQS = np.array([2.0, 3.0])

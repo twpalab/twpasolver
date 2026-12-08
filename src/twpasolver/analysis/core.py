@@ -25,9 +25,13 @@ from twpasolver.cmes.prep import CMEProblem
 from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.logger import log
 from twpasolver.models import TWPA
+from twpasolver.models.nonlinear import pump_warning
 from twpasolver.modes_rwa import ModeSet, as_mode_set
 from twpasolver.plotting import plot_response
 from twpasolver.twoport import TwoPortCell
+
+# Default pump current amplitude (A) of gain and phase matching.
+DEFAULT_IP0 = 2e-4
 
 _UNIT_MULTIPLIERS = {"Hz": 1, "kHz": 1e3, "MHz": 1e6, "GHz": 1e9, "THz": 1e12}
 
@@ -58,6 +62,16 @@ def _grid(spec: Grid) -> np.ndarray:
     if np.unique(out).size != out.size:
         raise ValueError(f"Repeated frequencies in {spec!r}.")
     return out
+
+
+def _positions(n_cells: int, points: int) -> np.ndarray:
+    """About ``points`` positions on ``[0, n_cells]``, spaced by a nearby divisor of ``n_cells``."""
+    target = max(n_cells / (points - 1), 1.0)  # at most one position per cell
+    divisors = [d for d in range(1, n_cells + 1) if n_cells % d == 0]
+    step = min(divisors, key=lambda d: abs(np.log(d / target)))
+    if not 0.5 <= step / target <= 2.0:  # no divisor nearby (e.g. a prime n_cells)
+        return np.linspace(0, n_cells, points)
+    return np.linspace(0, n_cells, n_cells // step + 1)
 
 
 class TWPAnalysis(BaseModel):
@@ -207,7 +221,7 @@ class TWPAnalysis(BaseModel):
                 ``idler_mode``.
             mixing: ``"3WM"`` or ``"4WM"``.
             tones: Frequencies of further independent modes of ``modes``.
-            pump_Ip0: Pump current of the Kerr term; None uses ``twpa.Ip0``, 0
+            pump_Ip0: Pump current of the Kerr term (A), default ``DEFAULT_IP0``; 0
                 gives the linear mismatch.
             relative: Divide the mismatch by the signal wavenumber.
 
@@ -218,6 +232,7 @@ class TWPAnalysis(BaseModel):
         """
         signal_f, pump_f = _grid(signal_freqs), _grid(pump_freqs)
         lin = self.linear
+        pump_warning(self.twpa, DEFAULT_IP0 if pump_Ip0 is None else pump_Ip0)
         return phase_matching(
             lambda p: self.problem(
                 modes, {**(tones or {}), pump_mode: p, signal_mode: signal_f}
@@ -227,7 +242,7 @@ class TWPAnalysis(BaseModel):
             lin.stopbands,
             lin.seg_N_tot,
             lin.seg_xi,
-            self.twpa.Ip0 if pump_Ip0 is None else pump_Ip0,
+            DEFAULT_IP0 if pump_Ip0 is None else pump_Ip0,
             process,
             mixing,
             signal_mode,
@@ -250,7 +265,7 @@ class TWPAnalysis(BaseModel):
         tones: Optional[Mapping[str, float]] = None,
         initial_amplitudes_fwd: Optional[Union[List[float], np.ndarray]] = None,
         initial_amplitudes_bwd: Optional[Union[List[float], np.ndarray]] = None,
-        thin: int = 50,
+        points: int = 500,
         bloch_config: Optional[BlochSolverConfig] = None,
         rk_config: Optional[RKSolverConfig] = None,
     ) -> GainResult:
@@ -265,7 +280,7 @@ class TWPAnalysis(BaseModel):
                 ``phase_matching(...).optimal_pump_freq``.
             Is0: Signal current amplitude injected at x=0 (A).
             Ip0: Pump current amplitude injected at x=0 (A); defaults to
-                ``twpa.Ip0``. From a power in dBm use
+                ``DEFAULT_IP0``. From a power in dBm use
                 ``twpasolver.mathutils.dBm_to_I(P_dBm, Z0=twpa.Z0_ref)``.
             model: ``"simple"`` (forward-only textbook CMEs, no reflections or
                 connectors) or ``"bloch"`` (forward-backward CMEs in the Bloch
@@ -278,15 +293,18 @@ class TWPAnalysis(BaseModel):
                 incident at x=0 and at x=L, shape (n_modes,) or (n_freq, n_modes);
                 ``initial_amplitudes_fwd`` overrides ``Is0`` and ``Ip0``. Backward
                 inputs need ``"bloch"``.
-            thin: Approximate spacing in unit cells of the stored positions:
-                ``N_tot // thin`` points (at least two), evenly spaced and including
-                both ends. ``bloch`` iterates its envelopes on this grid (plus
-                segment edges), so it also sets their interpolation accuracy.
+            points: Approximate number of stored positions, evenly spaced over the
+                device and including both ends, with a spacing of a whole number of
+                unit cells that divides ``N_tot`` (the nearest to the requested
+                number; evenly spaced otherwise, e.g. for a prime ``N_tot``).
+                ``bloch`` iterates its envelopes on this grid (plus segment edges),
+                so it also sets their interpolation accuracy: ~500 points are
+                within 0.01 dB of a converged grid on the benchmark devices.
             bloch_config: Settings of ``"bloch"`` (default ``BlochSolverConfig()``).
             rk_config: Settings of the RK45 integrator (default ``RKSolverConfig()``).
         """
-        if thin < 1:
-            raise ValueError(f"thin must be >= 1, got {thin}.")
+        if points < 2:
+            raise ValueError(f"points must be >= 2, got {points}.")
         try:
             model = GainModel(model)
         except ValueError:
@@ -333,12 +351,12 @@ class TWPAnalysis(BaseModel):
 
         y0_fwd = amplitudes(
             initial_amplitudes_fwd,
-            {pump_mode: self.twpa.Ip0 if Ip0 is None else Ip0, signal_mode: Is0},
+            {pump_mode: DEFAULT_IP0 if Ip0 is None else Ip0, signal_mode: Is0},
         )
+        y0_bwd = amplitudes(initial_amplitudes_bwd, {})
+        pump_warning(self.twpa, float(max(np.abs(y0_fwd).max(), np.abs(y0_bwd).max())))
         N_tot = self.twpa.N_tot
-        x = np.linspace(
-            0, N_tot, max(2, int(N_tot / thin)), endpoint=True, dtype=np.float64
-        )
+        x = _positions(N_tot, points)
         rk = rk_config if rk_config is not None else RKSolverConfig()
         meta = dict(
             unit=self.unit,
@@ -348,14 +366,20 @@ class TWPAnalysis(BaseModel):
             pump_mode=pump_mode,
         )
         if model == GainModel.BLOCH:
+            frozen = None
+            if bloch_config.small_signal and bloch_config.freeze_pump:
+                # Pumps: order 0 in the signal (their small-signal rows have pump factors only).
+                ms = as_mode_set(modes)
+                frozen = ms.matrix[:, ms.independent.index(signal_mode)] == 0
             return solve_bloch(
                 pr,
                 y0_fwd,
-                amplitudes(initial_amplitudes_bwd, {}),
+                y0_bwd,
                 x,
                 self.ports,
                 bloch_config,
                 rk,
+                frozen=frozen,
                 **meta,
             )
         return solve_simple(pr, y0_fwd, x, rk, **meta)

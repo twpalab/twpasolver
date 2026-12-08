@@ -20,7 +20,7 @@ Physics summary (package convention exp(+j omega t), forward ~ exp(-gamma x))
   ``dA-_n/dx = +(j omega_n / 2 W_n) <L Pi_n phi+_n> e^{-gamma x}``.
   The backward solve runs in the mirrored coordinate s = L - x, which flips
   the sign of the second equation: both solves use the prefactor
-  ``-j omega_n / W_n`` (times the RWA multiplicity/4 and epsilon or xi),
+  ``-j omega_n / W_n`` (times the RWA coefficient and the element weights),
   and differ only in the partner profile (phi- for the forward target, phi+
   for the backward one) and in which profile each input carries
   (own direction vs counter direction). Reciprocal vectors ``2 pi m / d_s``,
@@ -117,25 +117,34 @@ from twpasolver.cmes.bloch_common import (
     _anderson_mix,
     _bloch_row_coeffs,
     _cubic_stencil,
+    _expm,
     _expm_2x2,
     _filter_wm_terms_bloch,
     _interp_rows,
     _mode_scales,
     _relative_residual,
     _stencil_value,
+    _weak_scales,
 )
 from twpasolver.cmes.rk45 import rk45_solve
 from twpasolver.cmes.solver_config import (
     BLOCH_M_MAX_AUTO_BASE,
     BlochSolverConfig,
     RKSolverConfig,
+    input_scale,
 )
 from twpasolver.logger import log
 
 _DEFAULTS = BlochSolverConfig()
 
-# Grid points per supercell of the exact edge-mode solve.
-EDGE_SUBSTEPS = 4
+# Grid of the exact edge-mode solve: at least EDGE_SUBSTEPS points per supercell
+# (the sources turn by up to kappa_cutoff * pi per supercell), and steps h with
+# |K| h <= EDGE_BRAGG_STEP for the edge generator K of the segment.
+EDGE_SUBSTEPS = 2
+EDGE_BRAGG_STEP = 0.25
+# Grid spacing (unit cells) of the frozen modes (pumps solved once): their cubic
+# interpolation error in the right-hand sides goes as spacing^4.
+FROZEN_SPACING = 4.0
 
 # --------------------------------------------------------------------------- #
 # Linear pieces (plain NumPy)
@@ -647,6 +656,264 @@ def _edge_sources_segmented(
 
 
 @nb.njit(cache=True)
+def _edge_bvp_prepare(K_seg, xs, sub_off, J, rho_out, t_j, tp_j, rhoL_j, rhoR_j, Phi_j):
+    """
+    Source-free part of :func:`_edge_bvp_solve_segmented`: the step propagators
+    ``P`` (n, 2, 2) and the Riccati coefficients ``R`` (n,), which do not depend
+    on the sources (fixed over the passes when ``J`` is).
+    """
+    n_seg = K_seg.shape[0]
+    n = xs.shape[0]
+    P = np.empty((n, 2, 2), dtype=np.complex128)
+    for s in range(n_seg):
+        for j in range(sub_off[s], sub_off[s + 1] - 1):
+            P[j] = _expm_2x2((K_seg[s] + 0.5 * (J[j] + J[j + 1])) * (xs[j + 1] - xs[j]))
+    R = np.empty(n, dtype=np.complex128)
+    R[n - 1] = rho_out
+    for s in range(n_seg - 1, -1, -1):
+        lo = sub_off[s]
+        hi = sub_off[s + 1]
+        for j in range(hi - 2, lo - 1, -1):
+            a, b, c, d = P[j, 0, 0], P[j, 0, 1], P[j, 1, 0], P[j, 1, 1]
+            R[j] = (R[j + 1] * a - c) / (d - R[j + 1] * b)
+        if s > 0:
+            e2 = np.exp(2j * Phi_j[s])
+            r_r = rhoR_j[s] / e2
+            R[lo - 1] = rhoL_j[s] * e2 + tp_j[s] * R[lo] * t_j[s] / (1.0 - r_r * R[lo])
+    return P, R
+
+
+@nb.njit(cache=True)
+def _edge_bvp_apply(
+    P, R, xs, sub_off, S_plus, S_minus, cp_in, rho_in, cm_out, t_j, tp_j, rhoR_j, Phi_j
+):
+    """Sources part of :func:`_edge_bvp_solve_segmented` (``P, R``: :func:`_edge_bvp_prepare`)."""
+    n_seg = sub_off.shape[0] - 1
+    n = xs.shape[0]
+    sp = np.zeros(n, dtype=np.complex128)
+    sm = np.zeros(n, dtype=np.complex128)
+    for s in range(n_seg):
+        for j in range(sub_off[s], sub_off[s + 1] - 1):
+            h = xs[j + 1] - xs[j]
+            a, b, c, d = P[j, 0, 0], P[j, 0, 1], P[j, 1, 0], P[j, 1, 1]
+            sp[j] = 0.5 * h * (a * S_plus[j] + b * S_minus[j] + S_plus[j + 1])
+            sm[j] = 0.5 * h * (c * S_plus[j] + d * S_minus[j] + S_minus[j + 1])
+    return _edge_bvp_sweep(
+        P, R, sp, sm, sub_off, cp_in, rho_in, cm_out, t_j, tp_j, rhoR_j, Phi_j
+    )
+
+
+@nb.njit(cache=True)
+def _edge_bvp_sweep(
+    P, R, sp, sm, sub_off, cp_in, rho_in, cm_out, t_j, tp_j, rhoR_j, Phi_j
+):
+    """
+    Two-point sweep of the edge BVP with the step propagators ``P``, Riccati
+    coefficients ``R`` and the step source contributions ``(sp, sm)``:
+    ``c(x_{j+1}) = P_j c(x_j) + (sp_j, sm_j)``.
+    """
+    n_seg = sub_off.shape[0] - 1
+    n = sp.shape[0]
+    Q = np.empty(n, dtype=np.complex128)
+    Q[n - 1] = cm_out
+    for s in range(n_seg - 1, -1, -1):
+        lo = sub_off[s]
+        hi = sub_off[s + 1]
+        for j in range(hi - 2, lo - 1, -1):
+            b, d = P[j, 0, 1], P[j, 1, 1]
+            Q[j] = (R[j + 1] * sp[j] + Q[j + 1] - sm[j]) / (d - R[j + 1] * b)
+        if s > 0:
+            r_r = rhoR_j[s] / np.exp(2j * Phi_j[s])
+            Q[lo - 1] = tp_j[s] * Q[lo] / (1.0 - r_r * R[lo])
+    c_plus = np.empty(n, dtype=np.complex128)
+    c_minus = np.empty(n, dtype=np.complex128)
+    c_plus[0] = (cp_in + rho_in * Q[0]) / (1.0 - rho_in * R[0])
+    c_minus[0] = R[0] * c_plus[0] + Q[0]
+    for s in range(n_seg):
+        lo = sub_off[s]
+        hi = sub_off[s + 1]
+        if s > 0:
+            r_r = rhoR_j[s] / np.exp(2j * Phi_j[s])
+            den = 1.0 - r_r * R[lo]
+            c_plus[lo] = (t_j[s] * c_plus[lo - 1] + r_r * Q[lo]) / den
+            c_minus[lo] = R[lo] * c_plus[lo] + Q[lo]
+        for j in range(lo, hi - 1):
+            c_plus[j + 1] = P[j, 0, 0] * c_plus[j] + P[j, 0, 1] * c_minus[j] + sp[j]
+            c_minus[j + 1] = R[j + 1] * c_plus[j + 1] + Q[j + 1]
+    return c_plus, c_minus
+
+
+@nb.njit(cache=True)
+def _edge_phi(K_seg, J, xs, sub_off, gt, gr, goff, f, row, sign):
+    """
+    Exact source integrals of one step for the groups targeting edge mode ``f``:
+    for a source ``a(u) e^{j rho u} e_row`` (``rho = sign * r``, ``a`` linear over
+    the step ``h``) the step contribution is ``Phi0 a(0) + Phi1 (a(h) - a(0))``
+    with ``Phi0 = int_0^h e^{M (h - u)} e^{j rho u} du e_row``, ``Phi1`` the same
+    weighted by ``u / h`` and ``M = K + J`` (midpoint). With ``Z = M - j rho``:
+    ``int_0^h e^{Z (h - u)} u^n du`` by its Taylor series for ``|Z h| <= 1`` and by the
+    resolvent recursion ``I_n = Z^-1 (n I_{n-1} - h^n)`` otherwise; near a
+    resonance (``Z`` nearly singular) from a 4x4 exponential (Van Loan).
+    Returns ``Phi0, Phi1`` (n_xs, ng_max, 2), groups by their index within the
+    segment.
+    """
+    n_seg = sub_off.shape[0] - 1
+    ng_max = 0
+    for s in range(n_seg):
+        ng_max = max(ng_max, goff[s + 1] - goff[s])
+    phi0 = np.zeros((xs.shape[0], ng_max, 2), dtype=np.complex128)
+    phi1 = np.zeros((xs.shape[0], ng_max, 2), dtype=np.complex128)
+    A = np.zeros((4, 4), dtype=np.complex128)
+    for s in range(n_seg):
+        for j in range(sub_off[s], sub_off[s + 1] - 1):
+            h = xs[j + 1] - xs[j]
+            M = K_seg[s] + 0.5 * (J[j] + J[j + 1])
+            P = _expm_2x2(M * h)
+            for g in range(goff[s], goff[s + 1]):
+                if gt[g] != f:
+                    continue
+                rho = sign * gr[g]
+                eh = np.exp(1j * rho * h)
+                Zh = M * h
+                Zh[0, 0] -= 1j * rho * h
+                Zh[1, 1] -= 1j * rho * h
+                tr = Zh[0, 0] + Zh[1, 1]
+                det = Zh[0, 0] * Zh[1, 1] - Zh[0, 1] * Zh[1, 0]
+                disc = np.sqrt(0.25 * tr * tr - det)
+                lam = min(abs(0.5 * tr + disc), abs(0.5 * tr - disc))
+                nrm = max(abs(Zh[0, 0]) + abs(Zh[1, 0]), abs(Zh[0, 1]) + abs(Zh[1, 1]))
+                g_loc = g - goff[s]
+                if nrm <= 1.0:
+                    # I0 = h sum (Zh)^k / (k+1)!, I1 = h^2 sum (Zh)^k / (k+2)!, on e_row
+                    t = np.zeros(2, dtype=np.complex128)
+                    t[row] = 1.0
+                    i0 = t / 1.0
+                    i1 = t / 2.0
+                    fac0, fac1 = 1.0, 2.0
+                    for kk in range(1, 30):
+                        t = Zh @ t
+                        fac0 *= kk + 1.0
+                        fac1 *= kk + 2.0
+                        i0 = i0 + t / fac0
+                        i1 = i1 + t / fac1
+                        if np.abs(t).max() / fac0 < 1e-17:
+                            break
+                    for r in range(2):
+                        phi0[j, g_loc, r] = eh * h * i0[r]
+                        phi1[j, g_loc, r] = eh * h * i1[r]
+                elif lam >= 0.25:
+                    inv = np.empty((2, 2), dtype=np.complex128)
+                    inv[0, 0], inv[1, 1] = Zh[1, 1] / det, Zh[0, 0] / det
+                    inv[0, 1], inv[1, 0] = -Zh[0, 1] / det, -Zh[1, 0] / det
+                    Em = P / eh  # e^{Z h}
+                    # dimensionless: I0 / h = (Zh)^-1 (e^{Zh} - 1), I1 / h^2 = (Zh)^-1 (I0 / h - 1)
+                    i0 = inv[:, row] * 0.0
+                    for r in range(2):
+                        i0[r] = (
+                            inv[r, 0] * Em[0, row]
+                            + inv[r, 1] * Em[1, row]
+                            - inv[r, row]
+                        )
+                    i1 = inv @ i0
+                    i1[0] -= inv[0, row]
+                    i1[1] -= inv[1, row]
+                    for r in range(2):
+                        phi0[j, g_loc, r] = eh * h * i0[r]
+                        phi1[j, g_loc, r] = eh * h * i1[r]
+                else:
+                    A[:, :] = 0.0
+                    A[:2, :2] = M * h
+                    A[row, 2] = h
+                    A[2, 2] = 1j * rho * h
+                    A[3, 3] = A[2, 2]
+                    A[2, 3] = 1.0
+                    E = _expm(A)
+                    for r in range(2):
+                        phi0[j, g_loc, r] = E[r, 2]
+                        phi1[j, g_loc, r] = E[r, 3]
+    return phi0, phi1
+
+
+@nb.njit(cache=True)
+def _edge_step_sources(
+    qq,
+    f,
+    xs,
+    sub_off,
+    terms_f,
+    terms_b,
+    phi_f0,
+    phi_f1,
+    phi_b0,
+    phi_b1,
+    Q_fwd,
+    Q_bwd,
+    fidx_x,
+    fidx_s,
+    A_fwd,
+    A_bwd,
+    pe,
+):
+    """
+    Step source contributions ``(sp, sm)`` of edge mode ``f`` on the node grid
+    ``xs`` (= the internal grid ``x_int``): group amplitudes at the nodes (weak
+    envelopes read there, pump products ``Q`` at the fine-grid indices
+    ``fidx_x`` / ``fidx_s``), integrated over each step with the exact phases
+    of :func:`_edge_phi` (``phi_*[qq]``).
+    """
+    n_modes = A_fwd.shape[0]
+    n_seg = sub_off.shape[0] - 1
+    n = xs.shape[0]
+    sp = np.zeros(n, dtype=np.complex128)
+    sm = np.zeros(n, dtype=np.complex128)
+    for d in range(2):
+        gt, gs, gr, goff, tg, tc, tq, toff, qid, qoff = terms_f if d == 0 else terms_b
+        ph0 = phi_f0 if d == 0 else phi_b0
+        ph1 = phi_f1 if d == 0 else phi_b1
+        Qd = Q_fwd if d == 0 else Q_bwd
+        for s in range(n_seg):
+            lo, hi = sub_off[s], sub_off[s + 1]
+            ng = goff[s + 1] - goff[s]
+            amp = np.zeros((hi - lo, ng), dtype=np.complex128)
+            kg = np.empty(ng, dtype=np.complex128)
+            for j in range(lo, hi):
+                js = n - 1 - j  # the same node on the mirrored grid
+                fi = fidx_x[j] if d == 0 else fidx_s[js]
+                for g in range(ng):
+                    kg[g] = 0.0
+                for h in range(toff[s], toff[s + 1]):
+                    kg[tg[h]] += tc[h] * Qd[qid[qoff[s] + tq[h]], fi]
+                # phase e^{j r xl}: xl from the segment start in the solve coordinate
+                xl = xs[j] - xs[lo] if d == 0 else xs[hi - 1] - xs[j]
+                for g in range(ng):
+                    gg = goff[s] + g
+                    if gt[gg] != f:
+                        continue
+                    src = gs[gg]
+                    b = src % n_modes
+                    if d == 0:
+                        w = A_fwd[b, j] if src < 2 * n_modes else A_bwd[b, js]
+                    else:
+                        w = A_bwd[b, js] if src < 2 * n_modes else A_fwd[b, j]
+                    if (src // n_modes) % 2 == 1:
+                        w = np.conj(w)
+                    amp[j - lo, g] = kg[g] * w * np.exp(1j * gr[gg] * xl)
+            fac = 1.0 if d == 0 else -pe
+            sgn = 1.0 if d == 0 else -1.0  # rho = sgn * r: the phase runs backward in x
+            for j in range(lo, hi - 1):
+                for g in range(ng):
+                    a0 = amp[j - lo, g]
+                    if a0 == 0.0 and amp[j + 1 - lo, g] == 0.0:
+                        continue
+                    # slow amplitude at the step end: the node value without the step's phase
+                    rot = np.exp(-1j * sgn * gr[goff[s] + g] * (xs[j + 1] - xs[j]))
+                    da = amp[j + 1 - lo, g] * rot - a0
+                    sp[j] += fac * (ph0[qq, j, g, 0] * a0 + ph1[qq, j, g, 0] * da)
+                    sm[j] += fac * (ph0[qq, j, g, 1] * a0 + ph1[qq, j, g, 1] * da)
+    return sp, sm
+
+
+@nb.njit(cache=True)
 def _edge_bvp_solve_segmented(
     K_seg,
     xs,
@@ -679,55 +946,24 @@ def _edge_bvp_solve_segmented(
     ``c+(0) = cp_in + rho_in c-(0)``. Returns ``(c_plus, c_minus)`` on ``xs``,
     with the left and right limits at each junction in the two segments.
     """
-    n_seg = K_seg.shape[0]
-    n = xs.shape[0]
-    P = np.empty((n, 2, 2), dtype=np.complex128)
-    sp = np.zeros(n, dtype=np.complex128)
-    sm = np.zeros(n, dtype=np.complex128)
-    for s in range(n_seg):
-        lo = sub_off[s]
-        hi = sub_off[s + 1]
-        h = xs[lo + 1] - xs[lo]
-        for j in range(lo, hi - 1):
-            P[j] = _expm_2x2((K_seg[s] + 0.5 * (J[j] + J[j + 1])) * h)
-            a, b, c, d = P[j, 0, 0], P[j, 0, 1], P[j, 1, 0], P[j, 1, 1]
-            sp[j] = 0.5 * h * (a * S_plus[j] + b * S_minus[j] + S_plus[j + 1])
-            sm[j] = 0.5 * h * (c * S_plus[j] + d * S_minus[j] + S_minus[j + 1])
-    R = np.empty(n, dtype=np.complex128)
-    Q = np.empty(n, dtype=np.complex128)
-    R[n - 1] = rho_out
-    Q[n - 1] = cm_out
-    for s in range(n_seg - 1, -1, -1):
-        lo = sub_off[s]
-        hi = sub_off[s + 1]
-        for j in range(hi - 2, lo - 1, -1):
-            a, b, c, d = P[j, 0, 0], P[j, 0, 1], P[j, 1, 0], P[j, 1, 1]
-            den = d - R[j + 1] * b
-            R[j] = (R[j + 1] * a - c) / den
-            Q[j] = (R[j + 1] * sp[j] + Q[j + 1] - sm[j]) / den
-        if s > 0:
-            e2 = np.exp(2j * Phi_j[s])
-            r_r = rhoR_j[s] / e2
-            r_l = rhoL_j[s] * e2
-            den = 1.0 - r_r * R[lo]
-            R[lo - 1] = r_l + tp_j[s] * R[lo] * t_j[s] / den
-            Q[lo - 1] = tp_j[s] * Q[lo] / den
-    c_plus = np.empty(n, dtype=np.complex128)
-    c_minus = np.empty(n, dtype=np.complex128)
-    c_plus[0] = (cp_in + rho_in * Q[0]) / (1.0 - rho_in * R[0])
-    c_minus[0] = R[0] * c_plus[0] + Q[0]
-    for s in range(n_seg):
-        lo = sub_off[s]
-        hi = sub_off[s + 1]
-        if s > 0:
-            r_r = rhoR_j[s] / np.exp(2j * Phi_j[s])
-            den = 1.0 - r_r * R[lo]
-            c_plus[lo] = (t_j[s] * c_plus[lo - 1] + r_r * Q[lo]) / den
-            c_minus[lo] = R[lo] * c_plus[lo] + Q[lo]
-        for j in range(lo, hi - 1):
-            c_plus[j + 1] = P[j, 0, 0] * c_plus[j] + P[j, 0, 1] * c_minus[j] + sp[j]
-            c_minus[j + 1] = R[j + 1] * c_plus[j + 1] + Q[j + 1]
-    return c_plus, c_minus
+    P, R = _edge_bvp_prepare(
+        K_seg, xs, sub_off, J, rho_out, t_j, tp_j, rhoL_j, rhoR_j, Phi_j
+    )
+    return _edge_bvp_apply(
+        P,
+        R,
+        xs,
+        sub_off,
+        S_plus,
+        S_minus,
+        cp_in,
+        rho_in,
+        cm_out,
+        t_j,
+        tp_j,
+        rhoR_j,
+        Phi_j,
+    )
 
 
 @nb.njit(cache=True)
@@ -740,7 +976,8 @@ def _segment_rows(
     prefac_seg,
     phi_plus_seg,
     phi_minus_seg,
-    L_nl,
+    w3_nl,
+    w4_nl,
     positions,
     n_cells,
     pw3_seg,
@@ -789,31 +1026,39 @@ def _segment_rows(
         pp = np.ascontiguousarray(phi_plus_seg[s])
         pm = np.ascontiguousarray(phi_minus_seg[s])
         pf = np.ascontiguousarray(prefac_seg[s])
-        Ls = np.ascontiguousarray(L_nl[s])
+        w3s = np.ascontiguousarray(w3_nl[s])
+        w4s = np.ascontiguousarray(w4_nl[s])
         ps = np.ascontiguousarray(positions[s])
         b3 = np.ascontiguousarray(base_3wm[s])
         b4 = np.ascontiguousarray(base_4wm[s])
-        cf3 = _bloch_row_coeffs(a3, b3, pf, pp, pm, Ls, ps, nc, True)
-        cb3 = _bloch_row_coeffs(a3, b3, pf, pp, pm, Ls, ps, nc, False)
-        cf4 = _bloch_row_coeffs(a4, b4, pf, pp, pm, Ls, ps, nc, True)
-        cb4 = _bloch_row_coeffs(a4, b4, pf, pp, pm, Ls, ps, nc, False)
+        cf3 = _bloch_row_coeffs(a3, b3, pf, pp, pm, w3s, ps, nc, True)
+        cb3 = _bloch_row_coeffs(a3, b3, pf, pp, pm, w3s, ps, nc, False)
+        cf4 = _bloch_row_coeffs(a4, b4, pf, pp, pm, w4s, ps, nc, True)
+        cb4 = _bloch_row_coeffs(a4, b4, pf, pp, pm, w4s, ps, nc, False)
         g_unit = 2.0 * np.pi / nc
+        # Rows of switched-off processes are dropped: their exp factors may overflow.
         o = off3[s]
         for r in range(a3.shape[0]):
             w = pw3_seg[s, a3[r, 3]]
-            r3[o + r] = a3[r]
-            g3[o + r] = a3[r, 4] * g_unit
-            c3f[o + r] = cf3[r] * w
-            c3b[o + r] = cb3[r] * w
-        off3[s + 1] = o + a3.shape[0]
+            if w == 0.0:
+                continue
+            r3[o] = a3[r]
+            g3[o] = a3[r, 4] * g_unit
+            c3f[o] = cf3[r] * w
+            c3b[o] = cb3[r] * w
+            o += 1
+        off3[s + 1] = o
         o = off4[s]
         for r in range(a4.shape[0]):
             w = pw4_seg[s, a4[r, 4]]
-            r4[o + r] = a4[r]
-            g4[o + r] = a4[r, 5] * g_unit
-            c4f[o + r] = cf4[r] * w
-            c4b[o + r] = cb4[r] * w
-        off4[s + 1] = o + a4.shape[0]
+            if w == 0.0:
+                continue
+            r4[o] = a4[r]
+            g4[o] = a4[r, 5] * g_unit
+            c4f[o] = cf4[r] * w
+            c4b[o] = cb4[r] * w
+            o += 1
+        off4[s + 1] = o
     n3 = off3[n_seg]
     n4 = off4[n_seg]
     return (
@@ -932,6 +1177,468 @@ def _sweep(
     return A
 
 
+# --------------------------------------------------------------------------- #
+# Small-signal rows around fixed pumps
+# --------------------------------------------------------------------------- #
+#
+# With small-signal rows every term driving a weak mode has one weak factor and
+# pump factors otherwise. With the pumps fixed, a term of segment s reads, in the
+# envelope frame (carriers divided out),
+#     c e^{j Theta} e^{j r xl} Q(x) w,
+# with xl the segment-local coordinate, w the weak envelope (own, counter or
+# conjugated), r = G - kappa_t + sum(+-kappa) the residual phase, Theta the
+# constant carrier phase at the segment start and Q the product of the pump
+# envelopes of the term. The products Q of every pair of pump fields do not
+# depend on the frequency point: they are tabulated once on the fine pump grid
+# (:func:`_pump_products`). Per point, terms with the same target, weak factor
+# and r form a group; terms of a group with the same Q are merged. An RHS
+# evaluation is then one lookup per pump product in use, one product per term
+# and one shared exponential and product per group.
+
+
+def _pump_products(own, ctr, pumps):
+    """
+    Products of every pair of pump fields on the own fine grid, ``((4 P + 1)^2, n_f)``.
+
+    Fields (slots): own, conj own, counter, conj counter of every pump (``ctr``
+    is on the mirrored grid: reversed here), preceded by 1; row
+    ``(s0 + 1) (4 P + 1) + s1 + 1`` is the product of slots ``s0, s1`` (-1: none).
+    """
+    c = ctr[pumps][:, ::-1]
+    slots = np.concatenate(
+        [np.ones((1, own.shape[1])), own[pumps], own[pumps].conj(), c, c.conj()]
+    )
+    return np.ascontiguousarray(
+        (slots[:, None, :] * slots[None, :, :]).reshape(-1, own.shape[1])
+    )
+
+
+@nb.njit(cache=True)
+def _add_linear_rows(
+    rows,
+    lo,
+    hi,
+    n_in,
+    gs,
+    coeffs,
+    k,
+    phi0,
+    cphi0,
+    Ls,
+    pump_index,
+    g_start,
+    t_start,
+    gt,
+    gsrc,
+    gr,
+    ng,
+    tg,
+    tc,
+    tq,
+    nt,
+):
+    """Append rows ``lo:hi`` (``n_in`` inputs) of a segment as merged terms; returns ``ng, nt``."""
+    n_modes = pump_index.shape[0]
+    n_p = 0
+    for b in range(n_modes):
+        if pump_index[b] >= 0:
+            n_p += 1
+    for r in range(lo, hi):
+        t = rows[r, 0]
+        theta = -phi0[t]
+        slope = gs[r] - k[t]
+        weak = -1
+        s0 = -1
+        s1 = -1
+        for q in range(1, n_in + 1):
+            f = rows[r, q]
+            b = f % n_modes
+            kind = f // n_modes
+            sg = -1.0 if kind % 2 == 1 else 1.0
+            if kind < 2:
+                theta += sg * phi0[b]
+                slope += sg * k[b]
+            else:
+                theta += sg * (cphi0[b] + k[b] * Ls)
+                slope -= sg * k[b]
+            if pump_index[b] >= 0:
+                slot = kind * n_p + pump_index[b]
+                if s0 < 0:
+                    s0 = slot
+                else:
+                    s1 = slot
+            else:
+                weak = f
+        if weak < 0:
+            continue  # no weak factor: not a small-signal row of a weak mode
+        if s1 >= 0 and s1 < s0:
+            s0, s1 = s1, s0
+        pat = (s0 + 1) * (4 * n_p + 1) + s1 + 1
+        g = -1
+        for h in range(g_start, ng):
+            if (
+                gt[h] == t
+                and gsrc[h] == weak
+                and abs(gr[h] - slope) <= 1e-12 * (1.0 + abs(slope))
+            ):
+                g = h
+                break
+        if g < 0:
+            g = ng
+            gt[g] = t
+            gsrc[g] = weak
+            gr[g] = slope
+            ng += 1
+        c = coeffs[r] * np.exp(1j * theta)
+        m = -1
+        for h in range(t_start, nt):
+            if tg[h] == g and tq[h] == pat:
+                m = h
+                break
+        if m < 0:
+            tg[nt] = g
+            tq[nt] = pat
+            tc[nt] = c
+            nt += 1
+        else:
+            tc[m] += c
+    return ng, nt
+
+
+@nb.njit(cache=True)
+def _linear_terms(
+    r3,
+    r4,
+    off3,
+    off4,
+    g3,
+    g4,
+    c3,
+    c4,
+    kappas_seg,
+    Phi_own,
+    Phi_ctr,
+    seg_bounds,
+    pump_index,
+    backward,
+):
+    """
+    Merged small-signal terms of every segment for one solve direction.
+
+    Returns per group the target ``gt``, the weak factor ``gsrc`` (field index
+    as in :func:`_rhs_fields`) and the residual phase ``gr``, sorted by ``gr``
+    within each segment (offsets ``goff``); per term its group (local to the
+    segment) ``tg``, coefficient ``tc`` and slot ``tq`` in the segment's list of
+    pump products ``qid`` (rows of :func:`_pump_products`), with offsets
+    ``toff`` and ``qoff``.
+    """
+    n_seg = kappas_seg.shape[0]
+    n_rows = r3.shape[0] + r4.shape[0]
+    gt = np.empty(n_rows, dtype=np.int64)
+    gsrc = np.empty(n_rows, dtype=np.int64)
+    gr = np.empty(n_rows, dtype=np.float64)
+    tg = np.empty(n_rows, dtype=np.int64)
+    tc = np.empty(n_rows, dtype=np.complex128)
+    tq = np.empty(n_rows, dtype=np.int64)
+    qid = np.empty(n_rows, dtype=np.int64)
+    goff = np.zeros(n_seg + 1, dtype=np.int64)
+    toff = np.zeros(n_seg + 1, dtype=np.int64)
+    qoff = np.zeros(n_seg + 1, dtype=np.int64)
+    ng = 0
+    nt = 0
+    nq = 0
+    for s in range(n_seg):
+        p = n_seg - 1 - s if backward else s
+        c = n_seg - 1 - p
+        k = np.ascontiguousarray(kappas_seg[s])
+        phi0 = np.ascontiguousarray(Phi_own[:, p])
+        cphi0 = np.ascontiguousarray(Phi_ctr[:, c])
+        Ls = seg_bounds[s + 1] - seg_bounds[s]
+        g_start = ng
+        t_start = nt
+        ng, nt = _add_linear_rows(
+            r3,
+            off3[s],
+            off3[s + 1],
+            2,
+            g3,
+            c3,
+            k,
+            phi0,
+            cphi0,
+            Ls,
+            pump_index,
+            g_start,
+            t_start,
+            gt,
+            gsrc,
+            gr,
+            ng,
+            tg,
+            tc,
+            tq,
+            nt,
+        )
+        ng, nt = _add_linear_rows(
+            r4,
+            off4[s],
+            off4[s + 1],
+            3,
+            g4,
+            c4,
+            k,
+            phi0,
+            cphi0,
+            Ls,
+            pump_index,
+            g_start,
+            t_start,
+            gt,
+            gsrc,
+            gr,
+            ng,
+            tg,
+            tc,
+            tq,
+            nt,
+        )
+        # Groups sorted by residual phase (one exponential per value), local indices.
+        order = np.argsort(gr[g_start:ng])
+        new_of = np.empty(ng - g_start, dtype=np.int64)
+        new_of[order] = np.arange(ng - g_start)
+        gt[g_start:ng] = gt[g_start:ng][order]
+        gsrc[g_start:ng] = gsrc[g_start:ng][order]
+        gr[g_start:ng] = gr[g_start:ng][order]
+        q_start = nq
+        for h in range(t_start, nt):
+            tg[h] = new_of[tg[h] - g_start]
+            slot = -1
+            for u in range(q_start, nq):
+                if qid[u] == tq[h]:
+                    slot = u - q_start
+                    break
+            if slot < 0:
+                qid[nq] = tq[h]
+                slot = nq - q_start
+                nq += 1
+            tq[h] = slot
+        goff[s + 1] = ng
+        toff[s + 1] = nt
+        qoff[s + 1] = nq
+    return (
+        gt[:ng].copy(),
+        gsrc[:ng].copy(),
+        gr[:ng].copy(),
+        goff,
+        tg[:nt].copy(),
+        tc[:nt].copy(),
+        tq[:nt].copy(),
+        toff,
+        qid[:nq].copy(),
+        qoff,
+    )
+
+
+@nb.njit(inline="always")
+def _add_linear_terms(
+    out, cur, ctr, ph, gt, gsrc, tg, tc, tq, qid, Q, k0, w0, w1, w2, w3, qv, kg
+):
+    """
+    Add the terms of one segment (:func:`_linear_terms`) to ``out``: own and
+    counter weak envelopes ``cur``, ``ctr``, group phases ``ph`` (``e^{j r xl}``),
+    pump products ``Q`` at the stencil ``k0, w0..w3`` of the fine grid; ``qv``
+    and ``kg`` are work buffers (at least as long as ``qid`` and ``gt``).
+    """
+    n = cur.shape[0]
+    for u in range(qid.shape[0]):
+        qv[u] = _stencil_value(Q, qid[u], k0, w0, w1, w2, w3)
+    for g in range(gt.shape[0]):
+        kg[g] = 0.0
+    for h in range(tg.shape[0]):
+        kg[tg[h]] += tc[h] * qv[tq[h]]
+    for g in range(gt.shape[0]):
+        src = gsrc[g]
+        b = src % n
+        w = cur[b] if src < 2 * n else ctr[b]
+        if (src // n) % 2 == 1:
+            w = np.conj(w)
+        out[gt[g]] += kg[g] * ph[g] * w
+
+
+@nb.njit(cache=True)
+def bloch_fb_segment_rhs_linear(
+    x,
+    currents,
+    alphas,
+    x0,
+    gt,
+    gsrc,
+    gr,
+    tg,
+    tc,
+    tq,
+    qid,
+    Q,
+    fz_x,
+    fz_a,
+    ctr_x,
+    ctr_vals,
+    end,
+    edge_code,
+    own_x,
+    own_vals,
+    lin_own,
+    lin_ctr,
+    ctr_phase,
+):
+    """
+    Small-signal RHS around fixed pumps (code 3 in ``edge_code``, zero
+    derivative), with the terms of :func:`_linear_terms` and the pump products
+    ``Q`` on the fine grid (the segment is ``fz_x``, from index ``fz_a``).
+    Edge codes 1 and 2 as in :func:`bloch_fb_segment_rhs_edge`.
+    """
+    n = len(currents)
+    cur = currents.copy()
+    any_frozen = False
+    for i in range(n):
+        if edge_code[i] == 1.0:
+            any_frozen = True
+    if any_frozen:
+        i0, w0, w1, w2, w3 = _cubic_stencil(own_x, x)
+        for i in range(n):
+            if edge_code[i] == 1.0:
+                cur[i] = _stencil_value(own_vals, i, i0, w0, w1, w2, w3)
+    j0, v0, v1, v2, v3 = _cubic_stencil(ctr_x, end - x)
+    ctr = np.zeros(n, dtype=np.complex128)
+    for i in range(n):
+        if edge_code[i] != 3.0:
+            ctr[i] = _stencil_value(ctr_vals, i, j0, v0, v1, v2, v3)
+    i0, w0, w1, w2, w3 = _cubic_stencil(fz_x, x)
+    # Groups are sorted by r: one exponential per distinct value.
+    ph = np.empty(gt.shape[0], dtype=np.complex128)
+    r_prev = np.nan
+    e = 1.0 + 0.0j
+    for g in range(gt.shape[0]):
+        if gr[g] != r_prev:
+            r_prev = gr[g]
+            e = np.exp(1j * r_prev * (x - x0))
+        ph[g] = e
+    out = np.zeros(n, dtype=np.complex128)
+    _add_linear_terms(
+        out,
+        cur,
+        ctr,
+        ph,
+        gt,
+        gsrc,
+        tg,
+        tc,
+        tq,
+        qid,
+        Q,
+        fz_a + i0,
+        w0,
+        w1,
+        w2,
+        w3,
+        np.empty(qid.shape[0], dtype=np.complex128),
+        np.empty(gt.shape[0], dtype=np.complex128),
+    )
+    for i in range(n):
+        if edge_code[i] == 1.0 or edge_code[i] == 3.0:
+            out[i] = 0.0
+        else:
+            out[i] += alphas[i] * cur[i]
+            if edge_code[i] == 2.0:
+                out[i] += lin_own[i] * cur[i] + lin_ctr[i] * ctr_phase[i] * ctr[i]
+    return out
+
+
+@nb.njit(cache=True)
+def _sweep_linear(
+    I0,
+    ctr_field,
+    alphas_seg,
+    terms,
+    Q,
+    fz_grid,
+    fz_off,
+    own_grid,
+    ctr_grid,
+    own_off,
+    ctr_off,
+    Phi_own,
+    Phi_ctr,
+    t_jn,
+    rho_jn,
+    backward,
+    end,
+    rk,
+    edge_code,
+    own_full,
+    lin_own_seg,
+    lin_ctr_seg,
+    ctr_phase,
+):
+    """:func:`_sweep` with :func:`bloch_fb_segment_rhs_linear` (terms: :func:`_linear_terms`)."""
+    gt, gsrc, gr, goff, tg, tc, tq, toff, qid, qoff = terms
+    n_modes = I0.shape[0]
+    n_seg = own_off.shape[0] - 1
+    n_int = own_grid.shape[0]
+    A = np.empty((n_modes, n_int), dtype=np.complex128)
+    y0 = I0.copy()
+    for p in range(n_seg):
+        c = n_seg - 1 - p
+        s = c if backward else p  # physical segment
+        a = own_off[p]
+        b = own_off[p + 1]
+        ca = ctr_off[c]
+        cb = ctr_off[c + 1]
+        if p > 0:
+            jn = s + 1 if backward else s
+            for j in range(n_modes):
+                A_ctr = ctr_field[j, cb - 1] * np.exp(1j * Phi_ctr[j, c + 1])
+                y0[j] = t_jn[jn, j] * A[j, a - 1] + rho_jn[jn, j] * A_ctr * np.exp(
+                    -1j * Phi_own[j, p]
+                )
+        seg_x = np.ascontiguousarray(own_grid[a:b])
+        sol = rk45_solve(
+            bloch_fb_segment_rhs_linear,
+            (seg_x[0], seg_x[-1]),
+            y0,
+            args=(
+                np.ascontiguousarray(alphas_seg[s]),
+                seg_x[0],
+                gt[goff[s] : goff[s + 1]],
+                gsrc[goff[s] : goff[s + 1]],
+                gr[goff[s] : goff[s + 1]],
+                tg[toff[s] : toff[s + 1]],
+                tc[toff[s] : toff[s + 1]],
+                tq[toff[s] : toff[s + 1]],
+                qid[qoff[s] : qoff[s + 1]],
+                Q,
+                fz_grid[fz_off[p] : fz_off[p + 1]],
+                fz_off[p],
+                np.ascontiguousarray(ctr_grid[ca:cb]),
+                np.ascontiguousarray(ctr_field[:, ca:cb]),
+                end,
+                edge_code,
+                seg_x,
+                np.ascontiguousarray(own_full[:, a:b]),
+                np.ascontiguousarray(lin_own_seg[s]),
+                np.ascontiguousarray(lin_ctr_seg[s]),
+                ctr_phase,
+            ),
+            atol=rk[0],
+            rtol=rk[1],
+            t_eval=seg_x,
+            first_step=rk[2],
+            max_steps_per_cell=rk[3],
+        )
+        A[:, a:b] = sol
+    return A
+
+
 @nb.njit(parallel=True, cache=True)
 def _bloch_fb_solve_segmented(
     x_int,
@@ -950,7 +1657,8 @@ def _bloch_fb_solve_segmented(
     prefac_table,
     phi_plus_table,
     phi_minus_table,
-    L_nl,
+    w3_nl,
+    w4_nl,
     positions,
     n_cells,
     t_table,
@@ -978,11 +1686,29 @@ def _bloch_fb_solve_segmented(
     edge_K_table,
     edge_mode_table,
     phase_table,
+    frozen_mask,
+    frozen_fwd,
+    frozen_bwd,
+    fz_x,
+    fz_s,
+    fz_off,
+    Q_fwd,
+    Q_bwd,
+    pump_index,
+    fidx_x,
+    fidx_s,
 ):
     """
     Forward/backward Bloch CME solve for all frequency points (segmented).
 
     ``phase_table`` (n_freq, n_modes, n_seg + 1): :func:`segment_phases`.
+    Modes with ``frozen_mask > 0`` (fixed pumps, ``pump_index`` their order) are
+    not solved: their envelopes are ``frozen_fwd`` on ``x_int`` and
+    ``frozen_bwd`` on ``s_int``, and the small-signal terms use their products
+    ``Q_fwd`` / ``Q_bwd`` (:func:`_pump_products`) on the finer grids ``fz_x`` /
+    ``fz_s`` (segment offsets ``fz_off``); ``fidx_x`` / ``fidx_s`` are the
+    indices of the internal nodes on those grids.
+    Also returns the internal envelopes of the first frequency point.
     """
     n_freq = gammas_seg.shape[0]
     n_seg = gammas_seg.shape[1]
@@ -991,6 +1717,7 @@ def _bloch_fb_solve_segmented(
     n_x = take.shape[0]
     end = seg_bounds[n_seg]
     offsets_b = n_int - offsets[::-1]  # segment offsets on the mirrored s_int
+    fz_off_b = fz_x.shape[0] - fz_off[::-1]
 
     if save_all_passes:
         I_out = np.empty((2 * n_freq * passes, n_modes, n_x), dtype=np.complex128)
@@ -999,6 +1726,8 @@ def _bloch_fb_solve_segmented(
     converged_flags = np.zeros(n_freq, dtype=np.bool_)
     residuals = np.full(n_freq, np.inf)
     passes_used = np.zeros(n_freq, dtype=np.int64)
+    A0_fwd = np.zeros((n_modes, n_int), dtype=np.complex128)
+    A0_bwd = np.zeros((n_modes, n_int), dtype=np.complex128)
 
     for i in nb.prange(n_freq):  # pylint: disable=not-an-iterable
         alphas_seg = np.ascontiguousarray(gammas_seg[i].real)  # (n_seg, n_modes)
@@ -1042,7 +1771,8 @@ def _bloch_fb_solve_segmented(
             prefac_table[i],
             phi_plus_table[i],
             phi_minus_table[i],
-            L_nl,
+            w3_nl,
+            w4_nl,
             positions,
             n_cells,
             pw3_table[i],
@@ -1058,7 +1788,10 @@ def _bloch_fb_solve_segmented(
         # Edge-basis modes: predictor in the forward sweep (code 2), frozen in
         # the backward sweep (code 1), exact 2x2 solve across all segments and
         # junctions after both. Their attenuation is in K, not in the kernel.
-        is_flag = np.ascontiguousarray(edge_mode_table[i])
+        is_flag = edge_mode_table[i].copy()
+        for j in range(n_modes):
+            if frozen_mask[j] > 0.0:
+                is_flag[j] = 0.0
         n_flag = 0
         for j in range(n_modes):
             if is_flag[j] > 0.0:
@@ -1080,23 +1813,111 @@ def _bloch_fb_solve_segmented(
                     lin_own_seg[s, j] = edge_K_table[i, s, j, 0, 0]
                     lin_ctr_seg[s, j] = edge_K_table[i, s, j, 0, 1]
                 q += 1
-        sub_off = np.zeros(n_seg + 1, dtype=np.int64)
-        for s in range(n_seg):
-            ln = seg_bounds[s + 1] - seg_bounds[s]
-            sub_off[s + 1] = (
-                sub_off[s] + int(np.ceil(ln / n_cells[s] * EDGE_SUBSTEPS)) + 1
-            )
-        xs_edge = np.empty(sub_off[n_seg], dtype=np.float64)
-        for s in range(n_seg):
-            xs_edge[sub_off[s] : sub_off[s + 1]] = np.linspace(
-                seg_bounds[s], seg_bounds[s + 1], sub_off[s + 1] - sub_off[s]
-            )
+        linear = False
+        for j in range(n_modes):
+            if frozen_mask[j] > 0.0:
+                linear = True
+        if linear:
+            # Fixed pumps: the edge solve integrates the source phases exactly
+            # (_edge_phi), so its grid is the internal grid.
+            sub_off = offsets.copy()
+            xs_edge = x_int.copy()
+        else:
+            sub_off = np.zeros(n_seg + 1, dtype=np.int64)
+            for s in range(n_seg):
+                ln = seg_bounds[s + 1] - seg_bounds[s]
+                k_max = 0.0
+                for qe in range(n_flag):
+                    k_max = max(k_max, np.abs(edge_K_table[i, s, flag_idx[qe]]).max())
+                per_cell = max(EDGE_SUBSTEPS / n_cells[s], k_max / EDGE_BRAGG_STEP)
+                sub_off[s + 1] = sub_off[s] + int(np.ceil(ln * per_cell)) + 1
+            xs_edge = np.empty(sub_off[n_seg], dtype=np.float64)
+            for s in range(n_seg):
+                xs_edge[sub_off[s] : sub_off[s + 1]] = np.linspace(
+                    seg_bounds[s], seg_bounds[s + 1], sub_off[s + 1] - sub_off[s]
+                )
         own_bwd = np.zeros((n_modes, n_int), dtype=np.complex128)
+        for j in range(n_modes):
+            if frozen_mask[j] > 0.0:
+                code_fwd[j] = 3.0
+                code_bwd[j] = 3.0
+                A_bwd_i[j] = frozen_bwd[j]
         # Rows of the edge sources (S) and of their Jacobian (J); fixed over the passes.
         src3 = _edge_rows(r3, off3, c3f, c3b, g3, is_flag, n_modes, False)
         src4 = _edge_rows(r4, off4, c4f, c4b, g4, is_flag, n_modes, False)
         lin3 = _edge_rows(r3, off3, c3f, c3b, g3, is_flag, n_modes, True)
         lin4 = _edge_rows(r4, off4, c4f, c4b, g4, is_flag, n_modes, True)
+        # Fixed pumps: merged small-signal groups with tabulated pump coefficients.
+        # (no rows, so empty groups, without fixed pumps)
+        o3 = np.minimum(off3, r3.shape[0] if linear else 0)
+        o4 = np.minimum(off4, r4.shape[0] if linear else 0)
+        terms_f = _linear_terms(
+            r3,
+            r4,
+            o3,
+            o4,
+            g3,
+            g4,
+            c3f,
+            c4f,
+            kappas_seg,
+            Phi_f_b,
+            Phi_b_b,
+            seg_bounds,
+            pump_index,
+            False,
+        )
+        terms_b = _linear_terms(
+            r3,
+            r4,
+            o3,
+            o4,
+            g3,
+            g4,
+            c3b,
+            c4b,
+            kappas_seg,
+            Phi_b_b,
+            Phi_f_b,
+            seg_bounds,
+            pump_index,
+            True,
+        )
+        # The same for the sources of the edge modes.
+        e3 = np.minimum(src3[1], src3[0].shape[0] if linear else 0)
+        e4 = np.minimum(src4[1], src4[0].shape[0] if linear else 0)
+        edge_tf = _linear_terms(
+            src3[0],
+            src4[0],
+            e3,
+            e4,
+            src3[4],
+            src4[4],
+            src3[2],
+            src4[2],
+            kappas_seg,
+            Phi_f_b,
+            Phi_b_b,
+            seg_bounds,
+            pump_index,
+            False,
+        )
+        edge_tb = _linear_terms(
+            src3[0],
+            src4[0],
+            e3,
+            e4,
+            src3[4],
+            src4[4],
+            src3[3],
+            src4[3],
+            kappas_seg,
+            Phi_b_b,
+            Phi_f_b,
+            seg_bounds,
+            pump_index,
+            True,
+        )
 
         converged = False
         depth = anderson_depth
@@ -1113,40 +1934,87 @@ def _bloch_fb_solve_segmented(
         A_fwd_x = np.empty((n_modes, n_x), dtype=np.complex128)
         A_bwd_x = np.empty((n_modes, n_x), dtype=np.complex128)
 
+        # With fixed pumps, J and the edge propagators depend on the pumps only:
+        # computed on the first pass and kept.
+        edge_cached = False
+        P_e = np.empty((n_flag, xs_edge.shape[0], 2, 2), dtype=np.complex128)
+        R_e = np.empty((n_flag, xs_edge.shape[0]), dtype=np.complex128)
+        J_e = np.zeros((n_flag, xs_edge.shape[0], 2, 2), dtype=np.complex128)
+        S_p = np.zeros((n_flag, xs_edge.shape[0]), dtype=np.complex128)
+        S_m = np.zeros((n_flag, xs_edge.shape[0]), dtype=np.complex128)
+        ngf = 0
+        ngb = 0
+        for s in range(n_seg):
+            ngf = max(ngf, edge_tf[3][s + 1] - edge_tf[3][s])
+            ngb = max(ngb, edge_tb[3][s + 1] - edge_tb[3][s])
+        phf0 = np.zeros((n_flag, xs_edge.shape[0], ngf, 2), dtype=np.complex128)
+        phf1 = np.zeros((n_flag, xs_edge.shape[0], ngf, 2), dtype=np.complex128)
+        phb0 = np.zeros((n_flag, xs_edge.shape[0], ngb, 2), dtype=np.complex128)
+        phb1 = np.zeros((n_flag, xs_edge.shape[0], ngb, 2), dtype=np.complex128)
         u_k = A_bwd_i
         for k in range(passes):
             for qq in range(n_flag):
                 own_bwd[flag_idx[qq]] = u_k[flag_idx[qq]]
-            A_fwd_i = _sweep(
-                I_fwd,
-                u_k,
-                alphas_run,
-                kappas_seg,
-                r3,
-                r4,
-                off3,
-                off4,
-                g3,
-                g4,
-                c3f,
-                c4f,
-                x_int,
-                s_int,
-                offsets,
-                offsets_b,
-                Phi_f_b,
-                Phi_b_b,
-                t_j,
-                rhoR_j,
-                False,
-                end,
-                rk,
-                code_fwd,
-                own_bwd,
-                lin_own_seg,
-                lin_ctr_seg,
-                phase_end,
-            )
+            if linear:
+                A_fwd_i = _sweep_linear(
+                    I_fwd,
+                    u_k,
+                    alphas_run,
+                    terms_f,
+                    Q_fwd,
+                    fz_x,
+                    fz_off,
+                    x_int,
+                    s_int,
+                    offsets,
+                    offsets_b,
+                    Phi_f_b,
+                    Phi_b_b,
+                    t_j,
+                    rhoR_j,
+                    False,
+                    end,
+                    rk,
+                    code_fwd,
+                    own_bwd,
+                    lin_own_seg,
+                    lin_ctr_seg,
+                    phase_end,
+                )
+            else:
+                A_fwd_i = _sweep(
+                    I_fwd,
+                    u_k,
+                    alphas_run,
+                    kappas_seg,
+                    r3,
+                    r4,
+                    off3,
+                    off4,
+                    g3,
+                    g4,
+                    c3f,
+                    c4f,
+                    x_int,
+                    s_int,
+                    offsets,
+                    offsets_b,
+                    Phi_f_b,
+                    Phi_b_b,
+                    t_j,
+                    rhoR_j,
+                    False,
+                    end,
+                    rk,
+                    code_fwd,
+                    own_bwd,
+                    lin_own_seg,
+                    lin_ctr_seg,
+                    phase_end,
+                )
+            for j in range(n_modes):
+                if frozen_mask[j] > 0.0:
+                    A_fwd_i[j] = frozen_fwd[j]
 
             for j in range(n_modes):
                 I_bwd[j] = (
@@ -1154,79 +2022,183 @@ def _bloch_fb_solve_segmented(
                     + rho_out[j] * A_fwd_i[j, n_int - 1] * phase_end[j]
                 )
 
-            A_bwd_i = _sweep(
-                I_bwd,
-                A_fwd_i,
-                alphas_run,
-                kappas_seg,
-                r3,
-                r4,
-                off3,
-                off4,
-                g3,
-                g4,
-                c3b,
-                c4b,
-                s_int,
-                x_int,
-                offsets_b,
-                offsets,
-                Phi_b_b,
-                Phi_f_b,
-                tp_j,
-                rhoL_j,
-                True,
-                end,
-                rk,
-                code_bwd,
-                own_bwd,
-                lin_own_seg,
-                lin_ctr_seg,
-                phase_end,
-            )
+            if linear:
+                A_bwd_i = _sweep_linear(
+                    I_bwd,
+                    A_fwd_i,
+                    alphas_run,
+                    terms_b,
+                    Q_bwd,
+                    fz_s,
+                    fz_off_b,
+                    s_int,
+                    x_int,
+                    offsets_b,
+                    offsets,
+                    Phi_b_b,
+                    Phi_f_b,
+                    tp_j,
+                    rhoL_j,
+                    True,
+                    end,
+                    rk,
+                    code_bwd,
+                    own_bwd,
+                    lin_own_seg,
+                    lin_ctr_seg,
+                    phase_end,
+                )
+            else:
+                A_bwd_i = _sweep(
+                    I_bwd,
+                    A_fwd_i,
+                    alphas_run,
+                    kappas_seg,
+                    r3,
+                    r4,
+                    off3,
+                    off4,
+                    g3,
+                    g4,
+                    c3b,
+                    c4b,
+                    s_int,
+                    x_int,
+                    offsets_b,
+                    offsets,
+                    Phi_b_b,
+                    Phi_f_b,
+                    tp_j,
+                    rhoL_j,
+                    True,
+                    end,
+                    rk,
+                    code_bwd,
+                    own_bwd,
+                    lin_own_seg,
+                    lin_ctr_seg,
+                    phase_end,
+                )
 
             for qq in range(n_flag):
                 A_bwd_i[flag_idx[qq]] = own_bwd[flag_idx[qq]]
+            for j in range(n_modes):
+                if frozen_mask[j] > 0.0:
+                    A_bwd_i[j] = frozen_bwd[j]
             if n_flag > 0:
-                S_p, S_m, J_e = _edge_sources_segmented(
-                    xs_edge,
-                    sub_off,
-                    flag_idx,
-                    kappas_seg,
-                    src3,
-                    src4,
-                    lin3,
-                    lin4,
-                    x_int,
-                    s_int,
-                    offsets,
-                    Phi_f_b,
-                    Phi_b_b,
-                    A_fwd_i,
-                    A_bwd_i,
-                    end,
-                    phase_end,
-                )
+                if not edge_cached:
+                    S_p, S_m, J_e = _edge_sources_segmented(
+                        xs_edge,
+                        sub_off,
+                        flag_idx,
+                        kappas_seg,
+                        src3,
+                        src4,
+                        lin3,
+                        lin4,
+                        x_int,
+                        s_int,
+                        offsets,
+                        Phi_f_b,
+                        Phi_b_b,
+                        A_fwd_i,
+                        A_bwd_i,
+                        end,
+                        phase_end,
+                    )
                 for qq in range(n_flag):
                     f = flag_idx[qq]
                     pe = phase_end[f]
-                    c_p, c_m = _edge_bvp_solve_segmented(
-                        np.ascontiguousarray(edge_K_table[i, :, f]),
-                        xs_edge,
-                        sub_off,
-                        np.ascontiguousarray(S_p[qq]),
-                        np.ascontiguousarray(S_m[qq]),
-                        np.ascontiguousarray(J_e[qq]),
-                        t_in[f] * y0_array_fwd[i, f],
-                        rho_in[f],
-                        -t_out[f] * y0_array_bwd[i, f] * pe,
-                        rho_out[f] * pe * pe,
-                        np.ascontiguousarray(t_j[:, f]),
-                        np.ascontiguousarray(tp_j[:, f]),
-                        np.ascontiguousarray(rhoL_j[:, f]),
-                        np.ascontiguousarray(rhoR_j[:, f]),
-                        np.ascontiguousarray(Phi_f_b[f]),
-                    )
+                    K_f = np.ascontiguousarray(edge_K_table[i, :, f])
+                    if not edge_cached:
+                        P_e[qq], R_e[qq] = _edge_bvp_prepare(
+                            K_f,
+                            xs_edge,
+                            sub_off,
+                            np.ascontiguousarray(J_e[qq]),
+                            rho_out[f] * pe * pe,
+                            np.ascontiguousarray(t_j[:, f]),
+                            np.ascontiguousarray(tp_j[:, f]),
+                            np.ascontiguousarray(rhoL_j[:, f]),
+                            np.ascontiguousarray(rhoR_j[:, f]),
+                            np.ascontiguousarray(Phi_f_b[f]),
+                        )
+                        if linear:
+                            Jq = np.ascontiguousarray(J_e[qq])
+                            phf0[qq], phf1[qq] = _edge_phi(
+                                K_f,
+                                Jq,
+                                xs_edge,
+                                sub_off,
+                                edge_tf[0],
+                                edge_tf[2],
+                                edge_tf[3],
+                                f,
+                                0,
+                                1.0,
+                            )
+                            phb0[qq], phb1[qq] = _edge_phi(
+                                K_f,
+                                Jq,
+                                xs_edge,
+                                sub_off,
+                                edge_tb[0],
+                                edge_tb[2],
+                                edge_tb[3],
+                                f,
+                                1,
+                                -1.0,
+                            )
+                    if linear:
+                        sp, sm = _edge_step_sources(
+                            qq,
+                            f,
+                            xs_edge,
+                            sub_off,
+                            edge_tf,
+                            edge_tb,
+                            phf0,
+                            phf1,
+                            phb0,
+                            phb1,
+                            Q_fwd,
+                            Q_bwd,
+                            fidx_x,
+                            fidx_s,
+                            A_fwd_i,
+                            A_bwd_i,
+                            pe,
+                        )
+                        c_p, c_m = _edge_bvp_sweep(
+                            P_e[qq],
+                            R_e[qq],
+                            sp,
+                            sm,
+                            sub_off,
+                            t_in[f] * y0_array_fwd[i, f],
+                            rho_in[f],
+                            -t_out[f] * y0_array_bwd[i, f] * pe,
+                            np.ascontiguousarray(t_j[:, f]),
+                            np.ascontiguousarray(tp_j[:, f]),
+                            np.ascontiguousarray(rhoR_j[:, f]),
+                            np.ascontiguousarray(Phi_f_b[f]),
+                        )
+                    else:
+                        c_p, c_m = _edge_bvp_apply(
+                            P_e[qq],
+                            R_e[qq],
+                            xs_edge,
+                            sub_off,
+                            np.ascontiguousarray(S_p[qq]),
+                            np.ascontiguousarray(S_m[qq]),
+                            t_in[f] * y0_array_fwd[i, f],
+                            rho_in[f],
+                            -t_out[f] * y0_array_bwd[i, f] * pe,
+                            np.ascontiguousarray(t_j[:, f]),
+                            np.ascontiguousarray(tp_j[:, f]),
+                            np.ascontiguousarray(rhoR_j[:, f]),
+                            np.ascontiguousarray(Phi_f_b[f]),
+                        )
                     # Back to the internal grids, segment by segment (left and
                     # right limits at the junctions): c+ on x, B(s) = c-(L-s)/pe.
                     for sg in range(n_seg):
@@ -1247,6 +2219,7 @@ def _bloch_fb_solve_segmented(
                             A_bwd_i[f, t] = (
                                 np.interp(xm, xg, cmr) + 1j * np.interp(xm, xg, cmi)
                             ) / pe
+                edge_cached = linear
 
             # Map to the output grid for storage.
             for j in range(n_modes):
@@ -1256,7 +2229,9 @@ def _bloch_fb_solve_segmented(
 
             f_k = A_bwd_i - u_k
             scales = _mode_scales(A_bwd_i, scale_floor) + _mode_scales(A_fwd_i, 0.0)
-            res = _relative_residual(f_k, scales)
+            res = _relative_residual(
+                f_k, _weak_scales(scales, frozen_mask, y0_array_fwd[i], y0_array_bwd[i])
+            )
             residuals[i] = res
             # A blown-up (NaN/inf) iterate never recovers: stop without
             # flagging convergence, so the caller reports the point.
@@ -1303,6 +2278,10 @@ def _bloch_fb_solve_segmented(
             u_k = np.ascontiguousarray(u_next)
             passes_used[i] = k + 1
 
+            if converged or blown_up or k == passes - 1:
+                if i == 0:
+                    A0_fwd[:, :] = A_fwd_i
+                    A0_bwd[:, :] = A_bwd_i
             if converged or blown_up:
                 converged_flags[i] = converged
                 if save_all_passes:
@@ -1311,7 +2290,7 @@ def _bloch_fb_solve_segmented(
                         I_out[i + kk * n_freq + n_freq * passes] = A_bwd_x
                 break
 
-    return I_out, converged_flags, residuals, passes_used
+    return I_out, converged_flags, residuals, passes_used, A0_fwd, A0_bwd
 
 
 # --------------------------------------------------------------------------- #
@@ -1332,7 +2311,8 @@ def bloch_fb_segmented_cmes_solve(
     prefac: ComplexArray,
     phi_plus: ComplexArray,
     phi_minus: ComplexArray,
-    L_nl: FloatArray,
+    w3_nl: FloatArray,
+    w4_nl: FloatArray,
     positions: FloatArray,
     n_cells: np.ndarray,
     Zb_plus: ComplexArray,
@@ -1353,6 +2333,7 @@ def bloch_fb_segmented_cmes_solve(
     rk_config: RKSolverConfig | None = None,
     edge_K: ComplexArray | None = None,
     edge_mode: np.ndarray | None = None,
+    frozen: np.ndarray | None = None,
     diagnostics: dict | None = None,
 ) -> dict[str, np.ndarray]:
     """
@@ -1369,14 +2350,14 @@ def bloch_fb_segmented_cmes_solve(
     gammas_seg : (n_freq, n_seg, n_modes) complex
         Kernel propagation constants (``-alpha - j k``) of every segment.
     base_3wm, base_4wm : (n_seg, n_rel)
-        RWA multiplicity/4 times the segment's epsilon / xi.
+        RWA coefficient ``1/(4 prod mu!)`` of every relation.
     prefac : (n_freq, n_seg, n_modes)
         ``-j omega / W`` of every segment.
     phi_plus, phi_minus : (n_freq, n_seg, n_modes, n_nl)
-        Intracell current profiles (padded with zeros to the largest ``n_nl``).
-    L_nl, positions : (n_seg, n_nl)
-        Nonlinear inductances (0 for padding) and positions inside the
-        segment's supercell (unit cells).
+        Intracell flux profiles (padded with zeros to the largest ``n_nl``).
+    w3_nl, w4_nl, positions : (n_seg, n_nl)
+        3WM and 4WM weights of the nonlinear elements (0 for padding) and their
+        positions inside the segment's supercell (unit cells).
     n_cells : (n_seg,) int
         Unit cells per supercell of every segment.
     Zb_plus, Zb_minus : (n_freq, n_seg, n_modes)
@@ -1401,6 +2382,11 @@ def bloch_fb_segmented_cmes_solve(
         ``m_max='auto'``, which the analysis layer resolves per mode.
     passes, kappa_cutoff, convergence_threshold, save_all_passes, anderson_depth
         As in :class:`BlochSolverConfig`, whose defaults they take.
+    frozen : (n_modes,) bool, optional
+        Modes that do not depend on the other modes nor on the frequency point
+        (the pumps of a small-signal problem, whose rows have pump factors
+        only). They are solved once, on the first point to
+        ``min(convergence_threshold, 1e-4)``, and kept fixed on every point.
     diagnostics : dict, optional
         If given, filled with ``converged`` and ``residuals`` (n_freq,).
 
@@ -1416,6 +2402,12 @@ def bloch_fb_segmented_cmes_solve(
             Currents going out into the external lines at x=0 and x=L: the
             transmitted device wave plus the prompt reflection of the incident one.
     """
+    # Integrate in units of the largest input: the RK tolerances are relative to it.
+    amp = input_scale(y0_array_fwd, y0_array_bwd)
+    y0_array_fwd = np.asarray(y0_array_fwd) / amp
+    y0_array_bwd = np.asarray(y0_array_bwd) / amp
+    base_3wm = np.asarray(base_3wm) * amp
+    base_4wm = np.asarray(base_4wm) * amp**2
     gammas_seg = np.asarray(gammas_seg, dtype=np.complex128)
     if gammas_seg.ndim != 3:
         raise ValueError("gammas_seg must have shape (n_freq, n_seg, n_modes).")
@@ -1507,58 +2499,160 @@ def bloch_fb_segmented_cmes_solve(
         # differently, and each extra signature is a full kernel compile.
         return np.require(a, dtype, ["C", "W"])
 
-    # One point per chunk: the cost per point varies with the passes it needs.
-    with nb.parallel_chunksize(1):
-        I_out, converged, residuals, passes_used = _bloch_fb_solve_segmented(
-            c(x_int),
-            c(s_int),
-            c(offsets),
-            c(take),
-            c(take_b),
-            c(seg_bounds),
-            c(y0_array_fwd, dtype=np.complex128),
-            c(y0_array_bwd, dtype=np.complex128),
-            c(gammas_seg),
-            c(relations_3wm, dtype=np.int64),
-            c(relations_4wm, dtype=np.int64),
-            c(base_3wm, dtype=np.complex128),
-            c(base_4wm, dtype=np.complex128),
-            c(prefac, dtype=np.complex128),
-            c(phi_plus, dtype=np.complex128),
-            c(phi_minus, dtype=np.complex128),
-            c(L_nl, dtype=np.float64),
-            c(positions, dtype=np.float64),
-            c(n_cells),
-            c(t),
-            c(tp),
-            c(rho_L),
-            c(rho_R),
-            c(Zp[:, 0, :]),
-            c(Zm[:, 0, :]),
-            c(Zp[:, -1, :]),
-            c(Zm[:, -1, :]),
-            int(passes),
-            float(kappa_cutoff),
-            c(
-                np.broadcast_to(
-                    np.asarray(m_max, dtype=np.int64), (n_freq, n_seg, n_modes)
-                )
+    m_max_table = np.broadcast_to(
+        np.asarray(m_max, dtype=np.int64), (n_freq, n_seg, n_modes)
+    )
+    grid = (x_int, s_int, offsets, take, take_b)
+
+    all3 = np.ones(len(relations_3wm), dtype=bool)
+    all4 = np.ones(len(relations_4wm), dtype=bool)
+
+    def run(
+        sl,
+        threshold,
+        g,
+        mask,
+        f_fwd,
+        f_bwd,
+        fz,
+        k3=all3,
+        k4=all4,
+        y0=(y0_array_fwd, y0_array_bwd),
+        edge=edge_mode_f,
+    ):
+        # One point per chunk: the cost per point varies with the passes it needs.
+        with nb.parallel_chunksize(1):
+            return _bloch_fb_solve_segmented(
+                *(c(a) for a in g),
+                c(seg_bounds),
+                c(y0[0][sl], dtype=np.complex128),
+                c(y0[1][sl], dtype=np.complex128),
+                c(gammas_seg[sl]),
+                c(np.asarray(relations_3wm)[k3], dtype=np.int64),
+                c(np.asarray(relations_4wm)[k4], dtype=np.int64),
+                c(base_3wm[:, k3], dtype=np.complex128),
+                c(base_4wm[:, k4], dtype=np.complex128),
+                c(np.asarray(prefac)[sl], dtype=np.complex128),
+                c(np.asarray(phi_plus)[sl], dtype=np.complex128),
+                c(np.asarray(phi_minus)[sl], dtype=np.complex128),
+                c(w3_nl, dtype=np.float64),
+                c(w4_nl, dtype=np.float64),
+                c(positions, dtype=np.float64),
+                c(n_cells),
+                c(t[sl]),
+                c(tp[sl]),
+                c(rho_L[sl]),
+                c(rho_R[sl]),
+                c(Zp[sl, 0, :]),
+                c(Zm[sl, 0, :]),
+                c(Zp[sl, -1, :]),
+                c(Zm[sl, -1, :]),
+                int(passes),
+                float(kappa_cutoff),
+                c(m_max_table[sl]),
+                float(threshold),
+                bool(save_all_passes),
+                int(anderson_depth),
+                c(pw3[sl][..., k3]),
+                c(pw4[sl][..., k4]),
+                c(Ze_table[sl]),
+                c(Zout_in_table[sl]),
+                c(Zout_out_table[sl]),
+                c(apcz_in[sl]),
+                c(apcz_out[sl]),
+                (
+                    rk_config if rk_config is not None else RKSolverConfig()
+                ).kernel_args(),
+                c(np.asarray(edge_K)[sl], dtype=np.complex128),
+                c(edge[sl]),
+                c(phase_table[sl]),
+                c(mask),
+                c(f_fwd),
+                c(f_bwd),
+                *(c(a) for a in fz),
+            )
+
+    def no_fields(g):
+        zero = np.zeros((n_modes, len(g[0])), dtype=np.complex128)
+        no_q = np.zeros((1, 1), dtype=np.complex128)
+        no_i = np.zeros(len(x_int), dtype=np.int64)
+        return (
+            zero,
+            zero,
+            (
+                g[0],
+                g[1],
+                g[2],
+                no_q,
+                no_q,
+                np.full(n_modes, -1, dtype=np.int64),
+                no_i,
+                no_i,
             ),
-            float(convergence_threshold),
-            bool(save_all_passes),
-            int(anderson_depth),
-            c(pw3),
-            c(pw4),
-            c(Ze_table),
-            c(Zout_in_table),
-            c(Zout_out_table),
-            c(apcz_in),
-            c(apcz_out),
-            (rk_config if rk_config is not None else RKSolverConfig()).kernel_args(),
-            c(edge_K, dtype=np.complex128),
-            c(edge_mode_f),
-            c(phase_table),
         )
+
+    mask: np.ndarray = np.zeros(n_modes)
+    f_fwd, f_bwd, fz = no_fields(grid)
+    if frozen is not None and np.any(frozen) and n_freq > 1:
+        # The frozen modes do not depend on the point: solve them once, tightly,
+        # on a finer grid (the right-hand sides interpolate them; the coarse
+        # output grid costs ~0.3 dB on Macklin).
+        L = seg_bounds[-1]
+        # A refinement of x_array, so the resampling onto the coarse grid is exact at its points.
+        r = max(1, int(np.ceil(L / (len(x_array) - 1) / FROZEN_SPACING)))
+        x_fine = np.linspace(0, L, (len(x_array) - 1) * r + 1)
+        xf, offf, takef = build_segment_grid(x_fine, seg_bounds)
+        sf = L - xf[::-1]
+        _, _, takef_b = build_segment_grid(x_fine, L - seg_bounds[::-1])
+        fine = (xf, sf, offf, takef, takef_b)
+        thr = min(convergence_threshold, 1e-4)
+        frozen = np.asarray(frozen, dtype=bool)
+        p3 = frozen[np.asarray(relations_3wm, dtype=np.int64).reshape(-1, 3)[:, 0]]
+        p4 = frozen[np.asarray(relations_4wm, dtype=np.int64).reshape(-1, 4)[:, 0]]
+        # The frozen modes alone: their rows (frozen factors only) and inputs; the
+        # other modes stay at zero, without rows or edge solves.
+        pumps_only = tuple(np.where(frozen, y, 0) for y in (y0_array_fwd, y0_array_bwd))
+        z_fwd, z_bwd, z_fz = no_fields(fine)
+        out0 = run(
+            slice(0, 1),
+            thr,
+            fine,
+            mask,
+            z_fwd,
+            z_bwd,
+            z_fz,
+            p3,
+            p4,
+            pumps_only,
+            edge_mode_f * frozen,
+        )
+        if not out0[1][0]:
+            log.warning("The frozen modes did not converge on the first point.")
+        mask = frozen.astype(np.float64)
+        # Rows driving a frozen mode are not needed any more.
+        k3, k4 = ~p3, ~p4
+        pumps = np.flatnonzero(frozen)
+        pump_index = np.full(n_modes, -1, dtype=np.int64)
+        pump_index[pumps] = np.arange(len(pumps))
+        fz = (
+            xf,
+            sf,
+            offf,
+            _pump_products(out0[4], out0[5], pumps),
+            _pump_products(out0[5], out0[4], pumps),
+            pump_index,
+            _node_indices(x_int, offsets, xf, offf),
+            _node_indices(s_int, len(x_int) - offsets[::-1], sf, len(xf) - offf[::-1]),
+        )
+        f_fwd = _resample(out0[4], xf, offf, x_int, offsets)
+        f_bwd = _resample(
+            out0[5], sf, len(xf) - offf[::-1], s_int, len(x_int) - offsets[::-1]
+        )
+    else:
+        k3, k4 = all3, all4
+    I_out, converged, residuals, passes_used, _, _ = run(
+        slice(None), convergence_threshold, grid, mask, f_fwd, f_bwd, fz, k3, k4
+    )
     if not np.all(converged):
         bad = np.flatnonzero(~converged)
         log.warning(
@@ -1602,13 +2696,43 @@ def bloch_fb_segmented_cmes_solve(
         + _prompt_reflection(abcd_out, ZmL, Ze_table) * a_out
     )
     return {
-        "I_fwd": I_fwd,
-        "I_bwd": I_bwd,
-        "a_in": a_in,
-        "a_out": a_out,
-        "b_in": b_in,
-        "b_out": b_out,
+        key: amp * val
+        for key, val in (
+            ("I_fwd", I_fwd),
+            ("I_bwd", I_bwd),
+            ("a_in", a_in),
+            ("a_out", a_out),
+            ("b_in", b_in),
+            ("b_out", b_out),
+        )
     }
+
+
+def _node_indices(x, off, xf, offf):
+    """Index on the finer segmented grid ``xf`` of every node of ``x`` (a subset), per segment."""
+    out = np.empty(len(x), dtype=np.int64)
+    for a, b, fa, fb in zip(off[:-1], off[1:], offf[:-1], offf[1:]):
+        seg = xf[fa:fb]
+        k = np.clip(np.searchsorted(seg, x[a:b]), 1, len(seg) - 1)
+        k = fa + np.where(
+            np.abs(seg[k - 1] - x[a:b]) <= np.abs(seg[k] - x[a:b]), k - 1, k
+        )
+        assert np.allclose(
+            xf[k], x[a:b]
+        ), "the internal grid must be a subset of the fine grid"
+        out[a:b] = k
+    return out
+
+
+def _resample(vals, x_from, off_from, x_to, off_to):
+    """Rows of ``vals`` on the segmented grid ``x_from`` interpolated onto ``x_to``, per segment."""
+    out = np.empty((vals.shape[0], len(x_to)), dtype=np.complex128)
+    for a, b, ta, tb in zip(off_from[:-1], off_from[1:], off_to[:-1], off_to[1:]):
+        for j in range(vals.shape[0]):
+            out[j, ta:tb] = np.interp(
+                x_to[ta:tb], x_from[a:b], vals[j, a:b].real
+            ) + 1j * np.interp(x_to[ta:tb], x_from[a:b], vals[j, a:b].imag)
+    return out
 
 
 def _prompt_reflection(abcd, Zb_launch, Ze):

@@ -156,6 +156,10 @@ def _stopband_guard_weights(
     return np.where(zone_centre, 1.0, w)
 
 
+# Largest splitting |sinh(gamma d)| inside a stopband expanded on the fixed edge basis.
+EDGE_GAP_SPLIT = 1.0
+
+
 def _edge_basis_entries(
     device: Any,
     split: np.ndarray,
@@ -183,8 +187,8 @@ def _edge_basis_entries(
     e_edge : float
         Threshold on the splitting, also the anchor of the fixed basis.
     in_gap : (n_freq, n_modes) bool, optional
-        Entries inside a stopband to flag as well, whatever their splitting
-        (``BlochSolverConfig.simulate_stopband_modes``).
+        Entries inside a stopband to flag as well while their splitting is below
+        ``EDGE_GAP_SPLIT`` (``BlochSolverConfig.simulate_stopband_modes``).
 
     Returns
     -------
@@ -213,7 +217,10 @@ def _edge_basis_entries(
     zone_centre = np.abs(kappa) * n_cells / np.pi < 0.5
     near = (split < e_edge) & ~zone_centre
     if in_gap is not None:
-        near |= in_gap & ~zone_centre
+        # Deep inside a stopband the native evanescent pair is well separated; the
+        # fixed basis, anchored beside the edge, is far from it there and its
+        # coefficients blow up (NaN in wide gaps).
+        near |= in_gap & ~zone_centre & (split < EDGE_GAP_SPLIT)
     near_injected = injected & near.any(axis=0)
     flag = near & ~injected[None, :]
     if not flag.any():
@@ -379,10 +386,25 @@ def fb_stopbands(
     if e is None:
         return out
     if bloch_config.simulate_stopband_modes:
+        # Deeper inside a stopband than the edge basis reaches, a mode is driven only
+        # off resonance (local response outside the CMEs) and its e^(alpha x) factors
+        # overflow in long lines: its processes are switched off, as by the guard.
+        # No zone-centre exception: k ~ 0 with a large splitting is a stopband too
+        # (e.g. above a junction plasma frequency).
+        deep = (
+            (reactive_angle_deg(bloch["W"]) > 45.0)
+            & (bloch["split"] >= EDGE_GAP_SPLIT)
+            & ~injected
+        )
         edge = apply_edge_basis_segmented(bloch, problem, injected, e)
         if edge is not None:
             out["edge"] = edge
             out["gammas"] = edge["gammas"]  # kernel and carrier: -1j kappa_e
+        if deep.any():
+            weights = np.where(deep, 0.0, 1.0)
+            bloch["edge_weights"] = weights
+            out["pw3"] = process_weights(problem.relations_3wm, weights)
+            out["pw4"] = process_weights(problem.relations_4wm, weights)
         return out
     weights = _stopband_guard_weights(bloch["split"], bloch["W"], kd_pi, e)
     lead = tuple(range(weights.ndim - 1))
@@ -536,7 +558,7 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
     Every segment is a uniform ``TWPA`` of whole supercells; its Bloch modes come
     from :func:`bloch_mode_tables` on its own supercell, with the branch of ``k``
     set by its kernel wavenumber. Intracell arrays are zero-padded to the largest
-    number of nonlinear inductors per supercell.
+    number of nonlinear elements per supercell.
 
     Returns
     -------
@@ -544,7 +566,7 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
         ``W``, ``split``, ``Zb_plus``, ``Zb_minus``, ``prefac`` :
         (n_freq, n_seg, n_modes)
         ``phi_plus``, ``phi_minus`` : (n_freq, n_seg, n_modes, n_nl)
-        ``L_nl``, ``positions`` : (n_seg, n_nl); ``n_cells`` : (n_seg,)
+        ``w3_nl``, ``w4_nl``, ``positions`` : (n_seg, n_nl); ``n_cells`` : (n_seg,)
         ``base_3wm``, ``base_4wm`` : (n_seg, n_rel)
         ``seg_bounds`` : (n_seg + 1,) and the diagnostics ``eig_residual``,
         ``gamma_mismatch`` : (n_freq, n_seg, n_modes).
@@ -573,7 +595,7 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
         per_seg.append(tab)
     log.info("Bloch tables computed for %d distinct of %d segments.", len(cache), n_seg)
 
-    n_nl = max(t["L_nl"].size for t in per_seg)
+    n_nl = max(t["w3_nl"].size for t in per_seg)
     W = np.empty((n_freq, n_seg, n_modes), dtype=np.complex128)
     Zb_plus = np.empty_like(W)
     Zb_minus = np.empty_like(W)
@@ -582,11 +604,12 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
     g_mis = np.empty((n_freq, n_seg, n_modes))
     phi_plus = np.zeros((n_freq, n_seg, n_modes, n_nl), dtype=np.complex128)
     phi_minus = np.zeros_like(phi_plus)
-    L_nl = np.zeros((n_seg, n_nl))
+    w3_nl = np.zeros((n_seg, n_nl))
+    w4_nl = np.zeros((n_seg, n_nl))
     positions = np.zeros((n_seg, n_nl))
     n_cells = np.empty(n_seg, dtype=np.int64)
     for s, tab in enumerate(per_seg):
-        nn = tab["L_nl"].size
+        nn = tab["w3_nl"].size
         W[:, s] = tab["W"].reshape(n_freq, n_modes)
         Zb_plus[:, s] = tab["Zb_plus"].reshape(n_freq, n_modes)
         Zb_minus[:, s] = tab["Zb_minus"].reshape(n_freq, n_modes)
@@ -597,7 +620,8 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
         )
         phi_plus[:, s, :, :nn] = tab["phi_plus"].reshape(n_freq, n_modes, nn)
         phi_minus[:, s, :, :nn] = tab["phi_minus"].reshape(n_freq, n_modes, nn)
-        L_nl[s, :nn] = tab["L_nl"]
+        w3_nl[s, :nn] = tab["w3_nl"]
+        w4_nl[s, :nn] = tab["w4_nl"]
         positions[s, :nn] = tab["positions"]
         n_cells[s] = tab["n_cells"]
 
@@ -608,14 +632,15 @@ def prepare_bloch_segmented(problem: CMEProblem) -> dict[str, Any]:
         "Zb_minus": Zb_minus,
         "phi_plus": phi_plus,
         "phi_minus": phi_minus,
-        "L_nl": L_nl,
+        "w3_nl": w3_nl,
+        "w4_nl": w4_nl,
         "positions": positions,
         "n_cells": n_cells,
         "seg_bounds": seg_bounds,
         "eig_residual": eig_res,
         "gamma_mismatch": g_mis,
-        "base_3wm": np.stack([unit_3wm * seg.epsilon for seg in segments]),
-        "base_4wm": np.stack([unit_4wm * seg.xi for seg in segments]),
+        "base_3wm": np.stack([unit_3wm] * n_seg),
+        "base_4wm": np.stack([unit_4wm] * n_seg),
         "prefac": -1j * omegas[:, None, :] / W,
         "freqs_hz": freqs_hz,
     }

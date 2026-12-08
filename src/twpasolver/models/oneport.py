@@ -82,10 +82,11 @@ class Capacitance(OnePortModel):
 
     name: Literal["Capacitance"] = "Capacitance"
     C: NonNegativeFloat
+    delta: NonNegativeFloat = Field(0, description="Loss tangent.")
 
     def Z(self, freqs: np.ndarray) -> np.ndarray:
-        """Impedance of the capacitor."""
-        return capacitance(freqs, self.C)
+        """Impedance of the capacitor, ``C (1 - j delta)``."""
+        return capacitance(freqs, self.C * (1 - 1j * self.delta))
 
 
 class Inductance(OnePortModel):
@@ -107,7 +108,9 @@ class Stub(OnePortModel):
     C: NonNegativeFloat
     length: NonNegativeFloat
     open: bool = True
+    delta: NonNegativeFloat = Field(0, description="Loss tangent of C.")
 
     def Z(self, freqs: np.ndarray) -> np.ndarray:
         """Impedance of the stub."""
-        return stub(freqs, L=self.L, C=self.C, length=self.length, open=self.open)
+        C = self.C * (1 - 1j * self.delta)
+        return stub(freqs, L=self.L, C=C, length=self.length, open=self.open)

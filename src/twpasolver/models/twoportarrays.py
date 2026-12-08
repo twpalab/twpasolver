@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
-from pydantic import Field, NonNegativeFloat, NonNegativeInt, computed_field
+from pydantic import Field, NonNegativeInt, computed_field, model_validator
 
 from twpasolver.matrices_arrays import ABCDArray, abcd_identity
 from twpasolver.models.modelarray import ModelArray
@@ -23,94 +23,39 @@ class TwoPortArray(ModelArray):
             sc = sc @ cell.get_abcd(freqs)
         return sc
 
+
+class TWPA(TwoPortArray):
+    """
+    A TWPA device, or one uniform segment of it.
+
+    A device whose cells are all ``TWPA`` is segmented; otherwise its ``cells`` are
+    the unit cells of one period (supercell), repeated ``N`` times. Every entry of
+    ``cells`` is one unit cell, counted ``cell.N`` times, whatever its inner
+    structure. The nonlinearity lives on the elements of the cells.
+    """
+
+    name: Literal["TWPA"] = Field(default="TWPA")  # type: ignore[assignment]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _reject_removed_fields(cls, data: Any) -> Any:
+        """Old device files set the nonlinearity and the pump on the TWPA."""
+        removed = sorted(set(_REMOVED) & set(data)) if isinstance(data, dict) else []
+        if removed:
+            raise ValueError(
+                f"TWPA no longer takes {removed}: set Istar, Istar2 and Idc on the cells "
+                "(e.g. LCLfBaseCell, KineticInductance) and pass the pump amplitude Ip0 "
+                "to the analysis methods."
+            )
+        return data
+
     @computed_field  # type: ignore[prop-decorator]
     @property
     def N_tot(self) -> NonNegativeInt:
-        """Total number of base cells, counting nested arrays and repetitions ``N``."""
-        N_tot = 0
-        for cell in self.cells:
-            if hasattr(cell, "N_tot"):
-                N_tot += cell.N_tot
-            else:
-                N_tot += cell.N
-        return N_tot * self.N
+        """Total number of unit cells: segments summed, or ``sum(cell.N)`` per period."""
+        if self.cells and all(isinstance(c, TWPA) for c in self.cells):
+            return sum(c.N_tot for c in self.cells) * self.N
+        return sum(int(c.N) for c in self.cells) * self.N
 
 
-class TWPA(TwoPortArray):
-    """Simple model for TWPAs."""
-
-    name: Literal["TWPA"] = Field(default="TWPA")  # type: ignore[assignment]
-    Istar: NonNegativeFloat = Field(
-        default=6.5e-3, description="Nonlinearity scale current parameter."
-    )
-    Istar2: NonNegativeFloat | None = Field(
-        None, description="Second order scaling current parameter."
-    )
-    Idc: NonNegativeFloat = Field(default=1e-3, description="Bias dc current.")
-    Ip0: NonNegativeFloat = Field(default=2e-4, description="Rf pump amplitude.")
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def epsilon(self) -> NonNegativeFloat:
-        """
-        Coefficient of first-order term in inductance.
-
-        With L(I) = Lk (1 + (I/Istar)^2 + (I/Istar2)^4) and I = Idc + i,
-        L = L(Idc) (1 + epsilon i + xi i^2 + O(i^3)).
-        """
-        if self.Istar2 is None:
-            return 2 * self.Idc * self.xi
-
-        return (
-            2
-            * self.Idc
-            * (2 * (self.Istar * self.Idc) ** 2 + self.Istar2**4)
-            / self._xi_denominator
-        )
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def xi(self) -> NonNegativeFloat:
-        """Coefficient of second-order term in inductance (see ``epsilon``)."""
-
-        if self.Istar2 is None:
-            return 1 / (self.Istar**2 + self.Idc**2)
-
-        return (
-            6 * (self.Istar * self.Idc) ** 2 + self.Istar2**4
-        ) / self._xi_denominator
-
-    @property
-    def _xi_denominator(self) -> float:
-        """
-        Common denominator of epsilon and xi when Istar2 is set.
-
-        Equals Istar^2 * Istar2^4 * L(Idc) / Lk.
-        """
-        assert self.Istar2 is not None
-        return (
-            (self.Istar * self.Istar2**2) ** 2
-            + (self.Istar * self.Idc**2) ** 2
-            + (self.Idc * self.Istar2**2) ** 2
-        )
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def chi(self) -> NonNegativeFloat:
-        """Coefficient for second term of phase matching relation."""
-        return self.Ip0**2 * self.xi / 8
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def alpha(self) -> NonNegativeFloat:
-        """Second-order correction term for inductance as function of dc current."""
-        alpha = 1 + self.Idc**2 / self.Istar**2
-        if self.Istar2 is not None:
-            alpha += self.Idc**4 / self.Istar2**4
-        return alpha
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def Iratio(self) -> NonNegativeFloat:
-        """Ratio ``Idc / Istar`` between bias and nonlinearity current."""
-        return self.Idc / self.Istar
+_REMOVED = ("Istar", "Istar2", "Idc", "Ip0")

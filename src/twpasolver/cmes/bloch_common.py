@@ -1,6 +1,7 @@
 """
 Numba helpers shared by the forward-backward Bloch CME solver.
 
+* small dense linear algebra (``_matmul``, ``_inv``, ``_expm``);
 * cubic interpolation of stored envelopes (``_cubic_stencil``,
   ``_stencil_value``, ``_interp_rows``);
 * selection of the phase-matched mixing terms with their reciprocal vectors
@@ -15,6 +16,102 @@ import numba as nb
 import numpy as np
 
 from twpasolver.cmes.base import _sorted_interp_bracket
+
+# --------------------------------------------------------------------------- #
+# Small dense linear algebra
+# --------------------------------------------------------------------------- #
+
+
+@nb.njit(cache=True, inline="always")
+def _mm(A, B, out):
+    n, m = A.shape
+    p = B.shape[1]
+    for i in range(n):
+        for j in range(p):
+            out[i, j] = 0.0
+        for k in range(m):
+            a = A[i, k]
+            if a != 0.0:
+                for j in range(p):
+                    out[i, j] += a * B[k, j]
+    return out
+
+
+@nb.njit(cache=True)
+def _matmul(A, B):
+    return _mm(A, B, np.empty((A.shape[0], B.shape[1]), dtype=np.complex128))
+
+
+@nb.njit(cache=True)
+def _inv(A):
+    """Gauss-Jordan inverse with partial pivoting."""
+    n = A.shape[0]
+    M = A.copy()
+    I = np.zeros((n, n), dtype=np.complex128)
+    for i in range(n):
+        I[i, i] = 1.0
+    for c in range(n):
+        p = c
+        best = np.abs(M[c, c])
+        for r in range(c + 1, n):
+            v = np.abs(M[r, c])
+            if v > best:
+                best = v
+                p = r
+        if p != c:
+            for j in range(n):
+                tmp = M[c, j]
+                M[c, j] = M[p, j]
+                M[p, j] = tmp
+                tmp = I[c, j]
+                I[c, j] = I[p, j]
+                I[p, j] = tmp
+        piv = 1.0 / M[c, c]
+        for j in range(n):
+            M[c, j] *= piv
+            I[c, j] *= piv
+        for r in range(n):
+            if r != c:
+                f = M[r, c]
+                if f != 0.0:
+                    for j in range(n):
+                        M[r, j] -= f * M[c, j]
+                        I[r, j] -= f * I[c, j]
+    return I
+
+
+@nb.njit(cache=True)
+def _expm(A):
+    """``expm`` by Pade [7/7] with scaling and squaring (diagonal Pade keeps
+    the result in the group of A's Lie algebra)."""
+    n = A.shape[0]
+    norm = 0.0
+    for j in range(n):
+        s = 0.0
+        for i in range(n):
+            s += np.abs(A[i, j])
+        if s > norm:
+            norm = s
+    sq = 0
+    if norm > 0.95:
+        sq = int(np.ceil(np.log2(norm / 0.95)))
+    X = A / (2.0**sq)
+    X2 = _matmul(X, X)
+    X4 = _matmul(X2, X2)
+    X6 = _matmul(X4, X2)
+    b0, b1, b2, b3 = 17297280.0, 8648640.0, 1995840.0, 277200.0
+    b4, b5, b6, b7 = 25200.0, 1512.0, 56.0, 1.0
+    Uin = b7 * X6 + b5 * X4 + b3 * X2
+    V = b6 * X6 + b4 * X4 + b2 * X2
+    for i in range(n):
+        Uin[i, i] += b1
+        V[i, i] += b0
+    U = _matmul(X, Uin)
+    T = _matmul(_inv(V - U), V + U)
+    for _ in range(sq):
+        T = _matmul(T, T)
+    return T
+
 
 # --------------------------------------------------------------------------- #
 # Interpolation of stored envelopes
@@ -188,7 +285,7 @@ def _bloch_row_coeffs(
     prefac,
     phi_plus,
     phi_minus,
-    L_nl,
+    w_nl,
     positions,
     n_cells,
     own_forward,
@@ -209,12 +306,13 @@ def _bloch_row_coeffs(
         field vector of the RHS (blocks of ``n_modes``: own, conj own, counter,
         conj counter), base relation index, reciprocal-vector index ``m``.
     base_coeffs : (n_rel,) complex
-        RWA multiplicity/4 times epsilon (3WM) or xi (4WM).
+        RWA coefficient ``1/(4 prod mu!)`` of every relation.
     prefac : (n_modes,) complex
         ``-j omega_n / W_n``.
     phi_plus, phi_minus : (n_modes, n_nl) complex
-        Periodic current profiles through the nonlinear inductors.
-    L_nl : (n_nl,) float
+        Periodic flux profiles across the nonlinear elements.
+    w_nl : (n_nl,) float
+        3WM or 4WM weight of every element (0 for padding).
     positions : (n_nl,) float
         Position of each nonlinear inductor in the supercell (unit cells).
     n_cells : int
@@ -227,7 +325,7 @@ def _bloch_row_coeffs(
     g_unit = 2.0 * np.pi / n_cells
     phase_sign = -1.0 if own_forward else 1.0
     n_modes = phi_plus.shape[0]
-    n_nl = L_nl.shape[0]
+    n_nl = w_nl.shape[0]
     out = np.zeros(n_rows, dtype=np.complex128)
     for r in range(n_rows):
         target = rows[r, 0]
@@ -238,9 +336,9 @@ def _bloch_row_coeffs(
         acc = 0j
         for j in range(n_nl):
             if own_forward:
-                v = L_nl[j] * phi_minus[target, j]
+                v = w_nl[j] * phi_minus[target, j]
             else:
-                v = L_nl[j] * phi_plus[target, j]
+                v = w_nl[j] * phi_plus[target, j]
             for q in range(n_in):
                 idx = rows[r, 1 + q]
                 block = idx // n_modes
@@ -306,6 +404,31 @@ def _mode_scales(g, floor):
 
 
 @nb.njit(cache=True)
+def _weak_scales(scales, frozen_mask, y0_fwd, y0_bwd):
+    """Residual scales with the pumps frozen: undriven solved modes take the largest solved-mode scale.
+
+    Such a mode (an idler, a mode deep in a stopband: small, slowly converging, little back-action)
+    is then converged to a fraction of the dominant weak amplitude rather than of its own, and no
+    longer holds back the flag. Driven modes (non-zero input, the signal: the reported gains) keep
+    their own scale, so they stay resolved in a notch where they are the small mode. Unchanged
+    without frozen modes (the pumps' scale would hide the weak modes); non-finite scales are kept
+    so a blown-up mode still reads as infinite.
+    """
+    out = scales.copy()
+    if frozen_mask.max() <= 0.0:
+        return out
+    top = 0.0
+    for j in range(scales.shape[0]):
+        if frozen_mask[j] <= 0.0 and scales[j] > top:
+            top = scales[j]
+    for j in range(scales.shape[0]):
+        undriven = y0_fwd[j] == 0 and y0_bwd[j] == 0
+        if frozen_mask[j] <= 0.0 and undriven and np.isfinite(scales[j]):
+            out[j] = top
+    return out
+
+
+@nb.njit(cache=True)
 def _relative_residual(f, scales):
     """Largest per-mode relative fixed-point residual ``max_x |f_j| / scale_j``.
 
@@ -367,6 +490,10 @@ def _anderson_mix(g, f, dG, dF, n_hist, head, depth, scales):
     tr = 0.0
     for a in range(n_hist):
         tr += A[a, a].real
+    # A diverging but still finite iterate can overflow the normal equations: skip the
+    # mixing, so that the next pass blows up and the point is reported as not converged.
+    if not np.isfinite(tr) or not np.isfinite(np.abs(b).sum()):
+        return g.copy()
     for a in range(n_hist):
         A[a, a] += 1e-12 * tr + 1e-300
     gam = np.linalg.solve(A, b)

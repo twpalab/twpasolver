@@ -20,13 +20,13 @@ def inductance(freqs: FloatArray, L: float) -> ComplexArray:
 
 
 @njit(cache=True)
-def capacitance(freqs: FloatArray, C: float) -> ComplexArray:
+def capacitance(freqs: FloatArray, C: complex) -> ComplexArray:
     """
     Impedance ``-1j / (2 pi f C)`` of a capacitance.
 
     Args:
         freqs (FloatArray): Frequencies in Hz.
-        C (float): Capacitance in F.
+        C (complex): Capacitance in F (complex for dielectric loss).
     """
     assert np.real(C) >= 0
     return (-1j / (2 * np.pi * freqs * C)).astype(np.complex128)

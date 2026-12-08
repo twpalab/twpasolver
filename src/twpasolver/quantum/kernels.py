@@ -18,31 +18,11 @@ from __future__ import annotations
 import numba as nb
 import numpy as np
 
-from twpasolver.cmes.bloch_common import _expm_2x2
+from twpasolver.cmes.bloch_common import _expm, _expm_2x2, _inv, _matmul
 
 # --------------------------------------------------------------------------- #
 # Small dense linear algebra
 # --------------------------------------------------------------------------- #
-
-
-@nb.njit(cache=True, inline="always")
-def _mm(A, B, out):
-    n, m = A.shape
-    p = B.shape[1]
-    for i in range(n):
-        for j in range(p):
-            out[i, j] = 0.0
-        for k in range(m):
-            a = A[i, k]
-            if a != 0.0:
-                for j in range(p):
-                    out[i, j] += a * B[k, j]
-    return out
-
-
-@nb.njit(cache=True)
-def _matmul(A, B):
-    return _mm(A, B, np.empty((A.shape[0], B.shape[1]), dtype=np.complex128))
 
 
 @nb.njit(cache=True)
@@ -58,77 +38,6 @@ def _mmh(A, B):
                 acc += A[i, k] * np.conj(B[j, k])
             out[i, j] = acc
     return out
-
-
-@nb.njit(cache=True)
-def _inv(A):
-    """Gauss-Jordan inverse with partial pivoting."""
-    n = A.shape[0]
-    M = A.copy()
-    I = np.zeros((n, n), dtype=np.complex128)
-    for i in range(n):
-        I[i, i] = 1.0
-    for c in range(n):
-        p = c
-        best = np.abs(M[c, c])
-        for r in range(c + 1, n):
-            v = np.abs(M[r, c])
-            if v > best:
-                best = v
-                p = r
-        if p != c:
-            for j in range(n):
-                tmp = M[c, j]
-                M[c, j] = M[p, j]
-                M[p, j] = tmp
-                tmp = I[c, j]
-                I[c, j] = I[p, j]
-                I[p, j] = tmp
-        piv = 1.0 / M[c, c]
-        for j in range(n):
-            M[c, j] *= piv
-            I[c, j] *= piv
-        for r in range(n):
-            if r != c:
-                f = M[r, c]
-                if f != 0.0:
-                    for j in range(n):
-                        M[r, j] -= f * M[c, j]
-                        I[r, j] -= f * I[c, j]
-    return I
-
-
-@nb.njit(cache=True)
-def _expm(A):
-    """``expm`` by Pade [7/7] with scaling and squaring (diagonal Pade keeps
-    the result in the group of A's Lie algebra)."""
-    n = A.shape[0]
-    norm = 0.0
-    for j in range(n):
-        s = 0.0
-        for i in range(n):
-            s += np.abs(A[i, j])
-        if s > norm:
-            norm = s
-    sq = 0
-    if norm > 0.95:
-        sq = int(np.ceil(np.log2(norm / 0.95)))
-    X = A / (2.0**sq)
-    X2 = _matmul(X, X)
-    X4 = _matmul(X2, X2)
-    X6 = _matmul(X4, X2)
-    b0, b1, b2, b3 = 17297280.0, 8648640.0, 1995840.0, 277200.0
-    b4, b5, b6, b7 = 25200.0, 1512.0, 56.0, 1.0
-    Uin = b7 * X6 + b5 * X4 + b3 * X2
-    V = b6 * X6 + b4 * X4 + b2 * X2
-    for i in range(n):
-        Uin[i, i] += b1
-        V[i, i] += b0
-    U = _matmul(X, Uin)
-    T = _matmul(_inv(V - U), V + U)
-    for _ in range(sq):
-        T = _matmul(T, T)
-    return T
 
 
 # --------------------------------------------------------------------------- #
@@ -454,3 +363,138 @@ def device_nb(
             D_out[f] = D
         fb_out[f] = fb
     return S_out, C_out, D_out, fb_out
+
+
+# --------------------------------------------------------------------------- #
+# Gain only: the scattering matrix without noise, loss inside the generator
+# --------------------------------------------------------------------------- #
+
+
+@nb.njit(cache=True)
+def _star_S(SA, SB):
+    """Redheffer star product of two scattering matrices (``SA`` on the left), and the round trip."""
+    n = SA.shape[0]
+    m2 = n // 2
+    Alr = SA[:m2, m2:].copy()
+    Arl = SA[m2:, :m2].copy()
+    Arr = SA[m2:, m2:].copy()
+    Bll = SB[:m2, :m2].copy()
+    Blr = SB[:m2, m2:].copy()
+    Brl = SB[m2:, :m2].copy()
+    IX = -_matmul(Arr, Bll)
+    for i in range(m2):
+        IX[i, i] += 1.0
+    X = _inv(IX)
+    XArl = _matmul(X, Arl)
+    BllX = _matmul(Bll, X)
+    Y = _matmul(BllX, Arr)
+    for i in range(m2):
+        Y[i, i] += 1.0
+    S = np.empty((n, n), dtype=np.complex128)
+    S[:m2, :m2] = SA[:m2, :m2] + _matmul(Alr, _matmul(Bll, XArl))
+    S[:m2, m2:] = _matmul(_matmul(Alr, Y), Blr)
+    S[m2:, :m2] = _matmul(Brl, XArl)
+    S[m2:, m2:] = SB[m2:, m2:] + _matmul(_matmul(_matmul(Brl, X), Arr), Blr)
+    fb = 0.0
+    for i in range(m2):
+        for j in range(m2):
+            fb = max(fb, np.abs(X[i, j]))
+    return S, fb
+
+
+@nb.njit(cache=True)
+def _passive_S(s2):
+    """Scattering matrix of the per-mode passive scatterers ``s2`` (M, 2, 2) (:func:`_passive_block` without noise)."""
+    M = s2.shape[0]
+    S = np.zeros((4 * M, 4 * M), dtype=np.complex128)
+    for m in range(M):
+        for o in range(2):
+            for i in range(2):
+                S[2 * M * o + m, 2 * M * i + m] = s2[m, o, i]
+                S[2 * M * o + M + m, 2 * M * i + M + m] = np.conj(s2[m, o, i])
+    return S
+
+
+@nb.njit(cache=True, parallel=True)
+def device_gain_nb(
+    seg_steps,
+    seg_len,
+    c,
+    w,
+    Q,
+    pf,
+    coeff,
+    phase,
+    slots,
+    tgt,
+    src,
+    n_terms,
+    scale,
+    Kd,
+    r_loss,
+    bnd,
+):
+    """
+    Scattering matrix ``S`` (F, 4M, 4M) of every frequency point, as :func:`device_nb`
+    without the noise matrices: the dissipative generator ``Kd(x) = R(x) Kd0 R(x)^-1``
+    is added to the parametric generator at the collocation nodes (non-Hermitian,
+    attenuating), instead of separate passive loss blocks. Returns ``S`` and the
+    largest round-trip gain met in the cascade.
+    """
+    F = coeff.shape[0]
+    n_seg = seg_steps.shape[0]
+    M = scale.shape[2]
+    n = 4 * M
+    nq = c.shape[0]
+    perm = np.empty(n, dtype=np.int64)
+    for j in range(M):
+        perm[j] = j
+        perm[M + j] = 2 * M + j
+        perm[2 * M + j] = M + j
+        perm[3 * M + j] = 3 * M + j
+    S_out = np.empty((F, n, n), dtype=np.complex128)
+    fb_out = np.ones(F)
+    for f in nb.prange(F):  # pylint: disable=not-an-iterable
+        S = _passive_S(bnd[f, 0])
+        fb = 1.0
+        row = 0
+        for s in range(n_seg):
+            N = seg_steps[s]
+            h = seg_len[s] / N
+            for j in range(N):
+                x = j * h + c * h
+                K = _generator(
+                    x,
+                    pf[row : row + nq],
+                    coeff[f, s],
+                    phase[f, s],
+                    slots[f, s],
+                    tgt[f, s],
+                    src[f, s],
+                    n_terms[f, s],
+                    scale[f, s],
+                    M,
+                )
+                row += nq
+                for a in range(nq):
+                    for m in range(M):
+                        e = np.exp(1j * r_loss[f, s, m] * x[a])
+                        k00 = Kd[f, s, m, 0, 0]
+                        k01 = Kd[f, s, m, 0, 1] * e
+                        k10 = Kd[f, s, m, 1, 0] / e
+                        k11 = Kd[f, s, m, 1, 1]
+                        K[a, m, m] += k00
+                        K[a, m, M + m] += k01
+                        K[a, M + m, m] += k10
+                        K[a, M + m, M + m] += k11
+                        K[a, 2 * M + m, 2 * M + m] += np.conj(k00)
+                        K[a, 2 * M + m, 3 * M + m] += np.conj(k01)
+                        K[a, 3 * M + m, 2 * M + m] += np.conj(k10)
+                        K[a, 3 * M + m, 3 * M + m] += np.conj(k11)
+                S, q = _star_S(S, _parametric_block(K, w, Q, h, perm))
+                fb = max(fb, q)
+            S, q = _star_S(S, _passive_S(bnd[f, s + 1]))
+            fb = max(fb, q)
+        S_out[f] = S
+        fb_out[f] = fb
+    return S_out, fb_out

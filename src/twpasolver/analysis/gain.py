@@ -71,7 +71,7 @@ def _drop_segment_axis(bloch: dict[str, Any], n_freq: int) -> dict[str, Any]:
     """
     out = {}
     for key, val in bloch.items():
-        if key in ("L_nl", "positions", "base_3wm", "base_4wm"):
+        if key in ("w3_nl", "w4_nl", "positions", "base_3wm", "base_4wm"):
             out[key] = np.asarray(val)[0]
         elif key == "n_cells":
             out[key] = int(np.asarray(val)[0])
@@ -99,6 +99,14 @@ def solve_simple(
 
     No ports: ``b_out`` is the current at x=L, nothing comes back (``b_in`` NaN).
     """
+    if (
+        not np.isfinite(problem.coeffs_3wm).all()
+        or not np.isfinite(problem.coeffs_4wm).all()
+    ):
+        raise ValueError(
+            "The simple model needs every nonlinear element in series with the line; "
+            "use model='bloch'."
+        )
     I_fwd = no_reflections_cmes_solve(
         x,
         y0,
@@ -138,13 +146,16 @@ def solve_bloch(
     ports: Ports,
     bloch_config: BlochSolverConfig,
     rk_config: RKSolverConfig,
+    frozen: np.ndarray | None = None,
     **meta,
 ) -> GainResult:
     """
     Forward-backward CMEs in the Bloch basis; ``y0_fwd`` / ``y0_bwd``
     (n_freq, n_modes) are the currents incident from the external lines at x=0
     and x=L. Amplitudes are +x-referenced boundary currents of the forward and
-    backward Bloch modes; see :mod:`twpasolver.cmes.bloch_fb`.
+    backward Bloch modes; see :mod:`twpasolver.cmes.bloch_fb`. ``frozen``
+    (n_modes,) bool: modes solved once and kept fixed
+    (:func:`bloch_fb_segmented_cmes_solve`).
     """
     bloch = prepare_bloch_segmented(problem)
     Zout_in, Zout_out, abcd_in, abcd_out = ports.tables(problem.freqs_hz)
@@ -165,7 +176,8 @@ def solve_bloch(
         bloch["prefac"],
         bloch["phi_plus"],
         bloch["phi_minus"],
-        bloch["L_nl"],
+        bloch["w3_nl"],
+        bloch["w4_nl"],
         bloch["positions"],
         bloch["n_cells"],
         bloch["Zb_plus"],
@@ -185,6 +197,7 @@ def solve_bloch(
         abcd_out=abcd_out,
         edge_K=None if edge is None else edge["edge_K"],
         edge_mode=None if edge is None else edge["edge_mode"],
+        frozen=frozen,
         diagnostics=diag,
         rk_config=rk_config,
     )

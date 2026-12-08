@@ -23,8 +23,13 @@ from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.logger import log
 from twpasolver.modes_rwa import ModeSet
 from twpasolver.quantum.background import Background, build_background
-from twpasolver.quantum.kernels import collocation_weights, device_nb
-from twpasolver.quantum.linearize import canonical_modes, linear_terms, pump_field
+from twpasolver.quantum.kernels import (
+    _generator,
+    collocation_weights,
+    device_gain_nb,
+    device_nb,
+)
+from twpasolver.quantum.linearize import canonical_modes, linear_terms_all, pump_field
 from twpasolver.quantum.observables import bose, observables
 
 
@@ -157,6 +162,53 @@ def boundary_scatterers(bg: Background, analysis, on: np.ndarray) -> np.ndarray:
     return out
 
 
+# step_cells="auto": a first estimate, AUTO_STEP_THETA over the fastest generator rate, checked
+# on a subset of the signals against twice as many steps.
+AUTO_STEP_THETA = 2.0
+AUTO_STEP_SAMPLES = 16
+AUTO_STEP_POINTS = 24  # signals of the step check
+AUTO_STEP_TOL = 0.003  # dB, gain change when the steps are doubled (subset: margin for the points between)
+
+
+def _auto_steps(bg, seg_len, coeff, phase, slots, tgt, src, n_terms, scale, Kd):
+    """
+    Steps per segment (``step_cells="auto"``): ``AUTO_STEP_THETA`` over the fastest rate
+    of the generator, the largest of its off-diagonal row-sum norm (sampled along the
+    segment with the pump field there, loss included) and of the residual phase rates of
+    its terms.
+    """
+    M = scale.shape[2]
+    bounds = bg.problem.seg_bounds
+    steps = np.ones(len(seg_len), dtype=np.int64)
+    for s in range(len(seg_len)):
+        xl = np.linspace(0.0, seg_len[s], AUTO_STEP_SAMPLES)
+        pf = pump_field(bg, bounds[s] + xl)
+        rate = 0.0
+        for i in range(coeff.shape[0]):
+            n = n_terms[i, s]
+            K = _generator(
+                xl,
+                pf,
+                coeff[i, s],
+                phase[i, s],
+                slots[i, s],
+                tgt[i, s],
+                src[i, s],
+                n,
+                scale[i, s],
+                M,
+            )
+            off = np.abs(K)
+            for r in range(off.shape[1]):
+                off[:, r, r] = (
+                    0.0  # the diagonal (self terms) is integrated exactly by the exponential
+                )
+            norm = off.sum(axis=2).max() + 2 * np.abs(Kd[i, s]).sum(axis=2).max()
+            rate = max(rate, norm, np.abs(phase[i, s, :n]).max() if n else 0.0)
+        steps[s] = max(1, int(np.ceil(seg_len[s] * rate / AUTO_STEP_THETA)))
+    return steps
+
+
 def quantum_response(
     analysis,
     signal_freqs,
@@ -171,12 +223,13 @@ def quantum_response(
     thin: float | None = None,
     bloch_config: BlochSolverConfig | None = None,
     rk_config: RKSolverConfig | None = None,
-    step_cells: float = 2.0,
+    step_cells: float | str = 2.0,
     n_nodes: int = 4,
     temperature: float = 0.0,
     loss: bool = True,
     background: Background | None = None,
     check_commutators: bool = False,
+    gain_only: bool = False,
 ) -> dict[str, Any]:
     """
     Linearised quantum response (gain, noise, efficiency, correlations).
@@ -191,11 +244,13 @@ def quantum_response(
         Classical background, see :func:`build_background`.
     idler_mode : str, optional
         Mode whose correlations with the signal are reported (None: none).
-    step_cells : float
+    step_cells : float or "auto"
         Step length (supercells) of the Magnus integrator (``Omega_1 +
         Omega_2``, error ~ step^2). 2 supercells with 4 nodes is within ~2e-3 dB
         of a converged reference on the holotype with 9 modes; to check a device,
-        halve it and compare.
+        halve it and compare. ``"auto"``: a first estimate per segment from the fastest
+        rate of the generator, then the largest step whose gain on ``AUTO_STEP_POINTS``
+        signals changes by at most ``AUTO_STEP_TOL`` dB when the steps are doubled.
     n_nodes : int
         Gauss collocation nodes per step.
     temperature : float
@@ -207,12 +262,17 @@ def quantum_response(
     check_commutators : bool
         Propagate the noise commutator and report ``commutator_defect``
         ``max |S J S^dag + D - J|`` (otherwise NaN).
+    gain_only : bool
+        Only the scattering matrix: no noise matrices, the loss added to the
+        generator instead of separate loss blocks, and only ``gain_db``,
+        ``S21`` among the observables.
 
     Returns
     -------
     dict of arrays over the signal frequencies (NaN where the signal is not a
     canonical travelling wave, or at the degenerate point), with the device
-    matrices ``S``, ``C``, ``D`` over all weak modes and the mask ``canonical``
+    matrices ``S``, ``C``, ``D`` over all weak modes (``weak_modes``, signal
+    first; frequencies ``weak_freqs_hz``), and the mask ``canonical``
     (F, n_seg, M) of the weak modes that mix in each segment.
     """
     bg = background or build_background(
@@ -231,7 +291,7 @@ def quantum_response(
     )
     pr, t, weak = bg.problem, bg.tables, bg.weak
     F, M, n_seg = pr.n_freq, len(weak), len(pr.segments)
-    on = np.array([canonical_modes(bg, i) for i in range(F)])  # (F, n_seg, M)
+    on = canonical_modes(bg, None)  # (F, n_seg, M)
     # Weak modes are kept if their frequency is positive (a negative one would
     # need its conjugate): elsewhere they cross segments passively.
     use = pr.freqs[:, weak] > 0
@@ -247,37 +307,98 @@ def quantum_response(
     seg_len = np.diff(pr.seg_bounds)
     c, w, Q = collocation_weights(n_nodes)
 
-    terms = [linear_terms(bg, i, on[i]) for i in range(F)]
-    n_terms = np.array([[np.sum(tm.seg == s) for s in range(n_seg)] for tm in terms])
-    T = max(int(n_terms.max()), 1)
-    coeff = np.zeros((F, n_seg, T), dtype=np.complex128)
-    phase = np.zeros((F, n_seg, T))
-    slots = np.zeros((F, n_seg, T, 3), dtype=np.int64)
-    tgt = np.zeros((F, n_seg, T), dtype=np.int64)
-    src = np.zeros((F, n_seg, T), dtype=np.int64)
-    for i, tm in enumerate(terms):
-        for s in range(n_seg):
-            sel = tm.seg == s
-            n = n_terms[i, s]
-            coeff[i, s, :n], phase[i, s, :n] = tm.coeff[sel], tm.phase[sel]
-            slots[i, s, :n], tgt[i, s, :n], src[i, s, :n] = (
-                tm.slots[sel],
-                tm.tgt[sel],
-                tm.src[sel],
-            )
-    scale = np.stack([tm.scale for tm in terms])
+    n_terms, coeff, phase, slots, tgt, src, scale = linear_terms_all(bg, on)
     Kd = t["K_d"] * on[..., None, None] * loss
     nth = bose(2 * np.pi * pr.freqs_hz[:, weak], temperature)
 
-    seg_steps = np.maximum(
-        1, np.round(seg_len / (t["n_cells"] * step_cells)).astype(np.int64)
-    )
+    sig = labels.index(signal_mode)
+    idl_g = labels.index(idler_mode) if idler_mode in labels else None
+    bnd_all = boundary_scatterers(bg, analysis, on)
+
+    def nodes(steps):
+        return np.concatenate(
+            [
+                pr.seg_bounds[s] + (np.arange(N)[:, None] + c[None, :]) * seg_len[s] / N
+                for s, N in enumerate(steps)
+            ]
+        ).ravel()
+
+    def gain_at(steps, idx):
+        """Gain-only device of the points ``idx`` with ``steps`` per segment."""
+        S, fb = device_gain_nb(
+            steps,
+            seg_len,
+            c,
+            w,
+            Q,
+            pump_field(bg, nodes(steps)),
+            coeff[idx],
+            phase[idx],
+            slots[idx],
+            tgt[idx],
+            src[idx],
+            n_terms[idx],
+            scale[idx],
+            np.ascontiguousarray(Kd[idx]),
+            np.ascontiguousarray(t["r_loss"][idx]),
+            bnd_all[idx],
+        )
+        gain = np.full(len(idx), np.nan)
+        s21 = np.full(len(idx), np.nan, dtype=np.complex128)
+        for k, i in enumerate(idx):
+            p = np.flatnonzero(use[i])
+            degenerate = idl_g is not None and np.isclose(
+                pr.freqs_hz[i, sig], pr.freqs_hz[i, idl_g], rtol=1e-9
+            )
+            if sig not in [weak[j] for j in p] or degenerate:
+                continue
+            rows = np.concatenate([p + q * M for q in range(4)])
+            js = list(p).index(list(weak).index(sig))
+            s21[k] = S[k][np.ix_(rows, rows)][2 * len(p) + js, js]
+            gain[k] = 20 * np.log10(abs(s21[k]))
+        return S, fb, gain, s21
+
+    if step_cells == "auto":
+        # Rate-based estimate, then the largest step whose gain on a subset of points
+        # agrees with twice as many steps within AUTO_STEP_TOL.
+        steps = _auto_steps(
+            bg, seg_len, coeff, phase, slots, tgt, src, n_terms, scale, Kd
+        )
+        idx = np.unique(np.linspace(0, F - 1, min(F, AUTO_STEP_POINTS)).astype(int))
+
+        def agrees(st):
+            a, b = gain_at(st, idx)[2], gain_at(2 * st, idx)[2]
+            ok = np.isfinite(a) & np.isfinite(b)
+            return not ok.any() or np.max(np.abs(a - b)[ok]) <= AUTO_STEP_TOL
+
+        if agrees(steps):
+            while steps.max() > 1 and agrees(np.maximum(1, steps // 2)):
+                steps = np.maximum(1, steps // 2)
+        else:
+            for _ in range(4):
+                steps = 2 * steps
+                if agrees(steps):
+                    break
+        seg_steps = steps
+    else:
+        seg_steps = np.maximum(
+            1, np.round(seg_len / (t["n_cells"] * float(step_cells))).astype(np.int64)
+        )
     x_nodes = np.concatenate(
         [
             pr.seg_bounds[s] + (np.arange(N)[:, None] + c[None, :]) * seg_len[s] / N
             for s, N in enumerate(seg_steps)
         ]
     ).ravel()
+    if gain_only:
+        S, fb, gain, s21 = gain_at(seg_steps, np.arange(F))
+        return {
+            "gain_db": gain,
+            "S21": s21,
+            "signal_freqs": pr.freqs[:, sig],
+            "max_feedback": fb,
+            "S": S,
+        }
     S, C, D, fb = device_nb(
         seg_steps,
         seg_len,
@@ -352,6 +473,7 @@ def quantum_response(
         {
             "signal_freqs": pr.freqs[:, sig],
             "weak_modes": [labels[n] for n in weak],
+            "weak_freqs_hz": pr.freqs_hz[:, weak],
             "canonical": on,
             "max_feedback": fb,
             "S": S,
