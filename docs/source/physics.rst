@@ -19,14 +19,16 @@ per segment, with arrays of shape ``(n_segments, n_freq)``.
 Nonlinearity
 ------------
 
-The nonlinearity is a property of the :class:`~twpasolver.models.TWPA`, applied to the series line inductance of
-its cells. The kinetic inductance depends on the current through it as ``L(I) = Lk [1 + (I/Istar)^2 +
-(I/Istar2)^4]``; with a dc bias ``Idc`` and a small rf current ``i``, ``L = L(Idc) (1 + epsilon i + xi i^2)``.
-``epsilon`` (1/A) sets the three-wave-mixing (3WM) and ``xi`` (1/A^2) the four-wave-mixing (4WM) couplings. Without
-``Istar2``, ``xi = 1 / (Istar^2 + Idc^2)`` and ``epsilon = 2 Idc xi``: an unbiased line mixes four waves only. The
-cell inductance ``L`` is the biased one, ``L(Idc)``, and sets the dispersion as given. ``Ip0`` and ``Is0`` are
-peak amplitudes, in A, of the pump and signal waves incident at the input. In a segmented device every segment has
-its own ``Istar`` and ``Idc``.
+The nonlinearity lives on the nonlinear elements of the cells (:mod:`twpasolver.models.nonlinear`). Each element
+is described about its own bias by its inductance ``L`` and the coefficients of ``L(I_b + i) = dPhi/dI =
+L (1 + epsilon i + xi i^2)``: ``epsilon`` (1/A) sets the three-wave-mixing (3WM) and ``xi`` (1/A^2) the
+four-wave-mixing (4WM) couplings. A kinetic inductance ``L(I) = Lk [1 + (I/Istar)^2 + (I/Istar2)^4]`` with a dc bias
+``Idc`` has, without ``Istar2``, ``xi = 1 / (Istar^2 + Idc^2)`` and ``epsilon = 2 Idc xi``: an unbiased line mixes four
+waves only. The kinetic-inductance cells take ``Istar``, ``Istar2`` and ``Idc``; their inductance ``L`` is the biased
+one, ``L(Idc)``, and sets the dispersion as given (changing ``Idc`` does not change it). Junctions, SNAILs and
+generic dipoles can be placed in series or in shunt, alone or inside composed one-ports; see :doc:`nonlinear_elements`.
+``Ip0`` and ``Is0`` are peak amplitudes, in A, of the pump and signal waves incident at the input, arguments of the
+analysis methods.
 
 Gain models
 -----------
@@ -114,6 +116,7 @@ pump harmonics and up-conversion products stay nearly phase matched (see :doc:`n
 Custom nonlinear cells
 ----------------------
 
-The ``bloch`` model needs to know which series inductors of a cell are nonlinear. The package cells describe
-theirs (``nl_scale`` sets the nonlinear fraction of the line inductance); a custom cell defines
-``bloch_nl_elements()``. See :doc:`implementing_models`.
+A cell built with ``compose`` from linear one-ports and nonlinear elements needs nothing else: the ``bloch`` and
+quantum models find every nonlinear element and project it with its own flux profile. ``simple`` and
+``phase_matching`` treat the line as homogeneous and need every nonlinear element in series with it. See
+:doc:`implementing_models` and :doc:`nonlinear_elements`.

@@ -88,7 +88,7 @@ class BlochSolverConfig(BaseModel):
         " kappa_cutoff * pi per supercell.",
     )
     convergence_threshold: float = Field(
-        default=0.01,
+        default=3e-3,
         gt=0,
         description="Relative change below which forward/backward waves are"
         " considered converged.",
@@ -154,6 +154,13 @@ class BlochSolverConfig(BaseModel):
         default=False,
         description="Keep only the mixing terms of lowest order in the signal"
         " (ModeSet.rwa_terms): faster, but no compression.",
+    )
+
+    warm_pump: bool = Field(
+        default=True,
+        description="Without small_signal: solve the pumps (modes whose frequency"
+        " does not change over the sweep) alone once and start every frequency"
+        " point from them; only the initial guess changes.",
     )
 
     freeze_pump: bool = Field(

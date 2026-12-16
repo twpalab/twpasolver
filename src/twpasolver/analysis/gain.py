@@ -147,6 +147,7 @@ def solve_bloch(
     bloch_config: BlochSolverConfig,
     rk_config: RKSolverConfig,
     frozen: np.ndarray | None = None,
+    pumps: np.ndarray | None = None,
     **meta,
 ) -> GainResult:
     """
@@ -155,7 +156,8 @@ def solve_bloch(
     and x=L. Amplitudes are +x-referenced boundary currents of the forward and
     backward Bloch modes; see :mod:`twpasolver.cmes.bloch_fb`. ``frozen``
     (n_modes,) bool: modes solved once and kept fixed
-    (:func:`bloch_fb_segmented_cmes_solve`).
+    (:func:`bloch_fb_segmented_cmes_solve`); ``pumps`` (n_modes,) bool: the
+    modes of order 0 in the signal (residual scale and ``warm_pump``).
     """
     bloch = prepare_bloch_segmented(problem)
     Zout_in, Zout_out, abcd_in, abcd_out = ports.tables(problem.freqs_hz)
@@ -199,6 +201,8 @@ def solve_bloch(
         edge_mode=None if edge is None else edge["edge_mode"],
         frozen=frozen,
         diagnostics=diag,
+        pump_mask=pumps,
+        warm_pump=bloch_config.warm_pump,
         rk_config=rk_config,
     )
     bloch.update(diag)

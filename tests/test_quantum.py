@@ -11,9 +11,14 @@ from twpasolver.cmes.bloch import lossless_copy
 from twpasolver.cmes.solver_config import BlochSolverConfig, RKSolverConfig
 from twpasolver.models import TWPA
 from twpasolver.modes_rwa import ModeSet
-from twpasolver.quantum import build_background, quantum_response
+from twpasolver.quantum import bose, build_background, output_noise, quantum_response
 from twpasolver.quantum.kernels import _generator
-from twpasolver.quantum.linearize import linear_terms, pump_field
+from twpasolver.quantum.linearize import (
+    canonical_modes,
+    linear_terms,
+    linear_terms_all,
+    pump_field,
+)
 from twpasolver.quantum.observables import HBAR, KB, observables
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -26,7 +31,7 @@ MODES = ModeSet(
 
 
 def test_background_is_the_small_signal_pump_solve():
-    analysis = _mismatched_analysis(Ip0=2.5e-4, Z_ext=70.0)
+    analysis = _mismatched_analysis(Z_ext=70.0)
     bg = build_background(analysis, SIGNALS, PUMP, modes=MODES)
     labels = bg.problem.mode_labels
     assert [labels[j] for j in bg.weak] == ["s", "i"]
@@ -42,14 +47,20 @@ def test_background_is_the_small_signal_pump_solve():
         convergence_threshold=1e-8,
     )
     r = analysis.gain(
-        SIGNALS, PUMP, Is0=0.0, model="bloch", modes=MODES, bloch_config=cfg, thin=5
+        SIGNALS,
+        PUMP,
+        Is0=0.0,
+        model="bloch",
+        modes=MODES,
+        bloch_config=cfg,
+        points=analysis.twpa.N_tot // 5 + 1,
     )
     np.testing.assert_allclose(np.abs(bg.pump_fwd[0, -1]), np.abs(r.I_fwd[:, 0, -1]))
     np.testing.assert_allclose(np.abs(bg.pump_bwd[0, 0]), np.abs(r.I_bwd[:, 0, 0]))
 
 
 def test_generator_is_hamiltonian():
-    analysis = _mismatched_analysis(Ip0=2.5e-4, Z_ext=70.0)
+    analysis = _mismatched_analysis(Z_ext=70.0)
     bg = build_background(analysis, SIGNALS, PUMP, modes=MODES)
     x = np.linspace(0, bg.x[-1], 7)
     pf = pump_field(bg, x)
@@ -65,17 +76,17 @@ def test_generator_is_hamiltonian():
         assert np.abs(R).max() < 1e-12 * np.abs(K).max()
 
 
-def _holotype(segmented, Ip0):
+def _holotype(segmented):
     base = TWPA.from_file(str(HOLOTYPE))
     if not segmented:
-        return base.model_copy(update={"Ip0": Ip0})
+        return base
     segs = []
     for g in (1.0, 1.01, 0.99, 1.02):
         seg = base.model_copy(deep=True, update={"N": base.N // 4})
         for cell in seg.cells:
             cell.L, cell.Lf = cell.L * g, cell.Lf * g
         segs.append(seg)
-    return TWPA(cells=segs, Z0_ref=base.Z0_ref, Ip0=Ip0)
+    return TWPA(cells=segs, Z0_ref=base.Z0_ref)
 
 
 @pytest.mark.parametrize("segmented", [False, True])
@@ -89,7 +100,7 @@ def test_pump_off_is_the_exact_lossy_cascade(segmented):
     conn_in = _connector(45.0, 3e-3, 0.4e-9, 60e-15, 1.5)
     conn_out = _connector(58.0, 5e-3, 0.2e-9, 120e-15, 0.5)
     analysis = TWPAnalysis(
-        twpa=_holotype(segmented, 1e-12),
+        twpa=_holotype(segmented),
         freqs=(0.2, 40, 1e-3),
         ports=Ports(input=conn_in, output=conn_out, Z_ext=Ze),
     )
@@ -156,7 +167,7 @@ def _tight_classical(analysis, signals, modes):
         model="bloch",
         modes=modes,
         bloch_config=cfg,
-        rk_config=RKSolverConfig(rtol=1e-11, atol=1e-16),
+        rk_config=RKSolverConfig(rtol=1e-11, atol=1e-12),
     ).gain_db
 
 
@@ -169,14 +180,12 @@ def test_pumped_segmented_matches_classical():
                 for c in (CELL_U, CELL_L, CELL_U)
             ],
             N=50,
-            Istar=6.3e-3,
-            Idc=1e-3,
             Z0_ref=70.0,
         )
         for g in (1.0, 1.01)
     ]
     analysis = TWPAnalysis(
-        twpa=TWPA(cells=segs, Z0_ref=70.0, Ip0=2.5e-4),
+        twpa=TWPA(cells=segs, Z0_ref=70.0),
         freqs=(0.05, 20, 1e-3),
         ports=Ports(Z_ext=70.0),
     )
@@ -190,7 +199,7 @@ def test_pumped_segmented_matches_classical():
 
 def test_pumped_matches_classical_with_more_modes():
     """Small-signal gain of the classical bloch model, valid channel, Caves bound."""
-    analysis = _mismatched_analysis(Ip0=2.5e-4, Z_ext=70.0)
+    analysis = _mismatched_analysis(Z_ext=70.0)
     modes = ModeSet(("p", "s", "i", "ps"), (("i", "p-s"), ("ps", "p+s")))
     signals = np.array([2.0, 4.0, 5.0])
     q = quantum_response(analysis, signals, PUMP, modes=modes, check_commutators=True)
@@ -278,10 +287,13 @@ def test_edge_basis_weak_modes_match_classical():
         Is0=1e-9,
         model="bloch",
         modes=modes,
+        # With the pumps frozen the RK step control follows the weak modes only;
+        # the residual floor is then ~1e-8 (6e-7 dB here).
         bloch_config=BlochSolverConfig(
-            small_signal=True, passes=400, convergence_threshold=1e-12
+            small_signal=True, passes=400, convergence_threshold=1e-7
         ),
-        rk_config=RKSolverConfig(rtol=1e-11, atol=1e-16),
+        rk_config=RKSolverConfig(rtol=1e-11, atol=1e-12),
+        points=817,  # the residual floor of the tight lossless solve needs a finer grid
     )
     assert classical.converged.all()
     np.testing.assert_allclose(q["gain_db"], classical.gain_db, atol=1e-4)
@@ -303,3 +315,106 @@ def test_temperature_adds_idler_noise_and_keeps_commutators():
     # Reflections at the device ends make the amplifier slightly non-ideal.
     np.testing.assert_allclose(hot["added_noise"], (n_i + 0.5) * (1 - 1 / G), rtol=0.01)
     np.testing.assert_allclose(hot["commutator_defect"], cold["commutator_defect"])
+
+
+def test_output_noise_reproduces_added_noise():
+    """Both ports at the run temperature: output noise / G - (n_s + 1/2) is N_add."""
+    analysis = _mismatched_analysis(Z_ext=70.0)
+    T = 0.1
+    q = quantum_response(analysis, SIGNALS, PUMP, temperature=T)
+    n = bose(2 * np.pi * q["weak_freqs_hz"], T)
+    N_out = output_noise(q, n, n)[:, 0]
+    G = 10 ** (q["gain_db"] / 10)
+    np.testing.assert_allclose(
+        N_out / G - (n[:, 0] + 0.5), q["added_noise"], rtol=1e-12
+    )
+
+
+@pytest.mark.parametrize("segmented", [False, True])
+def test_gain_only_matches_full_response(segmented):
+    """Gain-only path (loss in the generator, no noise matrices) gives the full model's gain."""
+    analysis = TWPAnalysis(twpa=_holotype(segmented), freqs=(0.2, 80, 2e-3))
+    signals = np.array([4.0, 6.001, 8.0])
+    full = quantum_response(analysis, signals, 16.0, inputs_fwd={"p": 1e-4})
+    fast = quantum_response(
+        analysis, signals, 16.0, background=full["background"], gain_only=True
+    )
+    np.testing.assert_allclose(
+        fast["gain_db"], full["gain_db"], atol=1e-5
+    )  # nan at fp/2 in both
+
+
+def test_auto_step_matches_fine_steps():
+    """step_cells="auto" (rate estimate checked on a subset) stays on the fine-step gain."""
+    analysis = TWPAnalysis(twpa=DATA / "imskit_v3_holotype.json", freqs=(0.2, 80, 2e-3))
+    signals = np.linspace(4.0, 12.0, 30)
+    fine = quantum_response(
+        analysis, signals, 16.0, inputs_fwd={"p": 1e-4}, gain_only=True, step_cells=0.5
+    )
+    auto = quantum_response(
+        analysis,
+        signals,
+        16.0,
+        background=fine.get("background"),
+        inputs_fwd={"p": 1e-4},
+        gain_only=True,
+        step_cells="auto",
+    )
+    np.testing.assert_allclose(auto["gain_db"], fine["gain_db"], atol=0.01)
+
+
+def test_batch_terms_match_linear_terms():
+    """The Numba batch of linear_terms_all builds the same generator as linear_terms, point by point."""
+    analysis = TWPAnalysis(twpa=_holotype(True), freqs=(0.2, 80, 2e-3))
+    bg = build_background(
+        analysis, np.array([4.0, 6.001, 9.0]), 16.0, inputs_fwd={"p": 1e-4}
+    )
+    on = canonical_modes(bg, None)
+    n_terms, coeff, phase, slots, tgt, src, scale = linear_terms_all(bg, on)
+    M = len(bg.weak)
+    for i in range(len(on)):
+        t = linear_terms(bg, i, on[i])
+        np.testing.assert_allclose(scale[i], t.scale)
+        for s in range(on.shape[1]):
+            sel = t.seg == s
+            x = bg.problem.seg_bounds[s] + np.linspace(0, 50, 5)
+            pf = pump_field(bg, x)
+            ref = _generator(
+                x - x[0],
+                pf,
+                t.coeff[sel],
+                t.phase[sel],
+                t.slots[sel],
+                t.tgt[sel],
+                t.src[sel],
+                int(sel.sum()),
+                t.scale[s],
+                M,
+            )
+            n = n_terms[i, s]
+            got = _generator(
+                x - x[0],
+                pf,
+                coeff[i, s],
+                phase[i, s],
+                slots[i, s],
+                tgt[i, s],
+                src[i, s],
+                n,
+                scale[i, s],
+                M,
+            )
+            assert n == sel.sum()
+            np.testing.assert_allclose(
+                got, ref, rtol=1e-12, atol=1e-12 * np.abs(ref).max()
+            )
+
+
+def test_backward_pump_alone_adds_no_forward_pump():
+    """inputs_bwd alone: no default forward pump is added (it used to blow up backward-pumped devices)."""
+    analysis = TWPAnalysis(twpa=DATA / "imskit_v3_holotype.json", freqs=(0.2, 80, 2e-3))
+    bg = build_background(analysis, np.array([6.0]), 16.0, inputs_bwd={"p": 1e-4})
+    p = bg.pump[0]
+    assert np.isfinite(bg.pump_fwd).all() and np.isfinite(bg.pump_bwd).all()
+    # forward pump only from reflections of the backward one
+    assert np.abs(bg.pump_fwd[p]).max() < 0.2 * np.abs(bg.pump_bwd[p]).max()

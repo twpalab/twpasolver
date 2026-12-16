@@ -67,7 +67,10 @@ mode there is expanded on a fixed lossless Bloch pair of the passband side of th
 ``kappa_e = m pi / d``. That basis is canonical, so the mode keeps mixing, and its 2x2 generator on the basis holds
 the Bragg coupling between the two directions. The split with ``Sigma`` puts the Bragg coupling, which conserves
 the photon flux, in ``K_c`` and the dissipation in ``K_d``, with no need to tell one from the other. With
-``simulate_stopband_modes=False`` the stopband guard switches the processes of such modes off instead.
+``simulate_stopband_modes=False`` the stopband guard switches the processes of such modes off instead. Deeper inside
+a stopband (splitting ``|sinh(gamma d)| > 1``) the fixed basis is far from the evanescent pair and the expansion
+breaks down, and the mode is driven only off resonance (a local response the CMEs do not describe): its processes
+are switched off, it is not canonical there and crosses the segment passively.
 
 Device ends and junctions
 -------------------------
@@ -93,7 +96,9 @@ Observables
 From the device block ``(S, C, D)`` and the input occupations (vacuum or thermal at ``temperature``): the output
 covariance ``V_out = S V_in S^dag + C``, the gain ``|S_ss|^2``, the input-referred added noise, the quantum efficiency
 and its ideal value ``G / (2G - 1)``, the Caves bound, and for the idler the quadrature squeezing, the EPR variance
-(minimised over both local-oscillator phases) and the logarithmic negativity.
+(minimised over both local-oscillator phases) and the logarithmic negativity. :func:`~twpasolver.quantum.output_noise` gives the
+output noise of every weak mode for other input occupations at the two ports (e.g. a hot source at the input in a
+Y-factor measurement), with the loss baths at the temperature of the run.
 
 Validation
 ----------

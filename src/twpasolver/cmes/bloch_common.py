@@ -405,13 +405,14 @@ def _mode_scales(g, floor):
 
 @nb.njit(cache=True)
 def _weak_scales(scales, frozen_mask, y0_fwd, y0_bwd):
-    """Residual scales with the pumps frozen: undriven solved modes take the largest solved-mode scale.
+    """Residual scales with the pumps known (``frozen_mask > 0``, frozen or not): undriven other modes take
+    the largest scale of the other modes.
 
     Such a mode (an idler, a mode deep in a stopband: small, slowly converging, little back-action)
     is then converged to a fraction of the dominant weak amplitude rather than of its own, and no
     longer holds back the flag. Driven modes (non-zero input, the signal: the reported gains) keep
-    their own scale, so they stay resolved in a notch where they are the small mode. Unchanged
-    without frozen modes (the pumps' scale would hide the weak modes); non-finite scales are kept
+    their own scale, so they stay resolved in a notch where they are the small mode, and so do the
+    pumps. Unchanged without pumps (the pumps' scale would hide the weak modes); non-finite scales are kept
     so a blown-up mode still reads as infinite.
     """
     out = scales.copy()

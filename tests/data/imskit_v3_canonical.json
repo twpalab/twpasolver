@@ -1,48 +1,52 @@
-{ "name"      : "TWPA",
-  "Lk"        : 30,
-  "t"         : 10,
-  "d"         : 0,
-  "s"         : 1,
-  "nonlinear" : 0,
+{
+  "name": "TWPA",
+  "Lk": 30,
+  "t": 10,
+  "d": 0,
+  "s": 1,
+  "nonlinear": 0,
   "repetition": "30-4",
   "cells": [
-  {
-    "name": "LCLfBaseCell",
-    "l"   : 2,
-    "Z"   : 50,
-    "N"   : 15,
-    "L"   : 55.6e-12,
-    "C"   : 27.7e-15,
-    "Lf"  : 119.7e-12,
-    "delta": 2e-4,
-    "centered": true
-  },
-  {
-    "name": "LCLfBaseCell",
-    "l"   : 2,
-    "Z"   : 80,
-    "N"   : 4,
-    "L"   : 52.5e-12,
-    "C"   : 10.1e-15,
-    "Lf"  : 38.6e-12,
-    "delta": 2e-4,
-    "centered": true
-  },
-  {
-    "name": "LCLfBaseCell",
-    "l"   : 2,
-    "Z"   : 50,
-    "N"   : 15,
-    "L"   : 55.6e-12,
-    "C"   : 27.7e-15,
-    "Lf"  : 119.7e-12,
-    "delta": 2e-4,
-    "centered": true
-  }
+    {
+      "name": "LCLfBaseCell",
+      "l": 2,
+      "Z": 50,
+      "N": 15,
+      "L": 5.56e-11,
+      "C": 2.77e-14,
+      "Lf": 1.197e-10,
+      "delta": 0.0002,
+      "centered": true,
+      "Istar": 0.002,
+      "Idc": 0.0002
+    },
+    {
+      "name": "LCLfBaseCell",
+      "l": 2,
+      "Z": 80,
+      "N": 4,
+      "L": 5.25e-11,
+      "C": 1.01e-14,
+      "Lf": 3.86e-11,
+      "delta": 0.0002,
+      "centered": true,
+      "Istar": 0.002,
+      "Idc": 0.0002
+    },
+    {
+      "name": "LCLfBaseCell",
+      "l": 2,
+      "Z": 50,
+      "N": 15,
+      "L": 5.56e-11,
+      "C": 2.77e-14,
+      "Lf": 1.197e-10,
+      "delta": 0.0002,
+      "centered": true,
+      "Istar": 0.002,
+      "Idc": 0.0002
+    }
   ],
-  "N"    : 1200,
-  "Istar": 2e-3,
-  "Idc"  : 0.2e-3,
-  "Ip0"  : 1e-4,
-  "Is0"  : 1e-8
+  "N": 1200,
+  "Is0": 1e-08
 }

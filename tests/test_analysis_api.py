@@ -10,24 +10,38 @@ import pytest
 from pydantic import ValidationError
 
 from twpasolver.analysis import GainResult, PhaseMatchingResult, Ports, TWPAnalysis
+from twpasolver.analysis.core import DEFAULT_IP0
 from twpasolver.cmes.solver_config import BlochSolverConfig
 from twpasolver.file_utils import read_file, save_to_file
 from twpasolver.logger import log
 from twpasolver.matrices_arrays import ABCDArray
 from twpasolver.models import TWPA, LCLfBaseCell
-from twpasolver.models.oneport import Capacitance, OnePortArray, Resistance
+from twpasolver.models.oneport import Capacitance, Inductance, OnePortArray, Resistance
 from twpasolver.modes_rwa import ModeSet
 
-CELL_U = {"name": "LCLfBaseCell", "N": 30, "L": 49.9e-12, "C": 24.2e-15, "Lf": 0.87e-9}
-CELL_L = {"name": "LCLfBaseCell", "N": 6, "L": 48.6e-12, "C": 8.2e-15, "Lf": 0.28e-9}
+KI = {"Istar": 6.3e-3, "Idc": 1e-3}
+CELL_U = {
+    "name": "LCLfBaseCell",
+    "N": 30,
+    "L": 49.9e-12,
+    "C": 24.2e-15,
+    "Lf": 0.87e-9,
+    **KI,
+}
+CELL_L = {
+    "name": "LCLfBaseCell",
+    "N": 6,
+    "L": 48.6e-12,
+    "C": 8.2e-15,
+    "Lf": 0.28e-9,
+    **KI,
+}
 SIGNALS = np.array([3.0, 5.0, 6.0])
 PUMP = 12.0
 
 
 def _small_twpa(**kwargs):
-    return TWPA(
-        cells=[CELL_U, CELL_L, CELL_U], N=20, Istar=6.3e-3, Idc=1e-3, Ip0=1e-3, **kwargs
-    )
+    return TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20, **kwargs)
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +56,6 @@ def _bloch_gain(an, **kwargs):
         pump=PUMP,
         Is0=1e-8,
         model="bloch",
-        thin=20,
         bloch_config=BlochSolverConfig(passes=10, save_all_passes=True),
         **kwargs,
     )
@@ -73,7 +86,7 @@ def _assert_same(a, b):
 
 def test_twpanalysis_end_to_end(analysis, tmp_path):
     an = analysis
-    simple = an.gain(SIGNALS, pump=PUMP, Is0=1e-8, model="simple", thin=20)
+    simple = an.gain(SIGNALS, pump=PUMP, Is0=1e-8, model="simple")
     assert np.all(np.isfinite(simple.gain_db))
     bloch = _bloch_gain(an)
     assert np.all(np.isfinite(bloch.gain_db))
@@ -98,7 +111,7 @@ def test_twpanalysis_end_to_end(analysis, tmp_path):
 
 def test_sweep_of_gain_results_saves(analysis, tmp_path):
     res = [
-        analysis.gain(SIGNALS[:1], pump=p, Is0=1e-8, model="simple", thin=20)
+        analysis.gain(SIGNALS[:1], pump=p, Is0=1e-8, model="simple")
         for p in (11.0, 12.0)
     ]
     name = str(tmp_path / "sweep.hdf5")
@@ -177,11 +190,8 @@ def test_stopbands_do_not_depend_on_grid_end():
 def _flat_line_analysis():
     """LC ladder with a ~300 GHz cutoff: dispersionless and without stopband."""
     twpa = TWPA(
-        cells=[LCLfBaseCell(L=50e-12, C=20e-15, Lf=0.0)],
+        cells=[LCLfBaseCell(L=50e-12, C=20e-15, Lf=0.0, **KI)],
         N=2000,
-        Istar=6.3e-3,
-        Idc=1e-3,
-        Ip0=1e-3,
     )
     an = TWPAnalysis(twpa=twpa, freqs=(0.05, 30, 1e-2))
     return an
@@ -218,7 +228,7 @@ def test_phase_matching_kerr_mismatch_on_flat_line(mixing, config, pump, kerr):
     )
     dk = an.phase_matching(pump_Ip0=Ip, **kw)
     dk_lin = an.phase_matching(pump_Ip0=0.0, **kw).delta
-    chi = an.twpa.xi * Ip**2 / 8
+    chi = an.linear.seg_xi[0] * Ip**2 / 8
     k_p = dk.k_triplets[0][0]
     np.testing.assert_allclose((dk.delta - dk_lin) / (chi * k_p), kerr, rtol=1e-3)
 
@@ -226,17 +236,12 @@ def test_phase_matching_kerr_mismatch_on_flat_line(mixing, config, pump, kerr):
 # gain(Ip0=...) is local, position grid
 
 
-def test_gain_ip0_does_not_change_twpa(analysis):
-    ref = TWPAnalysis(
-        twpa=_small_twpa().model_copy(update={"Ip0": 5e-4}), freqs=(0.05, 20, 1e-2)
+def test_gain_default_ip0(analysis):
+    kw = dict(pump=PUMP, Is0=1e-8, model="simple")
+    np.testing.assert_array_equal(
+        analysis.gain(SIGNALS, **kw).gain_db,
+        analysis.gain(SIGNALS, Ip0=DEFAULT_IP0, **kw).gain_db,
     )
-    for model in ("simple", "bloch"):
-        kw = dict(pump=PUMP, Is0=1e-8, model=model, thin=20)
-        if model == "bloch":
-            kw["bloch_config"] = BlochSolverConfig(passes=10)
-        res = analysis.gain(SIGNALS, Ip0=5e-4, **kw)
-        assert analysis.twpa.Ip0 == 1e-3
-        np.testing.assert_array_equal(res.gain_db, ref.gain(SIGNALS, **kw).gain_db)
 
 
 def test_gain_position_grid_has_two_points_at_least(analysis):
@@ -244,7 +249,7 @@ def test_gain_position_grid_has_two_points_at_least(analysis):
         SIGNALS[:1],
         pump=PUMP,
         model="simple",
-        thin=10 * analysis.twpa.N_tot,
+        points=2,
     )
     assert len(res.x) == 2
 
@@ -261,12 +266,12 @@ def test_phase_matching_explicit_ranges(analysis):
 
 def test_phase_matching_segmented_is_length_weighted_mean():
     segs = [
-        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20, Istar=6.3e-3, Idc=1e-3, Ip0=1e-3),
-        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=10, Istar=9e-3, Idc=1e-3, Ip0=1e-3),
+        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20),
+        TWPA(cells=[{**c, "Istar": 9e-3} for c in (CELL_U, CELL_L, CELL_U)], N=10),
     ]
     kw = dict(pump_freqs=[PUMP], signal_freqs=SIGNALS, relative=False)
     f = (0.05, 20, 1e-2)
-    dev = TWPA(cells=segs, Ip0=1e-3)
+    dev = TWPA(cells=segs)
     delta = TWPAnalysis(twpa=dev, freqs=f).phase_matching(**kw).delta
     parts = [TWPAnalysis(twpa=s, freqs=f).phase_matching(**kw).delta for s in segs]
     w = np.array([s.N_tot for s in segs], dtype=float)
@@ -290,7 +295,7 @@ def test_phase_matching_zero_pump_is_linear(analysis):
 def test_bloch_2d_initial_amplitudes(analysis):
     labels = list(ModeSet.basic().labels)
     y0 = np.zeros(len(labels), dtype=complex)
-    y0[labels.index("p")] = analysis.twpa.Ip0
+    y0[labels.index("p")] = 1e-3
     y0[labels.index("s")] = 1e-8
     ref = _bloch_gain(analysis, initial_amplitudes_fwd=y0)
     res = _bloch_gain(analysis, initial_amplitudes_fwd=np.tile(y0, (len(SIGNALS), 1)))
@@ -301,7 +306,7 @@ def test_bloch_2d_initial_amplitudes(analysis):
 
 
 def test_bandwidth_of_nan_gain_raises(analysis):
-    res = analysis.gain(SIGNALS, pump=PUMP, Is0=1e-8, model="simple", thin=20)
+    res = analysis.gain(SIGNALS, pump=PUMP, Is0=1e-8, model="simple")
     with pytest.raises(ValueError, match="NaN"):
         replace(res, gain_db=np.full(3, np.nan)).bandwidth()
 
@@ -401,7 +406,51 @@ def test_small_signal_bloch_matches_full_at_low_signal(analysis):
         bloch_config=BlochSolverConfig(small_signal=True),
     )
     assert small.converged.all()
-    np.testing.assert_allclose(small.gain_db, full.gain_db, atol=1e-4)
+    # The two paths use different edge-mode solves (trapezoid vs exact phases).
+    np.testing.assert_allclose(small.gain_db, full.gain_db, atol=1e-3)
+
+
+def test_pump_mask_keeps_frozen_residual(analysis, monkeypatch):
+    """With frozen pumps the pump mask is the frozen mask: passing it changes nothing."""
+    import twpasolver.analysis.core as core
+
+    cfg = BlochSolverConfig(small_signal=True)
+    kw = dict(pump=PUMP, model="bloch", bloch_config=cfg)
+    ref = analysis.gain(SIGNALS, **kw)
+    solve = core.solve_bloch
+    monkeypatch.setattr(core, "solve_bloch", lambda *a, pumps=None, **k: solve(*a, **k))
+    bare = analysis.gain(SIGNALS, **kw)
+    np.testing.assert_array_equal(
+        ref.diagnostics["passes_used"], bare.diagnostics["passes_used"]
+    )
+    np.testing.assert_array_equal(ref.gain_db, bare.gain_db)
+    with pytest.raises(ValueError, match="pump_mask"):
+        monkeypatch.setattr(
+            core,
+            "solve_bloch",
+            lambda *a, pumps=None, **k: solve(*a, pumps=np.flatnonzero(pumps), **k),
+        )
+        analysis.gain(SIGNALS, **kw)
+
+
+def test_freeze_pump_matches_joint_small_signal(analysis):
+    """Pumps solved once and kept fixed give the joint small-signal solve."""
+    gains = [
+        analysis.gain(
+            SIGNALS,
+            pump=PUMP,
+            model="bloch",
+            bloch_config=BlochSolverConfig(
+                small_signal=True,
+                freeze_pump=freeze,
+                convergence_threshold=1e-8,
+                passes=200,
+            ),
+        )
+        for freeze in (True, False)
+    ]
+    assert gains[0].converged.all() and gains[1].converged.all()
+    np.testing.assert_allclose(gains[0].gain_db, gains[1].gain_db, atol=1e-3)
 
 
 def test_modes_outside_grid_raise():
@@ -463,9 +512,9 @@ def test_abcd_setter_rejects_wrong_length():
 
 
 def test_twpa_slice_keeps_parameters():
-    twpa = TWPA(cells=[CELL_U, CELL_L], Istar=1e-3, Idc=2e-4, N=7)
+    twpa = TWPA(cells=[CELL_U, CELL_L], N=7)
     part = twpa[0:1]
-    assert (part.Istar, part.Idc, part.N) == (1e-3, 2e-4, 7)
+    assert (part.cells[0].Istar, part.cells[0].Idc, part.N) == (6.3e-3, 1e-3, 7)
     assert len(part.cells) == 1
     arr = OnePortArray(
         parallel=True, cells=[Resistance(R=1), Capacitance(C=1e-12), Resistance(R=2)]
@@ -524,8 +573,8 @@ def test_frequency_inputs(analysis):
         analysis.gain([5.0, 5.0, 6.0], pump=PUMP)
     with pytest.raises(ValueError, match="non-empty"):
         analysis.phase_matching([], pump_freqs=[12.0])
-    with pytest.raises(ValueError, match="thin"):
-        analysis.gain(SIGNALS, pump=PUMP, thin=0)
+    with pytest.raises(ValueError, match="points"):
+        analysis.gain(SIGNALS, pump=PUMP, points=1)
     signals = np.array([6.0, 5.0])
     r = analysis.gain(signals, pump=PUMP)
     r.signal_freqs[0] = 99.0
@@ -544,3 +593,20 @@ def test_bandwidth_does_not_depend_on_signal_order(analysis):
 def test_result_does_not_keep_the_pass_history(analysis):
     r = _bloch_gain(analysis)
     assert r.I_fwd.base is None and r.I_bwd.base is None
+
+
+def test_high_pass_line_deep_in_its_low_frequency_stopband():
+    """Bloch parameters stay finite where the eigenvalues of T reach ~1e9 (0.1 MHz)."""
+    from twpasolver.models import TwoPortArray
+
+    shunt = Inductance(L=1.67e-9, twoport_parallel=True)
+    cell = TwoPortArray(cells=[Capacitance(C=1.33e-12), shunt, Capacitance(C=1.33e-12)])
+    an = TWPAnalysis(twpa=TWPA(cells=[cell], N=100), freqs=(1e-4, 10, 1e-3))
+    lin = an.linear
+    for arr in (lin.k, lin.alpha, lin.reflection_coeff):
+        assert np.all(np.isfinite(arr))
+    # alpha per cell from the larger eigenvalue: acosh(|tr|/2) at 0.1 MHz
+    T = np.asarray(cell.single_abcd(np.array([1e5])))[0]
+    np.testing.assert_allclose(
+        lin.alpha[0, 0], np.arccosh(abs(np.trace(T)) / 2), rtol=1e-9
+    )

@@ -45,19 +45,31 @@ Example:
           """Impedance of the resistor."""
           return np.full_like(freqs, self.R, dtype=float)
 
-Nonlinear Cells for the Bloch Model
------------------------------------
+Nonlinear Cells
+---------------
 
-The ``bloch`` gain model needs to know which series inductors of a unit cell are nonlinear. ``LCLfBaseCell`` and ``StubBaseCell`` describe theirs; their ``nl_scale`` field (default 1) sets the nonlinear fraction of the line inductance ``L``, for example to model nonlinearity-only gratings. It affects only the nonlinear couplings of the ``bloch`` model, not the linear response or the ``simple`` model.
-
-A custom cell supports the ``bloch`` model by defining a **bloch_nl_elements()** method that returns a list of ``(port, L)`` pairs: each nonlinear inductance ``L`` carries the current of the cell's input port (``PORT_IN``) or output port (``PORT_OUT``), both importable from ``twpasolver.models``.
+Nonlinear elements are one-ports from :mod:`twpasolver.models.nonlinear`: ``NonlinearInductance(L, epsilon, xi)``,
+``KineticInductance``, ``JosephsonJunction``, ``SNAIL``. Compose them with linear one-ports into cells, in series with
+the line or in shunt (``twoport_parallel=True``), alone or inside parallel or series groups. The ``bloch`` and
+quantum models need nothing else. Each entry of a ``TWPA``'s ``cells`` is one unit cell, whatever its inner
+structure. For example a resonant-phase-matching cell, a shunt capacitor followed by a kinetic inductance shunted by
+a series LC branch:
 
 .. code-block:: python
 
-  from twpasolver.models import PORT_OUT
+  from twpasolver.models import (
+      Capacitance, Inductance, KineticInductance, OnePortArray, TWPA, compose,
+  )
 
-  class HalfNonlinearCell(LCLfBaseCell):
-      """Only half of the line inductance is nonlinear."""
+  branch = OnePortArray(cells=[Inductance(L=4.92e-9), Capacitance(C=53.5e-15)])
+  series = OnePortArray(
+      cells=[KineticInductance(L=100e-12, Istar=100e-6), branch], parallel=True
+  )
+  rpm = compose(Capacitance(C=48.7e-15, twoport_parallel=True), series)
+  twpa = TWPA(cells=[rpm], N=500)
 
-      def bloch_nl_elements(self):
-          return [(PORT_OUT, self.L / 2)]
+A new kind of nonlinear element subclasses ``NonlinearOnePort`` with a ``name`` and either a ``cpr(order)`` method,
+returning its exact current-phase relation about the bias as a ``CPR`` (``CPR.from_series`` takes the current as
+a power series in the reduced flux), or only a ``taylor()`` method returning ``(L, epsilon, xi)``
+(``to_current_form`` converts the derivatives ``U2, U3, U4`` of an inductive energy). With only ``taylor()`` the
+element is an exact cubic in the current form.

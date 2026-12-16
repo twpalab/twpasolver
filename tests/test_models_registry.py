@@ -7,15 +7,15 @@ import pytest
 from pydantic import ValidationError
 
 from twpasolver import TWPAnalysis
-from twpasolver.cmes.bloch import series_nl_elements
 from twpasolver.matrices_arrays import ABCDArray
 from twpasolver.models import (
-    PORT_IN,
-    PORT_OUT,
     TWPA,
+    Capacitance,
     Inductance,
+    KineticInductance,
     LCLfBaseCell,
     OnePortArray,
+    TwoPortArray,
 )
 from twpasolver.twoport import TwoPortModel
 
@@ -36,10 +36,7 @@ class UserSeriesL(TwoPortModel):
 
 
 class HalfNonlinearCell(LCLfBaseCell):
-    """Unnamed subclass with a custom nonlinear-element hook."""
-
-    def bloch_nl_elements(self):
-        return [(PORT_OUT, self.L / 2)]
+    """Unnamed subclass adding no fields."""
 
 
 def test_user_model_by_instance_dict_and_json():
@@ -63,30 +60,26 @@ def test_unknown_name_and_wrong_base_raise():
     OnePortArray(cells=[Inductance(L=1e-9)])
 
 
-def test_nl_scale_scales_nonlinear_elements():
-    assert series_nl_elements(LCLfBaseCell(**CELL, nl_scale=0.5)) == [
-        (PORT_OUT, CELL["L"] / 2)
-    ]
-    centered = LCLfBaseCell(**CELL, centered=True, nl_scale=0.5)
-    assert series_nl_elements(centered) == [
-        (PORT_IN, CELL["L"] / 4),
-        (PORT_OUT, CELL["L"] / 4),
-    ]
-
-
-def test_nl_scale_matches_custom_hook_in_bloch_gain():
-    kw = dict(N=20, Istar=6.3e-3, Idc=1e-3, Ip0=1e-3)
-    grid = (0.05, 20, 1e-2)
-    scaled = TWPAnalysis(
-        twpa=TWPA(cells=[LCLfBaseCell(**CELL, nl_scale=0.5)], **kw), freqs=grid
+def test_composed_cell_is_one_unit_cell_and_matches_lclf():
+    """A cell built with compose counts as one unit cell and gives the LCLf gain."""
+    ki = dict(Istar=6.3e-3, Idc=1e-3)
+    shunt = OnePortArray(
+        cells=[Capacitance(C=CELL["C"]), Inductance(L=CELL["Lf"] / 2)],
+        twoport_parallel=True,
     )
-    hooked = TWPAnalysis(twpa=TWPA(cells=[HalfNonlinearCell(**CELL)], **kw), freqs=grid)
+    composed = TwoPortArray(cells=[shunt, KineticInductance(L=CELL["L"], **ki)], N=3)
+    grid = (0.05, 20, 1e-2)
+    built = TWPA(cells=[composed], N=20)
+    ref = TWPA(cells=[LCLfBaseCell(**CELL, **ki, N=3)], N=20)
+    assert built.N_tot == ref.N_tot == 60
     sig = np.array([3.0, 5.0])
-    g_scaled = scaled.gain(sig, pump=12.0, Is0=1e-8, model="bloch").gain_db
-    g_hooked = hooked.gain(sig, pump=12.0, Is0=1e-8, model="bloch").gain_db
-    np.testing.assert_array_equal(g_scaled, g_hooked)
-    full = TWPAnalysis(twpa=TWPA(cells=[LCLfBaseCell(**CELL)], **kw), freqs=grid)
-    assert np.all(full.gain(sig, pump=12.0, Is0=1e-8, model="bloch").gain_db > g_scaled)
+    g = [
+        TWPAnalysis(twpa=t, freqs=grid)
+        .gain(sig, pump=12.0, Ip0=1e-3, Is0=1e-8, model="bloch")
+        .gain_db
+        for t in (built, ref)
+    ]
+    np.testing.assert_allclose(g[0], g[1], atol=1e-9)
 
 
 def test_mul_copies_and_validates():

@@ -1697,6 +1697,8 @@ def _bloch_fb_solve_segmented(
     pump_index,
     fidx_x,
     fidx_s,
+    res_mask,
+    u_seed,
 ):
     """
     Forward/backward Bloch CME solve for all frequency points (segmented).
@@ -1708,6 +1710,9 @@ def _bloch_fb_solve_segmented(
     ``Q_fwd`` / ``Q_bwd`` (:func:`_pump_products`) on the finer grids ``fz_x`` /
     ``fz_s`` (segment offsets ``fz_off``); ``fidx_x`` / ``fidx_s`` are the
     indices of the internal nodes on those grids.
+    ``res_mask`` (n_modes,): the pumps, for the residual scale of the other modes
+    (:func:`_weak_scales`). ``u_seed`` (n_modes, n_int), or empty: initial backward
+    envelopes of the solved modes at every point (zeros otherwise).
     Also returns the internal envelopes of the first frequency point.
     """
     n_freq = gammas_seg.shape[0]
@@ -1842,6 +1847,11 @@ def _bloch_fb_solve_segmented(
                 code_fwd[j] = 3.0
                 code_bwd[j] = 3.0
                 A_bwd_i[j] = frozen_bwd[j]
+        if u_seed.shape[0] > 0:
+            for j in range(n_modes):
+                if frozen_mask[j] <= 0.0:
+                    A_bwd_i[j] = u_seed[j]
+                    I_fwd[j] += rho_in[j] * u_seed[j, n_int - 1] * phase_end[j]
         # Rows of the edge sources (S) and of their Jacobian (J); fixed over the passes.
         src3 = _edge_rows(r3, off3, c3f, c3b, g3, is_flag, n_modes, False)
         src4 = _edge_rows(r4, off4, c4f, c4b, g4, is_flag, n_modes, False)
@@ -2230,7 +2240,7 @@ def _bloch_fb_solve_segmented(
             f_k = A_bwd_i - u_k
             scales = _mode_scales(A_bwd_i, scale_floor) + _mode_scales(A_fwd_i, 0.0)
             res = _relative_residual(
-                f_k, _weak_scales(scales, frozen_mask, y0_array_fwd[i], y0_array_bwd[i])
+                f_k, _weak_scales(scales, res_mask, y0_array_fwd[i], y0_array_bwd[i])
             )
             residuals[i] = res
             # A blown-up (NaN/inf) iterate never recovers: stop without
@@ -2335,6 +2345,8 @@ def bloch_fb_segmented_cmes_solve(
     edge_mode: np.ndarray | None = None,
     frozen: np.ndarray | None = None,
     diagnostics: dict | None = None,
+    pump_mask: np.ndarray | None = None,
+    warm_pump: bool = False,
 ) -> dict[str, np.ndarray]:
     """
     Solve the forward/backward Bloch CMEs of a segmented device.
@@ -2389,6 +2401,12 @@ def bloch_fb_segmented_cmes_solve(
         ``min(convergence_threshold, 1e-4)``, and kept fixed on every point.
     diagnostics : dict, optional
         If given, filled with ``converged`` and ``residuals`` (n_freq,).
+    pump_mask : (n_modes,) bool, optional
+        The pumps (order 0 in the signal): with them, the other undriven modes are
+        converged to a fraction of the largest of them (:func:`_weak_scales`).
+    warm_pump : bool
+        Without frozen modes: solve the pumps alone once and start every point from
+        them (an initial guess only).
 
     Returns
     -------
@@ -2519,6 +2537,8 @@ def bloch_fb_segmented_cmes_solve(
         k4=all4,
         y0=(y0_array_fwd, y0_array_bwd),
         edge=edge_mode_f,
+        rm=None,
+        u=np.zeros((0, 0), dtype=np.complex128),
     ):
         # One point per chunk: the cost per point varies with the passes it needs.
         with nb.parallel_chunksize(1):
@@ -2570,6 +2590,8 @@ def bloch_fb_segmented_cmes_solve(
                 c(f_fwd),
                 c(f_bwd),
                 *(c(a) for a in fz),
+                c(mask if rm is None else rm, dtype=np.float64),
+                c(u, dtype=np.complex128),
             )
 
     def no_fields(g):
@@ -2650,8 +2672,50 @@ def bloch_fb_segmented_cmes_solve(
         )
     else:
         k3, k4 = all3, all4
+    # Residual scale: the pumps keep their own, the other undriven modes the largest of theirs.
+    rm = mask if pump_mask is None else np.asarray(pump_mask, dtype=np.float64)
+    if rm.shape != (n_modes,):
+        raise ValueError(f"pump_mask must have shape ({n_modes},), got {rm.shape}.")
+    seed: np.ndarray = np.zeros((0, 0), dtype=np.complex128)
+    if (
+        warm_pump
+        and frozen is None
+        and pump_mask is not None
+        and np.any(pump_mask)
+        and n_freq > 1
+    ):
+        # The pumps alone, once (they barely depend on the point): the start of every point.
+        on = np.asarray(pump_mask, dtype=bool)
+        q3 = on[np.asarray(relations_3wm, dtype=np.int64).reshape(-1, 3)[:, 0]]
+        q4 = on[np.asarray(relations_4wm, dtype=np.int64).reshape(-1, 4)[:, 0]]
+        pumps_only = tuple(np.where(on, y, 0) for y in (y0_array_fwd, y0_array_bwd))
+        outp = run(
+            slice(0, 1),
+            min(convergence_threshold, 1e-4),
+            grid,
+            np.zeros(n_modes),
+            f_fwd,
+            f_bwd,
+            fz,
+            q3,
+            q4,
+            pumps_only,
+            edge_mode_f * on,
+        )
+        if outp[1][0]:
+            seed = np.where(on[:, None], outp[5], 0)
     I_out, converged, residuals, passes_used, _, _ = run(
-        slice(None), convergence_threshold, grid, mask, f_fwd, f_bwd, fz, k3, k4
+        slice(None),
+        convergence_threshold,
+        grid,
+        mask,
+        f_fwd,
+        f_bwd,
+        fz,
+        k3,
+        k4,
+        rm=rm,
+        u=seed,
     )
     if not np.all(converged):
         bad = np.flatnonzero(~converged)

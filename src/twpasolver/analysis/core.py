@@ -366,11 +366,12 @@ class TWPAnalysis(BaseModel):
             pump_mode=pump_mode,
         )
         if model == GainModel.BLOCH:
+            # Pumps: order 0 in the signal (their small-signal rows have pump factors only).
+            ms = as_mode_set(modes)
+            pumps = ms.matrix[:, ms.independent.index(signal_mode)] == 0
             frozen = None
             if bloch_config.small_signal and bloch_config.freeze_pump:
-                # Pumps: order 0 in the signal (their small-signal rows have pump factors only).
-                ms = as_mode_set(modes)
-                frozen = ms.matrix[:, ms.independent.index(signal_mode)] == 0
+                frozen = pumps
             return solve_bloch(
                 pr,
                 y0_fwd,
@@ -380,6 +381,7 @@ class TWPAnalysis(BaseModel):
                 bloch_config,
                 rk,
                 frozen=frozen,
+                pumps=pumps,
                 **meta,
             )
         return solve_simple(pr, y0_fwd, x, rk, **meta)

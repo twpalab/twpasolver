@@ -102,6 +102,7 @@ def _gain(analysis, sig, threshold, passes=80, depth=15):
     return analysis.gain(
         signal_freqs=np.asarray(sig),
         Is0=1e-9,
+        Ip0=1e-4,
         pump=16.0,
         model="bloch",
         modes=EXT2,
@@ -162,6 +163,7 @@ def test_zone_centre_is_not_an_edge():
     res = analysis.gain(
         signal_freqs=np.array([15.65]),  # idler at 0.35 GHz, splitting ~0.08
         Is0=1e-9,
+        Ip0=1e-4,
         pump=16.0,
         model="bloch",
         modes=EXT2,
@@ -305,6 +307,7 @@ def test_segmented_edge_basis_converges_below_default_threshold():
     r = _segmented_holotype((1.0, 1.02, 0.98, 1.0)).gain(
         signal_freqs=np.array([6.0, 10.5]),
         Is0=1e-9,
+        Ip0=1e-4,
         pump=16.0,
         model="bloch",
         modes=ModeSet.extended_3wm(
@@ -376,7 +379,7 @@ def _segmented_holotype(scale=(1.0, 1.0, 1.0, 1.0)):
         for cell in seg.cells:
             cell.L, cell.Lf = cell.L * g, cell.Lf * g
         segs.append(seg)
-    dev = TWPA(cells=segs, Z0_ref=base.Z0_ref, Ip0=base.Ip0)
+    dev = TWPA(cells=segs, Z0_ref=base.Z0_ref)
     return TWPAnalysis(twpa=dev, freqs=(0.2, 80, 2e-3))
 
 
@@ -452,6 +455,7 @@ def _gain_m(analysis, sig, m_max):
     return analysis.gain(
         signal_freqs=np.asarray(sig),
         Is0=1e-9,
+        Ip0=1e-4,
         pump=16.0,
         model="bloch",
         modes=EXT2,
@@ -573,6 +577,7 @@ def test_stopband_modes_switched_off(segmented):
     res = analysis.gain(
         signal_freqs=np.array([9.188, 9.234]),
         Is0=1e-9,
+        Ip0=1e-4,
         pump=16.0,
         model="bloch",
         modes=EXT2,
@@ -627,19 +632,21 @@ def test_passband_mask_ignores_touching_bands():
 def _unfolded_holotype(q=3, nl_scale=None, delta=None):
     """Holotype with one period unfolded to q copies of single cells (N_tot unchanged).
 
-    ``nl_scale`` (length 34 q) scales the nonlinear inductance of each cell only;
+    ``nl_scale`` (length 34 q) scales the nonlinearity (eps, xi) of each cell only;
     ``delta`` overrides the loss tangent.
     """
     from typing import Literal
 
+    from twpasolver.models import NonlinearInductance
     from twpasolver.models.twpa_cells import LCLfBaseCell
 
     class _NLCell(LCLfBaseCell):
         name: Literal["_NLCell"] = "_NLCell"  # type: ignore[assignment]
         nl: float = 1.0
 
-        def bloch_nl_elements(self):
-            return [(0, self.L / 2 * self.nl), (1, self.L / 2 * self.nl)]
+        def _line(self, L):
+            Lk, eps, xi = super()._line(L).taylor()
+            return NonlinearInductance(L=Lk, epsilon=eps * self.nl, xi=xi * self.nl)
 
     analysis = _holotype_analysis()
     tw = analysis.twpa
@@ -730,3 +737,69 @@ def test_contra_qpm_survives_edge_basis():
         out[th] = np.abs(r.b_in[0, c] / Is) ** 2 * 4.5335 / (4.5335 + fp)
     assert out[None] > 0.8
     assert abs(out[0.10] - out[None]) < 1e-9
+
+
+def test_mode_deep_in_a_wide_stopband_keeps_the_native_basis():
+    """
+    2p of an rf-SQUID line lies mid-way in a ~10 GHz stopband (splitting ~1.8). The fixed
+    edge basis made the iteration diverge to NaN there; its processes are now switched
+    off, as with the stopband guard (no other mode is near an edge here).
+    """
+    from twpasolver import TWPAnalysis
+    from twpasolver.cmes.solver_config import BlochSolverConfig
+    from twpasolver.models import RFSQUID, TWPA, Capacitance, Inductance, TwoPortArray
+    from twpasolver.modes_rwa import ModeSet
+
+    squid = RFSQUID(Ic=0.93e-6, L=58.6e-12, flux=0.33, L_junction=8.9e-12)
+
+    def group(C):
+        half = Capacitance(C=C / 2, twoport_parallel=True)
+        return TwoPortArray(cells=[half, squid, Inductance(L=37e-12), half], N=6)
+
+    tw = TWPA(
+        cells=[group(10.5e-15), group(68.2e-15), group(10.5e-15), group(50.4e-15)],
+        N=100,
+    )
+    an = TWPAnalysis(twpa=tw, freqs=(0.1, 30, 1e-3))
+    modes = ModeSet(("p", "s", "i", "p2"), (("i", "p-s"), ("p2", "p+p")))
+    kw = dict(pump=12.08, Ip0=3e-6, Is0=1e-9, model="bloch", modes=modes)
+    edge = an.gain([5.0, 6.0], bloch_config=BlochSolverConfig(passes=200), **kw)
+    guard = an.gain(
+        [5.0, 6.0],
+        bloch_config=BlochSolverConfig(passes=200, simulate_stopband_modes=False),
+        **kw,
+    )
+    assert edge.converged.all() and np.isfinite(edge.gain_db).all()
+    assert not edge.diagnostics.get("edge_flag", np.zeros(1, bool)).any()
+    assert (edge.diagnostics["edge_weights"][:, edge.mode("p2")] == 0).all()
+    np.testing.assert_allclose(edge.gain_db, guard.gain_db, atol=1e-9)
+
+
+def test_mode_far_above_the_plasma_band_does_not_overflow():
+    """2p+i of a SNAIL line at 30 GHz decays ~6 per cell (alpha N ~ 4000): no overflow."""
+    from twpasolver import TWPAnalysis
+    from twpasolver.cmes.solver_config import BlochSolverConfig
+    from twpasolver.models import SNAIL, TWPA, Capacitance, OnePortArray, TwoPortArray
+    from twpasolver.modes_rwa import ModeSet
+
+    snail = SNAIL(Ic=2.19e-6, alpha=0.07, n=3, flux=0.5)
+    series = OnePortArray(cells=[snail, Capacitance(C=50e-15)], parallel=True)
+    half = Capacitance(C=125e-15, twoport_parallel=True)
+    an = TWPAnalysis(
+        twpa=TWPA(cells=[TwoPortArray(cells=[half, series, half])], N=700),
+        freqs=(0.5, 35, 1e-3),
+    )
+    modes = ModeSet(
+        ("p", "s", "i", "p3", "p2s", "p2i"),
+        (("i", "p+p-s"), ("p3", "p+p+p"), ("p2s", "p+p+s"), ("p2i", "p+p+i")),
+    )
+    r = an.gain(
+        [2.0],
+        pump=8.0,
+        Ip0=6.3e-7,
+        Is0=1e-12,
+        model="bloch",
+        modes=modes,
+        bloch_config=BlochSolverConfig(passes=200, anderson_depth=40),
+    )
+    assert r.converged.all() and np.isfinite(r.gain_db).all()

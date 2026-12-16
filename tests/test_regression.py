@@ -21,8 +21,23 @@ SIG = np.array([2.0, 6.0, 9.188, 9.196, 10.5, 12.0])
 EXT2 = ModeSet.extended_3wm(
     n_pump_harmonics=2, n_frequency_conversion=2, n_signal_harmonics=0
 )
-CELL_U = {"name": "LCLfBaseCell", "N": 30, "L": 49.9e-12, "C": 24.2e-15, "Lf": 0.87e-9}
-CELL_L = {"name": "LCLfBaseCell", "N": 6, "L": 48.6e-12, "C": 8.2e-15, "Lf": 0.28e-9}
+KI = {"Istar": 6.3e-3, "Idc": 1e-3}
+CELL_U = {
+    "name": "LCLfBaseCell",
+    "N": 30,
+    "L": 49.9e-12,
+    "C": 24.2e-15,
+    "Lf": 0.87e-9,
+    **KI,
+}
+CELL_L = {
+    "name": "LCLfBaseCell",
+    "N": 6,
+    "L": 48.6e-12,
+    "C": 8.2e-15,
+    "Lf": 0.28e-9,
+    **KI,
+}
 PORT_GAINS = ("gain_db", "gain_db_11")  # S12 and S22 are NaN without backward inputs
 # Loose enough for float differences across platforms, tight enough for physics changes.
 ATOL_DB = 1e-3
@@ -38,11 +53,7 @@ def _holotype(scale=(1.0,)):
         for cell in seg.cells:
             cell.L, cell.Lf = cell.L * g, cell.Lf * g
         segs.append(seg)
-    twpa = (
-        segs[0]
-        if len(scale) == 1
-        else TWPA(cells=segs, Z0_ref=base.Z0_ref, Ip0=base.Ip0)
-    )
+    twpa = segs[0] if len(scale) == 1 else TWPA(cells=segs, Z0_ref=base.Z0_ref)
     return TWPAnalysis(twpa=twpa, freqs=(0.2, 80, 2e-3))
 
 
@@ -57,27 +68,32 @@ def compute() -> dict[str, np.ndarray]:
     for tag, an in (("holo", _holotype()), ("seg", _holotype((1.0, 1.02, 0.98, 1.0)))):
         for model in ("simple", "bloch"):
             gains(
-                f"{tag}_{model}", an.gain(SIG, 16.0, Is0=1e-9, model=model, modes=EXT2)
+                f"{tag}_{model}",
+                an.gain(SIG, 16.0, Ip0=1e-4, Is0=1e-9, model=model, modes=EXT2),
             )
 
     s3 = np.array([3.0, 5.0, 6.0])
     small = TWPAnalysis(
-        twpa=TWPA(
-            cells=[CELL_U, CELL_L, CELL_U], N=20, Istar=6.3e-3, Idc=1e-3, Ip0=1e-3
-        ),
+        twpa=TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20),
         freqs=(0.05, 20, 1e-2),
     )
     for model in ("simple", "bloch"):
-        gains(f"small_{model}", small.gain(s3, pump=12.0, Is0=1e-8, model=model))
-    out["small_pm/delta"] = small.phase_matching((1, 6, 0.5), (11, 14, 0.5)).delta
+        gains(
+            f"small_{model}", small.gain(s3, pump=12.0, Ip0=1e-3, Is0=1e-8, model=model)
+        )
+    out["small_pm/delta"] = small.phase_matching(
+        (1, 6, 0.5), (11, 14, 0.5), pump_Ip0=1e-3
+    ).delta
 
     segs = [
-        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20, Istar=6.3e-3, Idc=1e-3, Ip0=1e-3),
-        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=10, Istar=9e-3, Idc=1e-3, Ip0=1e-3),
+        TWPA(cells=[CELL_U, CELL_L, CELL_U], N=20),
+        TWPA(cells=[{**c, "Istar": 9e-3} for c in (CELL_U, CELL_L, CELL_U)], N=10),
     ]
-    two = TWPAnalysis(twpa=TWPA(cells=segs, Ip0=1e-3), freqs=(0.05, 20, 1e-2))
-    gains("two_bloch", two.gain(s3, pump=12.0, Is0=1e-8, model="bloch"))
-    out["two_pm/delta"] = two.phase_matching((1, 6, 0.5), (11, 14, 0.5)).delta
+    two = TWPAnalysis(twpa=TWPA(cells=segs), freqs=(0.05, 20, 1e-2))
+    gains("two_bloch", two.gain(s3, pump=12.0, Ip0=1e-3, Is0=1e-8, model="bloch"))
+    out["two_pm/delta"] = two.phase_matching(
+        (1, 6, 0.5), (11, 14, 0.5), pump_Ip0=1e-3
+    ).delta
     return out
 
 

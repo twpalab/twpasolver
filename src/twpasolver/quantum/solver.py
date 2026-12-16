@@ -365,16 +365,27 @@ def quantum_response(
             bg, seg_len, coeff, phase, slots, tgt, src, n_terms, scale, Kd
         )
         idx = np.unique(np.linspace(0, F - 1, min(F, AUTO_STEP_POINTS)).astype(int))
+        cache: dict[tuple, np.ndarray] = {}
+
+        def gain_cached(st):
+            key = tuple(st)
+            if key not in cache:
+                cache[key] = gain_at(st, idx)[2]
+            return cache[key]
 
         def agrees(st):
-            a, b = gain_at(st, idx)[2], gain_at(2 * st, idx)[2]
+            a, b = gain_cached(st), gain_cached(2 * st)
             ok = np.isfinite(a) & np.isfinite(b)
             return not ok.any() or np.max(np.abs(a - b)[ok]) <= AUTO_STEP_TOL
 
-        if agrees(steps):
+        # Halved first: the estimate is usually safe, and then twice its steps (the
+        # dearest check) is never needed.
+        half = np.maximum(1, steps // 2)
+        if (half < steps).any() and agrees(half):
+            steps = half
             while steps.max() > 1 and agrees(np.maximum(1, steps // 2)):
                 steps = np.maximum(1, steps // 2)
-        else:
+        elif not agrees(steps):
             for _ in range(4):
                 steps = 2 * steps
                 if agrees(steps):

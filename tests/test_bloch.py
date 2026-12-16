@@ -12,8 +12,23 @@ from twpasolver.cmes.solver_config import BlochSolverConfig
 from twpasolver.models import TWPA, LCLfBaseCell
 from twpasolver.modes_rwa import ModeSet
 
-CELL_U = {"name": "LCLfBaseCell", "N": 30, "L": 49.9e-12, "C": 24.2e-15, "Lf": 0.87e-9}
-CELL_L = {"name": "LCLfBaseCell", "N": 6, "L": 48.6e-12, "C": 8.2e-15, "Lf": 0.28e-9}
+KI = {"Istar": 6.3e-3, "Idc": 1e-3}
+CELL_U = {
+    "name": "LCLfBaseCell",
+    "N": 30,
+    "L": 49.9e-12,
+    "C": 24.2e-15,
+    "Lf": 0.87e-9,
+    **KI,
+}
+CELL_L = {
+    "name": "LCLfBaseCell",
+    "N": 6,
+    "L": 48.6e-12,
+    "C": 8.2e-15,
+    "Lf": 0.28e-9,
+    **KI,
+}
 
 
 def _forward_gamma(twpa, freqs, n_cells):
@@ -43,7 +58,8 @@ def _solve_one_segment(x, y0_fwd, y0_bwd, ci, sg, **kwargs):
         sg["prefac"],
         sg["phi_plus"],
         sg["phi_minus"],
-        sg["L_nl"],
+        sg["w3_nl"],
+        sg["w4_nl"],
         sg["positions"],
         sg["n_cells"],
         sg["Zb_plus"],
@@ -64,29 +80,25 @@ def test_uniform_ladder_limit(n_cells, centered):
     tab = bloch_mode_tables(twpa, freqs, _forward_gamma(twpa, freqs, n_cells))
     gamma = tab["gamma_exact"]
 
-    assert np.allclose(np.abs(tab["phi_plus"]), 1, atol=1e-9)
+    L_el = L / 2 if centered else L
+    assert np.allclose(np.abs(tab["phi_plus"]), L_el, rtol=1e-9)
     assert np.all(tab["eig_residual"] < 1e-9)
-    eta = (tab["L_nl"] / L * tab["phi_minus"] * tab["phi_plus"]).sum(-1) / n_cells
+    # phi is the flux L_j I_j: the weight L_j / L of each element is phi^2 / (L_j L)
+    eta = (tab["phi_minus"] * tab["phi_plus"]).sum(-1) / (L_el * L * n_cells)
     ratio = 1j * 2 * np.pi * freqs * L / tab["W"] * eta / gamma
     assert np.allclose(ratio, np.tanh(gamma / 2) / (gamma / 2), rtol=1e-9)
 
 
-def _mismatched_analysis(Ip0, Z_ext=70.0, N=100):
-    twpa = TWPA(
-        cells=[CELL_U, CELL_L, CELL_U],
-        N=N,
-        Istar=6.3e-3,
-        Idc=1e-3,
-        Ip0=Ip0,
-        Z0_ref=Z_ext,
-    )
+def _mismatched_analysis(Z_ext=70.0, N=100):
+    twpa = TWPA(cells=[CELL_U, CELL_L, CELL_U], N=N, Z0_ref=Z_ext)
     analysis = TWPAnalysis(twpa=twpa, freqs=(0.05, 20, 1e-3), ports=Ports(Z_ext=Z_ext))
     return analysis
 
 
 def test_phase_matching_optimal_pump():
-    analysis = _mismatched_analysis(Ip0=1e-12)
+    analysis = _mismatched_analysis()
     pm = analysis.phase_matching(
+        pump_Ip0=1e-12,
         process="PA",
         mixing="3WM",
         signal_freqs=(2.0, 6.5, 0.25),
@@ -100,8 +112,9 @@ def test_phase_matching_optimal_pump():
 
 def test_phase_matching_masks_stopband_pumps():
     """Pumps inside a stopband get NaN mismatch and are never the optimum."""
-    analysis = _mismatched_analysis(Ip0=1e-12)
+    analysis = _mismatched_analysis()
     pm = analysis.phase_matching(
+        pump_Ip0=1e-12,
         process="PA",
         mixing="3WM",
         signal_freqs=(2.0, 6.5, 0.25),
@@ -117,16 +130,16 @@ def test_phase_matching_masks_stopband_pumps():
 
 def test_fb_linear_limit_matches_abcd():
     """Without pump, the Bloch FB model reproduces the exact device S-parameters."""
-    analysis = _mismatched_analysis(Ip0=1e-12)
+    analysis = _mismatched_analysis()
     freqs = analysis.linear.freqs
     idx = np.searchsorted(freqs, [2.0, 6.0, 10.0, 12.0])
     res = analysis.gain(
         freqs[idx],
         pump=16.0,
+        Ip0=1e-12,
         Is0=1e-6,
         model=GainModel.BLOCH,
         bloch_config=BlochSolverConfig(passes=40, convergence_threshold=1e-8),
-        thin=20,
     )
     s21 = 20 * np.log10(np.abs(analysis.linear.S21[idx]))
     s11 = 20 * np.log10(np.abs(analysis.linear.S11[idx]))
@@ -164,7 +177,7 @@ def test_fb_linear_limit_with_connectors(segmented):
     conn_in = _connector(45.0, 3e-3, 0.4e-9, 60e-15, 1.5)
     conn_out = _connector(58.0, 5e-3, 0.2e-9, 120e-15, 0.5)
     base = TWPA.from_file(str(HOLOTYPE))
-    base.Ip0 = 1e-12
+    Ip0 = 1e-12
     if segmented:
         segs = []
         for g in (1.0, 1.01, 0.99, 1.02):
@@ -172,7 +185,7 @@ def test_fb_linear_limit_with_connectors(segmented):
             for cell in seg.cells:
                 cell.L, cell.Lf = cell.L * g, cell.Lf * g
             segs.append(seg)
-        device = TWPA(cells=segs, Z0_ref=base.Z0_ref, Ip0=base.Ip0)
+        device = TWPA(cells=segs, Z0_ref=base.Z0_ref)
     else:
         device = base
     analysis = TWPAnalysis(
@@ -200,12 +213,11 @@ def test_fb_linear_limit_with_connectors(segmented):
         pump=16.0,
         model=GainModel.BLOCH,
         bloch_config=BlochSolverConfig(passes=60, convergence_threshold=1e-10),
-        thin=20,
     )
-    fwd = analysis.gain(f, Is0=1e-6, **kw)
+    fwd = analysis.gain(f, Is0=1e-6, Ip0=Ip0, **kw)
     labels = list(fwd.mode_labels)
     y_f, y_b = np.zeros(len(labels)), np.zeros(len(labels))
-    y_f[labels.index("p")] = base.Ip0
+    y_f[labels.index("p")] = Ip0
     y_b[labels.index("s")] = 1e-6
     bwd = analysis.gain(f, initial_amplitudes_fwd=y_f, initial_amplitudes_bwd=y_b, **kw)
     sim = {
@@ -230,7 +242,7 @@ def test_fb_energy_balance_lossless(m_max):
     (~1e-7); the equations themselves conserve energy exactly.
     """
     Z_ext, Ip0 = 70.0, 2.5e-4
-    analysis = _mismatched_analysis(Ip0=Ip0, Z_ext=Z_ext)
+    analysis = _mismatched_analysis(Z_ext=Z_ext)
     signal_freqs = np.array([1.75, 2.0, 12.5])
     ci = analysis.problem("basic_3wm", {"p": 14.3, "s": signal_freqs})
     sg = prepare_bloch_segmented(ci)
@@ -268,7 +280,7 @@ def test_fb_energy_balance_lossless(m_max):
 
 def test_backward_inputs_rejected_without_reflections():
     """The simple model propagates only +x waves: backward inputs must raise."""
-    twpa = TWPA(cells=[CELL_U, CELL_L, CELL_U], N=10, Ip0=2.5e-4)
+    twpa = TWPA(cells=[CELL_U, CELL_L, CELL_U], N=10)
     analysis = TWPAnalysis(twpa=twpa, freqs=(0.05, 20, 1e-2))
     with pytest.raises(ValueError, match="initial_amplitudes_bwd"):
         analysis.gain(
@@ -350,7 +362,7 @@ def test_bloch_rhs_conserves_energy_with_reciprocal_vectors():
     from twpasolver.cmes.bloch_common import _bloch_row_coeffs, _filter_wm_terms_bloch
     from twpasolver.cmes.bloch_fb import bloch_fb_segment_rhs
 
-    analysis = _mismatched_analysis(Ip0=2.5e-4, Z_ext=50.0, N=100)
+    analysis = _mismatched_analysis(Z_ext=50.0, N=100)
     ci = analysis.problem("basic_3wm", {"p": 14.3, "s": np.array([12.5])})
     bl = _uniform_bloch_tables(ci)
     kappas = np.ascontiguousarray(ci.gammas[0, :, 0].imag)
@@ -370,12 +382,17 @@ def test_bloch_rhs_conserves_energy_with_reciprocal_vectors():
         bl["prefac"][0],
         np.ascontiguousarray(bl["phi_plus"][0]),
         np.ascontiguousarray(bl["phi_minus"][0]),
-        bl["L_nl"],
-        bl["positions"],
-        bl["n_cells"],
     )
     coeffs = {
-        (k, fwd): _bloch_row_coeffs(rows, bl[f"base_{k}"], *args, fwd)
+        (k, fwd): _bloch_row_coeffs(
+            rows,
+            bl[f"base_{k}"],
+            *args,
+            bl[f"w{k[0]}_nl"],
+            bl["positions"],
+            bl["n_cells"],
+            fwd,
+        )
         for k, rows in (("3wm", rows3), ("4wm", rows4))
         for fwd in (True, False)
     }
@@ -426,7 +443,7 @@ def _circuit_reference_3wm(twpa, pump, signal_freqs, Ip0, Ze):
     """
     from twpasolver.cmes.bloch import expand_unit_cells
 
-    eps = twpa.epsilon
+    eps = twpa.cells[0].cells[-1].taylor()[1]
     runs = expand_unit_cells(twpa)
     sig = np.atleast_1d(signal_freqs)
     n = len(sig)
@@ -478,14 +495,7 @@ def test_anderson_converges_near_bragg_coupling():
     to the circuit result.
     """
     Ze, Ip0, Is0, pump = 50.0, 2.5e-4, 1e-8, 14.3
-    twpa = TWPA(
-        cells=[CELL_U, CELL_L, CELL_U],
-        N=300,
-        Istar=6.3e-3,
-        Idc=1e-3,
-        Ip0=Ip0,
-        Z0_ref=Ze,
-    )
+    twpa = TWPA(cells=[CELL_U, CELL_L, CELL_U], N=300, Z0_ref=Ze)
     analysis = TWPAnalysis(twpa=twpa, freqs=(0.05, 20, 1e-3), ports=Ports(Z_ext=Ze))
     sig = np.array([7.46, 7.48, 7.50, 7.52])
     ci = analysis.problem("basic_3wm", {"p": pump, "s": sig})
@@ -520,10 +530,10 @@ def test_anderson_converges_near_bragg_coupling():
 
 def test_result_does_not_depend_on_anderson_depth():
     """Acceleration changes only the path to the fixed point, not the result."""
-    analysis = _mismatched_analysis(Ip0=1.5e-4)
+    analysis = _mismatched_analysis()
     freqs = analysis.linear.freqs
     idx = np.searchsorted(freqs, [2.0, 6.0, 10.0])
-    kw = dict(pump=14.3, Is0=1e-8, model=GainModel.BLOCH, thin=20)
+    kw = dict(pump=14.3, Ip0=1.5e-4, Is0=1e-8, model=GainModel.BLOCH)
     shallow = analysis.gain(
         freqs[idx],
         bloch_config=BlochSolverConfig(
@@ -544,16 +554,16 @@ def test_result_does_not_depend_on_anderson_depth():
 
 def test_nan_iterate_stops_unconverged():
     """A NaN pass ends the iteration at once and is never flagged converged."""
-    analysis = _mismatched_analysis(Ip0=1.5e-4)
+    analysis = _mismatched_analysis()
     freqs = analysis.linear.freqs
     idx = np.searchsorted(freqs, [2.0, 6.0])
     res = analysis.gain(
         freqs[idx],
         pump=14.3,
+        Ip0=1.5e-4,
         Is0=np.nan,
         model=GainModel.BLOCH,
         bloch_config=BlochSolverConfig(passes=30, save_all_passes=True),
-        thin=20,
     )
     assert not res.diagnostics["converged"].any()
     assert np.isinf(res.diagnostics["residuals"]).all()
@@ -565,8 +575,8 @@ def test_rk_config_step_cap_is_live_and_reported(caplog, model):
     from twpasolver.cmes.solver_config import RKSolverConfig
     from twpasolver.logger import log
 
-    analysis = _mismatched_analysis(Ip0=1.5e-4)
-    kw = dict(pump=14.3, Is0=1e-8, model=model, thin=20)
+    analysis = _mismatched_analysis()
+    kw = dict(pump=14.3, Ip0=1.5e-4, Is0=1e-8, model=model)
     ok = analysis.gain(np.array([6.0]), **kw)
     assert np.isfinite(ok.gain_db).all()
     log.addHandler(caplog.handler)
@@ -586,7 +596,7 @@ def test_rk_config_step_cap_is_live_and_reported(caplog, model):
 
 def test_unconverged_points_are_reported(caplog):
     """A run that stops before convergence logs a warning with the indices."""
-    analysis = _mismatched_analysis(Ip0=1.5e-4)
+    analysis = _mismatched_analysis()
     freqs = analysis.linear.freqs
     idx = np.searchsorted(freqs, [2.0, 6.0])
     from twpasolver.logger import log
@@ -596,10 +606,10 @@ def test_unconverged_points_are_reported(caplog):
         analysis.gain(
             freqs[idx],
             pump=14.3,
+            Ip0=1.5e-4,
             Is0=1e-8,
             model=GainModel.BLOCH,
             bloch_config=BlochSolverConfig(passes=1),
-            thin=20,
         )
     finally:
         log.removeHandler(caplog.handler)
@@ -631,7 +641,7 @@ def test_reactive_angle():
 
 def test_lossless_passband_W_is_real_for_asymmetric_cells():
     """W (unlike Zb) is real in a lossless passband for any supercell boundary."""
-    twpa = TWPA(cells=[CELL_U, CELL_L], N=50, Istar=6.3e-3, Idc=1e-3, Ip0=1e-4)
+    twpa = TWPA(cells=[CELL_U, CELL_L], N=50)
     analysis = TWPAnalysis(twpa=twpa, freqs=(0.05, 20, 1e-3))
     f = np.array([3.0, 6.0, 9.0])
     k = np.interp(f, analysis.linear.freqs, analysis.linear.k[0])
@@ -651,7 +661,7 @@ def test_process_weights_preserve_energy_identity(perturb_one_row):
     from twpasolver.cmes.bloch_common import _bloch_row_coeffs, _filter_wm_terms_bloch
     from twpasolver.cmes.bloch_fb import bloch_fb_segment_rhs
 
-    analysis = _mismatched_analysis(Ip0=2.5e-4, Z_ext=50.0, N=100)
+    analysis = _mismatched_analysis(Z_ext=50.0, N=100)
     ci = analysis.problem("basic_3wm", {"p": 14.3, "s": np.array([12.5])})
     bl = _uniform_bloch_tables(ci)
     kappas = np.ascontiguousarray(ci.gammas[0, :, 0].imag)
@@ -679,13 +689,19 @@ def test_process_weights_preserve_energy_identity(perturb_one_row):
         bl["prefac"][0],
         np.ascontiguousarray(bl["phi_plus"][0]),
         np.ascontiguousarray(bl["phi_minus"][0]),
-        bl["L_nl"],
-        bl["positions"],
-        bl["n_cells"],
     )
     rows = {"3wm": rows3, "4wm": rows4}
     coeffs = {
-        (k, fwd): _bloch_row_coeffs(rows[k], bl[f"base_{k}"], *args, fwd) * pw[k]
+        (k, fwd): _bloch_row_coeffs(
+            rows[k],
+            bl[f"base_{k}"],
+            *args,
+            bl[f"w{k[0]}_nl"],
+            bl["positions"],
+            bl["n_cells"],
+            fwd,
+        )
+        * pw[k]
         for k in ("3wm", "4wm")
         for fwd in (True, False)
     }
@@ -797,3 +813,15 @@ def test_winding_k_left_handed_line():
     k = an.linear.k[0][band]
     assert np.all(k < 0)
     assert np.all(np.diff(k) > 0)
+
+
+def test_anderson_overflow_skips_mixing():
+    """A diverging but finite history overflowing the normal equations skips the mixing instead of raising."""
+    from twpasolver.cmes.bloch_common import _anderson_mix
+
+    g = np.ones((2, 3), dtype=np.complex128)
+    f = np.full((2, 3), 1e200, dtype=np.complex128)
+    dG = np.ones((2, 2, 3), dtype=np.complex128)
+    dF = np.full((2, 2, 3), 1e200, dtype=np.complex128)
+    u = _anderson_mix(g, f, dG, dF, 2, 0, 2, np.ones(2))
+    np.testing.assert_array_equal(u, g)

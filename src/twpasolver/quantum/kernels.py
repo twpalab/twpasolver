@@ -200,7 +200,35 @@ def _generator(x, pf, coeff, phase, slots, tgt, src, n_terms, scale, M):
 
 
 @nb.njit(cache=True)
-def _star(SA, CA, DA, SB, CB, DB, track_D):
+def _sandwich_A(E, F, C):
+    """``L C L^dag`` for ``L = [[I, E], [0, F]]`` and a Hermitian ``C``, block by block."""
+    m2 = E.shape[0]
+    C11, C12, C21, C22 = C[:m2, :m2], C[:m2, m2:], C[m2:, :m2], C[m2:, m2:]
+    T12 = C12 + _matmul(E, C22)
+    out = np.empty_like(C)
+    out[:m2, :m2] = C11 + _matmul(E, C21) + _mmh(T12, E)
+    out[:m2, m2:] = _mmh(T12, F)
+    out[m2:, :m2] = out[:m2, m2:].conj().T
+    out[m2:, m2:] = _mmh(_matmul(F, C22), F)
+    return out
+
+
+@nb.njit(cache=True)
+def _sandwich_B(G, H, C):
+    """``L C L^dag`` for ``L = [[G, 0], [H, I]]`` and a Hermitian ``C``, block by block."""
+    m2 = G.shape[0]
+    C11, C12, C21, C22 = C[:m2, :m2], C[:m2, m2:], C[m2:, :m2], C[m2:, m2:]
+    U = _mmh(C11, H) + C12
+    out = np.empty_like(C)
+    out[:m2, :m2] = _mmh(_matmul(G, C11), G)
+    out[:m2, m2:] = _matmul(G, U)
+    out[m2:, :m2] = out[:m2, m2:].conj().T
+    out[m2:, m2:] = _matmul(H, U) + _mmh(C21, H) + C22
+    return out
+
+
+@nb.njit(cache=True)
+def _star(SA, CA, DA, SB, CB, DB, track_D, noisy_B=True):
     n = SA.shape[0]
     m2 = n // 2
     All = SA[:m2, :m2].copy()
@@ -230,18 +258,15 @@ def _star(SA, CA, DA, SB, CB, DB, track_D):
     S[:m2, m2:] = _matmul(AlrY, Blr)
     S[m2:, :m2] = _matmul(Brl, XArl)
     S[m2:, m2:] = Brr + _matmul(BrlXArr, Blr)
-    LA = np.zeros((n, n), dtype=np.complex128)
-    LB = np.zeros((n, n), dtype=np.complex128)
-    for i in range(m2):
-        LA[i, i] = 1.0
-        LB[m2 + i, m2 + i] = 1.0
-    LA[:m2, m2:] = AlrBllX
-    LA[m2:, m2:] = BrlX
-    LB[:m2, :m2] = AlrY
-    LB[m2:, :m2] = BrlXArr
-    C = _mmh(_matmul(LA, CA), LA) + _mmh(_matmul(LB, CB), LB)
+    # C' = LA C_A LA^dag + LB C_B LB^dag, LA = [[I, Alr Bll X], [0, Brl X]],
+    # LB = [[Alr Y, 0], [Brl X Arr, I]]; a noiseless B (parametric step) adds nothing.
+    C = _sandwich_A(AlrBllX, BrlX, CA)
+    if noisy_B:
+        C += _sandwich_B(AlrY, BrlXArr, CB)
     if track_D:
-        D = _mmh(_matmul(LA, DA), LA) + _mmh(_matmul(LB, DB), LB)
+        D = _sandwich_A(AlrBllX, BrlX, DA)
+        if noisy_B:
+            D += _sandwich_B(AlrY, BrlXArr, DB)
     else:
         D = DA
     fb = 0.0
@@ -343,7 +368,7 @@ def device_nb(
                 )
                 row += nq
                 S, C, D, q = _star(
-                    S, C, D, _parametric_block(K, w, Q, h, perm), Z, Z, track_D
+                    S, C, D, _parametric_block(K, w, Q, h, perm), Z, Z, track_D, False
                 )
                 fb = max(fb, q)
                 xb = min(x0 + 1.5 * h, seg_len[s])
